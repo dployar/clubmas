@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: clubmas-postgres
+    networks:
+      - clubmas-net
+    environment:
+      POSTGRES_USER: clubmas
+      POSTGRES_PASSWORD: clubmas_dev
+      POSTGRES_DB: clubmas
+    volumes:
+      - clubmas_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U clubmas -d clubmas"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: clubmas-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - clubmas-net
+    environment:
+      DATABASE_URL: postgres://clubmas:clubmas_dev@postgres:5432/clubmas?sslmode=disable
+      APP_ENV: development
+      APP_DEBUG: "true"
+      APP_TIMEZONE: America/Asuncion
+      APP_LOCALE: es
+      MAIL_MAILER: log
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: "120"
+      SESSION_SECURE_COOKIE: "false"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app:delegated
+      - go-mod-cache:/go
+      - node-mod-cache:/app/node_modules
+    command: >
+      sh -c "laravel migrate && laravel dev"
+
+networks:
+  clubmas-net:
+    driver: bridge
+
+volumes:
+  clubmas_pgdata:
+  go-mod-cache:
+  node-mod-cache:

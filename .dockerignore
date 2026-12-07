@@ -1,0 +1,43 @@
+# Git
+.git/
+.gitignore
+.dockerignore
+.worktrees/
+
+# Spec Kit documentation
+specs/
+
+# Node/Vite
+node_modules/
+.npm/
+.npmrc
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+.vite/
+public/build/
+public/hot/
+
+# Go
+/app
+vendor/
+*.exe
+*.test
+*.out
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs / coverage
+*.log
+coverage/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
