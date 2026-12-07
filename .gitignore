@@ -1,0 +1,25 @@
+# Laravel Go application + Node/Vite frontend
+/app
+/node_modules
+/.vite
+/public/build
+/public/hot
+/bootstrap/ssr
+.env
+/storage/framework/air
+/storage/framework/air-queue
+
+# Git worktrees (Constitution principle X)
+.worktrees/
+
+# Spec Kit documentation
+specs/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
