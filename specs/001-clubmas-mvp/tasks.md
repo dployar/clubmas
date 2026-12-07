@@ -53,18 +53,18 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 **CRÍTICO**: Ninguna historia de usuario puede comenzar hasta completar esta fase
 
-- [ ] T011 Crear la migración y el modelo de roles en `database/migrations/` y `models/role.go`, `models/permission.go`, `models/role_permission.go`, `models/user_role.go` según data-model.md: `roles.name`, `permissions.name`, `user_roles.user_id`, `user_roles.role_id`, `user_roles.organization_id`, `user_roles.merchant_id`
-- [ ] T012 Crear el seeder de roles y permisos (`superadmin`, `org_admin`, `merchant_admin`, `merchant_operator`, `beneficiary`) en `database/seeders/roles_seeder.go`
-- [ ] T013 [P] Implementar el contexto de institución y comercio en `services/tenancy/context.go`: resuelve los roles del usuario y exige coincidencia con el identificador recibido
-- [ ] T014 [P] Implementar policies base en `policies/user.go` (`IsSuperadmin`, `HasRole`) con el patrón de envoltura para superadministradores
-- [ ] T015 [P] Implementar el registro de auditoría en `services/tenancy/audit.go` y su migración y modelo en `models/audit_log.go` según data-model.md: `audit_logs.action`, `audit_logs.organization_id`, `audit_logs.merchant_id`, `audit_logs.details`, `audit_logs.auditable_type`, `audit_logs.auditable_id`
-- [ ] T016 Implementar la página de error `resources/js/pages/Error.vue` y las vistas de error 403 y 404 en `resources/views/errors/` en español
-- [ ] T017 [P] Crear los componentes compartidos de estado vacío, carga, error y éxito en `resources/js/components/Status.vue`
-- [ ] T018 [P] Crear las pruebas de policies en `tests/unit/policies_test.go`: superadministrador permitido, usuario sin rol denegado
-- [ ] T019 [P] Crear la prueba de auditoría en `tests/integration/audit_test.go`: una operación auditada escribe una fila y se deshace con la transacción
+- [X] T011 Crear la migración y el modelo de roles
+- [X] T012 Crear el seeder de roles y permisos (`superadmin`, `org_admin`, `merchant_admin`, `merchant_operator`, `beneficiary`) en `database/seeders/roles_seeder.go`
+- [X] T013 [P] Implementar el contexto de institución y comercio en `services/tenancy/context.go`: resuelve los roles del usuario y exige coincidencia con el identificador recibido
+- [X] T014 [P] Implementar policies base en `policies/user.go` (`IsSuperadmin`, `HasRole`) con el patrón de envoltura para superadministradores
+- [X] T015 [P] Implementar el registro de auditoría en `services/tenancy/audit.go` y su migración y modelo en `models/audit_log.go` según data-model.md: `audit_logs.action`, `audit_logs.organization_id`, `audit_logs.merchant_id`, `audit_logs.details`, `audit_logs.auditable_type`, `audit_logs.auditable_id`
+- [X] T016 Implementar la página de error `resources/js/pages/Error.vue` y las vistas de error 403 y 404 en `resources/views/errors/` en español
+- [X] T017 [P] Crear los componentes compartidos de estado vacío, carga, error y éxito en `resources/js/components/Status.vue`
+- [X] T018 [P] Crear las pruebas de policies en `tests/unit/policies_test.go`: superadministrador permitido, usuario sin rol denegado
+- [X] T019 [P] Crear la prueba de auditoría en `tests/integration/audit_test.go`: una operación auditada escribe una fila y se deshace con la transacción
 
-- [ ] T163 [P] Crear migración y modelo del registro de notificaciones en `models/notification.go` según data-model.md: `notifications.user_id`, `notifications.recipient_email`, `notifications.kind`, `notifications.sent_at`
-- [ ] T164 Implementar el registro de cada correo transaccional enviado en `services/notifications/log.go` y usarlo en todos los mailables de `mails/` (FR-064)
+- [X] T163 [P] Crear migración y modelo del registro de notificaciones en `models/notification.go` según data-model.md: `notifications.user_id`, `notifications.recipient_email`, `notifications.kind`, `notifications.sent_at`
+- [X] T164 Implementar el registro de cada correo transaccional enviado en `services/notifications/log.go` y usarlo en todos los mailables de `mails/` (FR-064)
 
 **Punto de control**: Base lista; las historias pueden comenzar
 
