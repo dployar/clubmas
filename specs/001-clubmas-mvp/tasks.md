@@ -33,17 +33,17 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 **Propósito**: Crear el proyecto y su base operativa
 
-- [ ] T000 Crear el commit base en `main` (constitución, configuración de Spec Kit y `AGENTS.md`), con autorización expresa; es requisito del principio X para crear ramas desde una versión actualizada de `main`
-- [ ] T001 Crear el proyecto con `laravel new` en el worktree `.worktrees/001-scaffold`, comprobar Go 1.27 o superior y fijar la versión de Laravel Go en `go.mod` (prueba técnica 1 de `research.md`)
-- [ ] T002 Crear `.gitignore` con `.worktrees/`, `.env`, `storage/` temporal y artefactos de compilación en la raíz del repositorio
-- [ ] T003 [P] Crear `.dockerignore` que excluya `.worktrees/`, `node_modules/` y `.env` en la raíz del repositorio
-- [ ] T004 [P] Crear `docker/compose.yml` con PostgreSQL en red interna, sin puerto publicado, y el servicio de la aplicación
-- [ ] T005 [P] Crear `docker/Dockerfile` multietapa (compilación del frontend, compilación de Go, imagen final sin privilegios) y `docker/nginx.conf` con terminación HTTPS y proxy inverso
-- [ ] T006 Crear `.env.example` sin credenciales reales: `APP_TIMEZONE=America/Asuncion`, `MAIL_MAILER=log`, sesión en base de datos, disco `public`
-- [ ] T007 Sustituir el andamiaje React por Vue 3 con TypeScript estricto usando el adaptador de Inertia para Vue en `resources/js/app.ts` y `resources/views/app.html` (prueba técnica 2 de `research.md`)
-- [ ] T008 Instalar y configurar Tailwind CSS y shadcn-vue en `resources/js/components/ui/` con el tema verde, blanco y neutros del mockup
-- [ ] T009 Configurar la zona horaria `America/Asuncion`, el idioma español y el formato de guaraníes en `bootstrap/app.go` y `resources/js/lib/format.ts`
-- [ ] T010 Crear los comandos de verificación en `package.json` (`check`, `build`) y documentar `gofmt`, `go vet`, `go build`, `go test` en `AGENTS.md`
+- [X] T000 Crear el commit base en `main` (constitución, configuración de Spec Kit y `AGENTS.md`), con autorización expresa; es requisito del principio X para crear ramas desde una versión actualizada de `main`
+- [X] T001 Crear el proyecto con `laravel new` en el worktree `.worktrees/001-scaffold`, comprobar Go 1.27 o superior y fijar la versión de Laravel Go en `go.mod` (prueba técnica 1 de `research.md`)
+- [X] T002 Crear `.gitignore` con `.worktrees/`, `.env`, `storage/` temporal y artefactos de compilación en la raíz del repositorio
+- [X] T003 [P] Crear `.dockerignore` que excluya `.worktrees/`, `node_modules/` y `.env` en la raíz del repositorio
+- [X] T004 [P] Crear `docker/compose.yml` con PostgreSQL en red interna, sin puerto publicado, y el servicio de la aplicación
+- [X] T005 [P] Crear `docker/Dockerfile` multietapa (compilación del frontend, compilación de Go, imagen final sin privilegios) y `docker/nginx.conf` con terminación HTTPS y proxy inverso
+- [X] T006 Crear `.env.example` sin credenciales reales: `APP_TIMEZONE=America/Asuncion`, `MAIL_MAILER=log`, sesión en base de datos, disco `public`
+- [X] T007 Sustituir el andamiaje React por Vue 3 con TypeScript estricto usando el adaptador de Inertia para Vue en `resources/js/app.ts` y `resources/views/app.html` (prueba técnica 2 de `research.md`)
+- [X] T008 Instalar y configurar Tailwind CSS y shadcn-vue en `resources/js/components/ui/` con el tema verde, blanco y neutros del mockup
+- [X] T009 Configurar la zona horaria `America/Asuncion`, el idioma español y el formato de guaraníes en `.env.example` y `resources/js/lib/format.ts`
+- [X] T010 Crear los comandos de verificación en `package.json` (`check`, `build`) y documentar `gofmt`, `go vet`, `go build`, `go test` en `AGENTS.md`
 
 ---
 
