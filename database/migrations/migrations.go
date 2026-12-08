@@ -10,4 +10,10 @@ var All = []db.Migration{
 	{Name: "2026_12_07_000001_create_notifications_table", Run: createNotificationsTable},
 	{Name: "2026_12_08_000000_add_is_superadmin_to_users_table", Run: addIsSuperadminToUsersTable},
 	{Name: "2026_12_08_000001_create_invitations_table", Run: createInvitationsTable},
+	{Name: "2026_12_08_090000_create_audit_logs_table", Run: createAuditLogsTable},
+	{Name: "2026_12_08_100000_create_merchants_table", Run: createMerchantsTable},
+	{Name: "2026_12_08_100001_create_merchant_branches_table", Run: createMerchantBranchesTable},
+	{Name: "2026_12_08_100002_create_categories_table", Run: createCategoriesTable},
+	{Name: "2026_12_08_100003_create_benefits_table", Run: createBenefitsTable},
+	{Name: "2026_12_08_100004_create_benefit_branch_table", Run: createBenefitBranchTable},
 }

@@ -103,6 +103,8 @@ Límite: 5 intentos fallidos por minuto y combinación correo + IP en acceso y r
 | POST | `/admin/organizaciones/{organization}/habilitar` | Inicia la prueba |
 | GET / POST / PUT | `/admin/comercios[/{merchant}]`, `/sucursales` | Comercios |
 | POST | `/admin/comercios/{merchant}/usuarios` | Asigna administradores y operadores |
+| POST | `/admin/comercios/{merchant}/usuarios` | Asigna administradores y operadores |
+| GET / PUT | `/admin/beneficios/{benefit}/aprobar`, `/rechazar`, `/suspender`, `/reactivar` | Aprobación, rechazo, suspensión y publicación |
 | GET / PUT | `/admin/beneficios/{benefit}/aprobar`, `/rechazar` | Aprobación y publicación |
 | GET / PUT | `/admin/suscripciones/{subscription}` | Estado y aceptación comercial |
 | GET / POST | `/admin/tarifas` | `pricing_plans` |
