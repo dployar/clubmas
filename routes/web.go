@@ -11,6 +11,7 @@ import (
 
 	adminhandlers "app/handlers/admin"
 	authhandlers "app/handlers/auth"
+	beneficiaryhandlers "app/handlers/beneficiary"
 	orghandlers "app/handlers/organization"
 	"app/handlers/welcome"
 	appmiddleware "app/middleware"
@@ -46,7 +47,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 	})
 
-	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}).Group(func(route *routing.Router) {
+	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).Group(func(route *routing.Router) {
+		route.Get("/app", beneficiaryhandlers.Home).Name("beneficiary.home")
+		route.Get("/app/beneficios", beneficiaryhandlers.BenefitsIndex).Name("beneficiary.benefits.index")
+		route.Get("/app/beneficios/{benefit}", beneficiaryhandlers.BenefitsShow).Name("beneficiary.benefits.show")
+		route.Get("/app/comercios/{merchant}", beneficiaryhandlers.MerchantsShow).Name("beneficiary.merchants.show")
+		route.Get("/app/favoritos", beneficiaryhandlers.FavoritesIndex).Name("beneficiary.favorites.index")
+		route.Post("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
+		route.Delete("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
+
 		route.Get("/app/perfil", authhandlers.ShowProfile)
 		route.Put("/app/perfil", authhandlers.UpdateProfileHandler)
 		route.Put("/app/perfil/contrasena", authhandlers.UpdatePasswordHandler)

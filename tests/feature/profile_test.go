@@ -15,6 +15,7 @@ import (
 func TestUsersCanViewAndUpdateTheirProfile(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
+	giveActiveMembership(t, client, user)
 
 	client.ActingAs(&user).Get("/app/perfil").AssertOK()
 
@@ -35,6 +36,7 @@ func TestUsersCanViewAndUpdateTheirProfile(t *testing.T) {
 func TestUsersCanChangeTheirPassword(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
+	giveActiveMembership(t, client, user)
 
 	client.ActingAs(&user).Put("/app/perfil/contrasena", url.Values{
 		"current_password":      {"incorrecta"},
@@ -57,6 +59,7 @@ func TestUsersCanChangeTheirPassword(t *testing.T) {
 func TestUsersCanCloseAnotherOfTheirSessions(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
+	giveActiveMembership(t, client, user)
 
 	if err := db.Table("sessions").Insert(client.Context(), db.Values{
 		"id":            "otra-sesion",
@@ -82,6 +85,7 @@ func TestUsersCanCloseAnotherOfTheirSessions(t *testing.T) {
 func TestUsersCannotCloseSomeoneElsesSession(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
+	giveActiveMembership(t, client, user)
 	other := client.Create(factories.User)
 
 	if err := db.Table("sessions").Insert(client.Context(), db.Values{

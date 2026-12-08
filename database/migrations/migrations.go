@@ -21,4 +21,5 @@ var All = []db.Migration{
 	{Name: "2026_12_08_110002_create_organization_memberships_table", Run: createOrganizationMembershipsTable},
 	{Name: "2026_12_08_110003_create_enrollment_requests_table", Run: createEnrollmentRequestsTable},
 	{Name: "2026_12_08_110004_add_organization_foreign_keys_to_invitations_table", Run: addOrganizationForeignKeysToInvitationsTable},
+	{Name: "2026_12_08_120000_create_favorites_table", Run: createFavoritesTable},
 }

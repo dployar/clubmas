@@ -53,6 +53,10 @@ type Benefit struct {
 	CreatedBy               int64      `json:"created_by"`
 	CreatedAt               time.Time  `json:"created_at"`
 	UpdatedAt               time.Time  `json:"updated_at"`
+
+	Merchant        *Merchant       `json:"merchant,omitzero" model:"belongs_to"`
+	Category        *Category       `json:"category,omitzero" model:"belongs_to"`
+	BenefitBranches []BenefitBranch `json:"benefit_branches,omitzero" model:"has_many"`
 }
 
 func (b *Benefit) CanTransitionTo(status string) bool {

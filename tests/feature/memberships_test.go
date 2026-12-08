@@ -157,3 +157,21 @@ func createOrganizationAdmin(t *testing.T, client *laraveltest.Client, organizat
 
 	return user
 }
+
+func giveActiveMembership(t *testing.T, client *laraveltest.Client, user models.User) models.OrganizationMembership {
+	t.Helper()
+
+	organization, program := createOrganizationBase(t, client)
+	membership := models.OrganizationMembership{
+		BenefitProgramID: program.ID,
+		OrganizationID:   organization.ID,
+		UserID:           &user.ID,
+		Email:            user.Email,
+		Status:           models.MembershipActive,
+	}
+	if err := model.Create(client.Context(), &membership); err != nil {
+		t.Fatal(err)
+	}
+
+	return membership
+}
