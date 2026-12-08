@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>Gracias por crear tu cuenta en {{config.App.Name}}. Confirmá tu correo para empezar a usar la plataforma.</p>
+{{template "mail::button" (dict "Label" "Verificar mi correo" "URL" .URL)}}
+<p>Este enlace vence en 60 minutos. Si no creaste la cuenta, podés ignorar este mensaje.</p>
+{{end}}
