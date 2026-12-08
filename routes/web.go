@@ -11,12 +11,16 @@ import (
 
 	adminhandlers "app/handlers/admin"
 	authhandlers "app/handlers/auth"
+	orghandlers "app/handlers/organization"
 	"app/handlers/welcome"
 	appmiddleware "app/middleware"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show).Name("home")
+
+	route.Get("/afiliar/{token}", orghandlers.EnrollmentShow).Name("enrollment.show")
+	route.Post("/afiliar/{token}", orghandlers.EnrollmentStore).Name("enrollment.store")
 
 	route.Middleware(goauth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
 		route.Get("/ingresar", authhandlers.Create).Name("login")
@@ -48,6 +52,26 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Put("/app/perfil/contrasena", authhandlers.UpdatePasswordHandler)
 		route.Post("/app/sesiones/{session}/cerrar", authhandlers.DestroySession)
 	})
+
+	organization := route.
+		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}).
+		Prefix("/empresa").
+		Name("organization.")
+
+	organization.Get("", orghandlers.Dashboard).Name("dashboard")
+
+	organization.Get("/beneficiarios", orghandlers.MembersIndex).Name("members.index")
+	organization.Post("/beneficiarios/{membership}/suspender", orghandlers.MembersSuspend).Name("members.suspend")
+	organization.Post("/beneficiarios/{membership}/activar", orghandlers.MembersActivate).Name("members.activate")
+	organization.Post("/beneficiarios/{membership}/desactivar", orghandlers.MembersDeactivate).Name("members.deactivate")
+
+	organization.Get("/invitaciones", orghandlers.InvitationsIndex).Name("invitations.index")
+	organization.Get("/invitaciones/crear", orghandlers.InvitationsCreate).Name("invitations.create")
+	organization.Post("/invitaciones", orghandlers.InvitationsStore).Name("invitations.store")
+
+	organization.Get("/solicitudes", orghandlers.EnrollmentRequests).Name("enrollment.requests")
+	organization.Post("/solicitudes/{enrollment}/aprobar", orghandlers.EnrollmentApprove).Name("enrollment.approve")
+	organization.Post("/solicitudes/{enrollment}/rechazar", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
 	admin := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.Superadmin)).

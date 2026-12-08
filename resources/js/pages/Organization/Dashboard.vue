@@ -1,0 +1,72 @@
+<script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+
+interface Organization {
+    id: number;
+    trade_name: string;
+    status: string;
+    enrollment_token: string;
+}
+
+defineProps<{
+    organization: Organization;
+    members: number;
+    activeMembers: number;
+    pendingRequests: number;
+    pendingInvitations: number;
+}>();
+
+const statusLabel: Record<string, string> = {
+    pending: 'Pendiente',
+    active: 'Activa',
+    suspended: 'Suspendida',
+    cancelled: 'Cancelada',
+};
+</script>
+
+<template>
+    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto space-y-6">
+            <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-bold text-green-800">{{ organization.trade_name }}</h1>
+                    <p class="text-sm text-gray-600">Panel de la institución · {{ statusLabel[organization.status] || organization.status }}</p>
+                </div>
+                <nav class="flex flex-wrap gap-2 text-sm">
+                    <Link href="/empresa/beneficiarios" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Beneficiarios</Link>
+                    <Link href="/empresa/invitaciones" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Invitaciones</Link>
+                    <Link href="/empresa/solicitudes" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Solicitudes</Link>
+                </nav>
+            </header>
+
+            <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Membresías</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ members }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Activas</p>
+                    <p class="mt-2 text-3xl font-bold text-green-700">{{ activeMembers }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Solicitudes pendientes</p>
+                    <p class="mt-2 text-3xl font-bold text-amber-600">{{ pendingRequests }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Invitaciones emitidas</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ pendingInvitations }}</p>
+                </article>
+            </section>
+
+            <section class="rounded-lg bg-white p-6 shadow">
+                <h2 class="text-lg font-semibold text-gray-900">Enlace de afiliación</h2>
+                <p class="mt-1 text-sm text-gray-600">
+                    Compartí este enlace con las personas que quieran sumarse. La solicitud queda pendiente de tu aprobación.
+                </p>
+                <code class="mt-3 block overflow-x-auto rounded bg-gray-100 px-3 py-2 text-sm text-gray-800">
+                    /afiliar/{{ organization.enrollment_token }}
+                </code>
+            </section>
+        </div>
+    </main>
+</template>

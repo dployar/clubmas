@@ -1,0 +1,7 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>Tu solicitud de afiliación a {{.OrganizationName}} fue aprobada. Ya podés acceder a los beneficios de {{config.App.Name}}.</p>
+{{template "mail::button" (dict "Label" "Ingresar al portal" "URL" .URL)}}
+{{end}}

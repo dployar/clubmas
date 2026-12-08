@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"context"
 	"net/http"
 	"strings"
 
@@ -85,6 +86,10 @@ func StoreRegistration(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := activateInvitedMembership(r, invitation, &user); err != nil {
+		return web.Fail(err)
+	}
+
 	if err := goauth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
@@ -110,4 +115,40 @@ func findPendingInvitation(r *web.Request, token string) (*models.Invitation, bo
 	}
 
 	return &invitation, invitation.IsPending(date.Now(r)), nil
+}
+
+// activateInvitedMembership habilita la membresía de una invitación directa
+// cuando el beneficiario completa su registro.
+func activateInvitedMembership(ctx context.Context, invitation *models.Invitation, user *models.User) error {
+	if invitation.OrganizationID == 0 || invitation.BenefitProgramID == 0 {
+		return nil
+	}
+
+	now := date.Now(ctx)
+	membership, err := model.Query[models.OrganizationMembership]().
+		WhereEq("organization_id", invitation.OrganizationID).
+		WhereEq("email", user.Email).
+		First(ctx)
+	if db.IsNotFound(err) {
+		return model.Create(ctx, &models.OrganizationMembership{
+			BenefitProgramID: invitation.BenefitProgramID,
+			OrganizationID:   invitation.OrganizationID,
+			UserID:           &user.ID,
+			Email:            user.Email,
+			Status:           models.MembershipActive,
+			ActivatedAt:      &now,
+		})
+	}
+	if err != nil {
+		return err
+	}
+
+	return model.Update(ctx, &membership, db.Values{
+		"benefit_program_id": invitation.BenefitProgramID,
+		"user_id":            user.ID,
+		"status":             models.MembershipActive,
+		"activated_at":       now,
+		"suspended_at":       nil,
+		"deactivated_at":     nil,
+	})
 }

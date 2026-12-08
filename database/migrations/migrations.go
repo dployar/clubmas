@@ -16,4 +16,9 @@ var All = []db.Migration{
 	{Name: "2026_12_08_100002_create_categories_table", Run: createCategoriesTable},
 	{Name: "2026_12_08_100003_create_benefits_table", Run: createBenefitsTable},
 	{Name: "2026_12_08_100004_create_benefit_branch_table", Run: createBenefitBranchTable},
+	{Name: "2026_12_08_110000_create_organizations_table", Run: createOrganizationsTable},
+	{Name: "2026_12_08_110001_create_benefit_programs_table", Run: createBenefitProgramsTable},
+	{Name: "2026_12_08_110002_create_organization_memberships_table", Run: createOrganizationMembershipsTable},
+	{Name: "2026_12_08_110003_create_enrollment_requests_table", Run: createEnrollmentRequestsTable},
+	{Name: "2026_12_08_110004_add_organization_foreign_keys_to_invitations_table", Run: addOrganizationForeignKeysToInvitationsTable},
 }

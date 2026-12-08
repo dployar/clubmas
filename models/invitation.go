@@ -13,6 +13,10 @@ type Invitation struct {
 	AcceptedAt       *time.Time `json:"accepted_at"`
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
+
+	Organization   *Organization   `json:"organization,omitzero" model:"belongs_to"`
+	BenefitProgram *BenefitProgram `json:"benefit_program,omitzero" model:"belongs_to"`
+	Inviter        *User           `json:"inviter,omitzero" model:"belongs_to,foreign_key=invited_by"`
 }
 
 func (i *Invitation) IsPending(now time.Time) bool {

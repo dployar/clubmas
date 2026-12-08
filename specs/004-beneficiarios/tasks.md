@@ -19,22 +19,22 @@ identificadores originales.
 
 ### Tests for User Story 4
 
-- [ ] T052 [P] [US4] Prueba de invitación y aprobación en `tests/feature/memberships_test.go`
-- [ ] T053 [P] [US4] Prueba de estados de membresía en `tests/unit/membership_status_test.go`: solo `active` habilita cupones
-- [ ] T054 [P] [US4] Prueba de aislamiento institucional en `tests/feature/tenancy_test.go`: un administrador de la empresa A recibe 404 al acceder a la empresa B
-- [ ] T055 [P] [US4] Prueba de cuenta única por correo en `tests/feature/memberships_test.go`: una segunda institución añade membresía sin duplicar usuario
+- [x] T052 [P] [US4] Prueba de invitación y aprobación en `tests/feature/memberships_test.go`
+- [x] T053 [P] [US4] Prueba de estados de membresía en `tests/unit/membership_status_test.go`: solo `active` habilita cupones
+- [x] T054 [P] [US4] Prueba de aislamiento institucional en `tests/feature/tenancy_test.go`: un administrador de la empresa A recibe 404 al acceder a la empresa B
+- [x] T055 [P] [US4] Prueba de cuenta única por correo en `tests/feature/memberships_test.go`: una segunda institución añade membresía sin duplicar usuario
 
 ### Implementation for User Story 4
 
-- [ ] T056 [P] [US4] Crear migraciones y modelos de organizaciones en `models/organization.go` y `models/benefit_program.go` según data-model.md: `organizations.kind`, `organizations.email`, `organizations.tax_id`, `organizations.status`, `organizations.enrollment_token`, `benefit_programs.kind`
-- [ ] T057 [P] [US4] Crear migraciones y modelos de membresías en `models/organization_membership.go`, `models/invitation.go` y `models/enrollment_request.go` según data-model.md: `organization_memberships.user_id`, `organization_memberships.status`, `organization_memberships.email`, `invitations.token`, `invitations.invited_by`, `invitations.expires_at`, `enrollment_requests.status`, `enrollment_requests.reviewed_by`, `enrollment_requests.rejection_reason`, `invitations.expires_at`, `enrollment_requests.status`
-- [ ] T058 [US4] Implementar el servicio de membresías en `services/memberships/service.go`: invitar, solicitar, aprobar, rechazar, activar, suspender y desactivar con auditoría
-- [ ] T059 [US4] Implementar policies de institución en `policies/organization.go`
-- [ ] T060 [US4] Implementar la gestión de beneficiarios en `handlers/organization/members.go`, `handlers/organization/invitations.go` y `handlers/organization/enrollment.go`
-- [ ] T061 [US4] Implementar panel empresarial mínimo en `handlers/organization/dashboard.go` y página `Organization/Dashboard.vue` en `resources/js/pages/`
-- [ ] T062 [P] [US4] Crear las páginas `Organization/Members/Index.vue`, `Organization/Members/Invite.vue` y `Organization/Members/Requests.vue` en `resources/js/pages/`
-- [ ] T063 [P] [US4] Crear el mailable de invitación y el de aprobación de membresía en `mails/` con vistas en `resources/views/mails/`
-- [ ] T064 [US4] Añadir la página de solicitud de acceso por enlace `Auth/Enrollment.vue` en `resources/js/pages/` y su ruta en `routes/web.go`
+- [x] T056 [P] [US4] Crear migraciones y modelos de organizaciones en `models/organization.go` y `models/benefit_program.go` según data-model.md: `organizations.kind`, `organizations.email`, `organizations.tax_id`, `organizations.status`, `organizations.enrollment_token`, `benefit_programs.kind`
+- [x] T057 [P] [US4] Crear migraciones y modelos de membresías en `models/organization_membership.go`, `models/invitation.go` y `models/enrollment_request.go` según data-model.md: `organization_memberships.user_id`, `organization_memberships.status`, `organization_memberships.email`, `invitations.token`, `invitations.invited_by`, `invitations.expires_at`, `enrollment_requests.status`, `enrollment_requests.reviewed_by`, `enrollment_requests.rejection_reason`, `invitations.expires_at`, `enrollment_requests.status`
+- [x] T058 [US4] Implementar el servicio de membresías en `services/memberships/service.go`: invitar, solicitar, aprobar, rechazar, activar, suspender y desactivar con auditoría
+- [x] T059 [US4] Implementar policies de institución en `policies/organization.go`
+- [x] T060 [US4] Implementar la gestión de beneficiarios en `handlers/organization/members.go`, `handlers/organization/invitations.go` y `handlers/organization/enrollment.go`
+- [x] T061 [US4] Implementar panel empresarial mínimo en `handlers/organization/dashboard.go` y página `Organization/Dashboard.vue` en `resources/js/pages/`
+- [x] T062 [P] [US4] Crear las páginas `Organization/Members/Index.vue`, `Organization/Members/Invite.vue` y `Organization/Members/Requests.vue` en `resources/js/pages/`
+- [x] T063 [P] [US4] Crear el mailable de invitación y el de aprobación de membresía en `mails/` con vistas en `resources/views/mails/`
+- [x] T064 [US4] Añadir la página de solicitud de acceso por enlace `Auth/Enrollment.vue` en `resources/js/pages/` y su ruta en `routes/web.go`
 
 **Punto de control**: Las historias 8, 5 y 4 funcionan de forma independiente
 

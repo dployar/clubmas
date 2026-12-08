@@ -29,9 +29,10 @@ func TestRegistrationRequiresAValidInvitation(t *testing.T) {
 func TestUsersCanRegisterWithAnInvitation(t *testing.T) {
 	client := tests.New(t)
 	inviter := client.Create(factories.User)
+	organization, program := createOrganizationBase(t, client)
 	invitation := models.Invitation{
-		OrganizationID:   1,
-		BenefitProgramID: 1,
+		OrganizationID:   organization.ID,
+		BenefitProgramID: program.ID,
 		Email:            "nueva@example.com",
 		Token:            "token-valido",
 		InvitedBy:        inviter.ID,
@@ -54,9 +55,10 @@ func TestUsersCanRegisterWithAnInvitation(t *testing.T) {
 func TestExpiredInvitationsCannotBeUsed(t *testing.T) {
 	client := tests.New(t)
 	inviter := client.Create(factories.User)
+	organization, program := createOrganizationBase(t, client)
 	invitation := models.Invitation{
-		OrganizationID:   1,
-		BenefitProgramID: 1,
+		OrganizationID:   organization.ID,
+		BenefitProgramID: program.ID,
 		Email:            "tarde@example.com",
 		Token:            "token-vencido",
 		InvitedBy:        inviter.ID,

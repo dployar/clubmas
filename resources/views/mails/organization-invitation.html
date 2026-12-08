@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>{{.OrganizationName}} te invitó a sumarte a su programa de beneficios en {{config.App.Name}}.</p>
+{{template "mail::button" (dict "Label" "Aceptar invitación" "URL" .URL)}}
+<p>Este enlace vence el {{.ExpiresAt.Format "02/01/2006"}}. Si no esperabas esta invitación, podés ignorarla.</p>
+{{end}}
