@@ -19,16 +19,16 @@ identificadores originales.
 
 ### Tests for User Story 10
 
-- [ ] T137 [P] [US10] Prueba de creación desde el comercio en `tests/feature/merchant_benefits_test.go`: queda `pending_approval`
-- [ ] T138 [P] [US10] Prueba de edición de un beneficio aprobado en `tests/feature/merchant_benefits_test.go`: vuelve a `pending_approval`
-- [ ] T139 [P] [US10] Prueba de aislamiento de comercio en `tests/feature/merchant_benefits_test.go`: administrador de un comercio no edita otro
+- [x] T137 [P] [US10] Prueba de creación desde el comercio en `tests/feature/merchant_benefits_test.go`: queda `pending_approval`
+- [x] T138 [P] [US10] Prueba de edición de un beneficio aprobado en `tests/feature/merchant_benefits_test.go`: vuelve a `pending_approval`
+- [x] T139 [P] [US10] Prueba de aislamiento de comercio en `tests/feature/merchant_benefits_test.go`: administrador de un comercio no edita otro
 
 ### Implementation for User Story 10
 
-- [ ] T140 [US10] Implementar el servicio de gestión de beneficios del comercio en `services/benefits/merchant.go`
-- [ ] T141 [US10] Implementar el controlador en `handlers/merchant/benefits.go` y la policy en `policies/merchant_benefit.go`
-- [ ] T142 [US10] Implementar la gestión de perfil, sucursales y operadores desde el comercio en `handlers/merchant/profile.go`
-- [ ] T143 [P] [US10] Crear las páginas `Merchant/Benefits/Index.vue`, `Merchant/Benefits/Form.vue`, `Merchant/Profile.vue` y `Merchant/Branches.vue` en `resources/js/pages/`
+- [x] T140 [US10] Implementar el servicio de gestión de beneficios del comercio en `services/benefits/merchant.go`
+- [x] T141 [US10] Implementar el controlador en `handlers/merchant/benefits.go` y la policy en `policies/merchant_benefit.go`
+- [x] T142 [US10] Implementar la gestión de perfil, sucursales y operadores desde el comercio en `handlers/merchant/profile.go`
+- [x] T143 [P] [US10] Crear las páginas `Merchant/Benefits/Index.vue`, `Merchant/Benefits/Form.vue`, `Merchant/Profile.vue` y `Merchant/Branches.vue` en `resources/js/pages/`
 
 **Punto de control**: Las historias P1, 9 y 10 funcionan
 

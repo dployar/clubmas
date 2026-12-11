@@ -114,6 +114,22 @@ func Web(route *routing.Router, cfg *config.Config) {
 	merchantPortal.Post("/cupones/validar", merchanthandlers.CouponsValidate).Name("coupons.validate")
 	merchantPortal.Post("/cupones/canjear", merchanthandlers.CouponsRedeem).Name("coupons.redeem")
 
+	merchantPortal.Get("/beneficios", merchanthandlers.BenefitsIndex).Name("benefits.index")
+	merchantPortal.Get("/beneficios/crear", merchanthandlers.BenefitsCreate).Name("benefits.create")
+	merchantPortal.Post("/beneficios", merchanthandlers.BenefitsStore).Name("benefits.store")
+	merchantPortal.Get("/beneficios/{benefit}/editar", merchanthandlers.BenefitsEdit).Name("benefits.edit")
+	merchantPortal.Put("/beneficios/{benefit}", merchanthandlers.BenefitsUpdate).Name("benefits.update")
+	merchantPortal.Post("/beneficios/{benefit}/suspender", merchanthandlers.BenefitsSuspend).Name("benefits.suspend")
+
+	merchantPortal.Get("/perfil", merchanthandlers.ProfileShow).Name("profile")
+	merchantPortal.Put("/perfil", merchanthandlers.ProfileUpdate).Name("profile.update")
+	merchantPortal.Get("/sucursales", merchanthandlers.BranchesIndex).Name("branches.index")
+	merchantPortal.Post("/sucursales", merchanthandlers.BranchesStore).Name("branches.store")
+	merchantPortal.Put("/sucursales/{branch}", merchanthandlers.BranchesUpdate).Name("branches.update")
+	merchantPortal.Delete("/sucursales/{branch}", merchanthandlers.BranchesDestroy).Name("branches.destroy")
+	merchantPortal.Post("/operadores", merchanthandlers.OperatorsStore).Name("operators.store")
+	merchantPortal.Delete("/operadores/{operator}", merchanthandlers.OperatorsDestroy).Name("operators.destroy")
+
 	admin := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.Superadmin)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
