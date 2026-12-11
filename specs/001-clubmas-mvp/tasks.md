@@ -416,7 +416,7 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 - [ ] T159 [P] Comprobar los estados de carga, error, éxito y vacío en todas las páginas de `resources/js/pages/`
 - [x] T160 Verificar que `AGENTS.md` indica Nginx como proxy inverso, en línea con la constitución
 - [x] T161 Documentar la limitación del framework en beta y el procedimiento de actualización en `docs/adr/0001-laravel-go.md`
-- [ ] T162 Comprobar `docker compose up` con Nginx y el health check `/up` en `docker/compose.yml`
+- [x] T162 Comprobar `docker compose up` con Nginx y el health check `/up` en `docker/compose.yml`
 
 ---
 

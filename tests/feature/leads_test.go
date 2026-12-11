@@ -16,6 +16,15 @@ func TestCommercialLeadCanBeSubmitted(t *testing.T) {
 	client := tests.New(t)
 
 	client.Post("/solicitud", validLeadForm()).AssertRedirectContains("/#solicitud")
+	client.Post("/solicitar-demo", validLeadForm()).AssertRedirectContains("/#solicitud")
+
+	count, err := model.Query[models.CommercialLead]().Count(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 2 {
+		t.Fatalf("solicitudes = %d, se esperaban 2", count)
+	}
 
 	lead, err := model.Query[models.CommercialLead]().WhereEq("email", "contacto@empresa.test").First(client.Context())
 	if err != nil {

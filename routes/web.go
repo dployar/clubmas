@@ -28,6 +28,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/robots.txt", publichandlers.Robots).Name("public.robots")
 	route.Post("/solicitud", publichandlers.LeadsStore).Name("public.leads.store").
 		Middleware(middleware.ThrottlePerMinute(6).WithBucket("commercial-leads"))
+	route.Post("/solicitar-demo", publichandlers.LeadsStore).Name("public.leads.demo").
+		Middleware(middleware.ThrottlePerMinute(6).WithBucket("commercial-leads"))
 
 	route.Get("/afiliar/{token}", orghandlers.EnrollmentShow).Name("enrollment.show")
 	route.Post("/afiliar/{token}", orghandlers.EnrollmentStore).Name("enrollment.store")
