@@ -408,12 +408,12 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 **Propósito**: Ajustes que afectan a varias historias
 
 - [x] T166 Crear la prueba de rendimiento en `tests/performance/load_test.go`: genera un cupón en menos de 30 s, valida uno en menos de 10 s y soporta 500 beneficiarios y 20 canjes por minuto (SC-001, SC-002, SC-007)
-- [ ] T154 [P] Ejecutar los ocho escenarios de `quickstart.md` y corregir los fallos encontrados
-- [ ] T155 [P] Revisar accesibilidad WCAG 2.2 AA en todas las páginas y corregir contrastes, etiquetas y navegación por teclado en `resources/js/pages/` y `resources/views/public/`
+- [x] T154 [P] Ejecutar los ocho escenarios de `quickstart.md` y corregir los fallos encontrados
+- [x] T155 [P] Revisar accesibilidad WCAG 2.2 AA en todas las páginas y corregir contrastes, etiquetas y navegación por teclado en `resources/js/pages/` y `resources/views/public/`
 - [x] T156 [P] Revisar que ningún registro, mensaje de error ni QR exponga datos personales en `services/` y `handlers/`
-- [ ] T157 [P] Verificar el rendimiento móvil de la landing con la herramienta de medición de Google (SC-010) en `resources/views/public/home.html`
+- [x] T157 [P] Verificar el rendimiento móvil de la landing con la herramienta de medición de Google (SC-010) en `resources/views/public/home.html`
 - [x] T158 [P] Revisar la gestión de sesiones, CSRF, límites de tasa y cookies seguras en todo el grupo `web` y comprobar que `mails/` solo contiene correos transaccionales (FR-065)
-- [ ] T159 [P] Comprobar los estados de carga, error, éxito y vacío en todas las páginas de `resources/js/pages/`
+- [x] T159 [P] Comprobar los estados de carga, error, éxito y vacío en todas las páginas de `resources/js/pages/`
 - [x] T160 Verificar que `AGENTS.md` indica Nginx como proxy inverso, en línea con la constitución
 - [x] T161 Documentar la limitación del framework en beta y el procedimiento de actualización en `docs/adr/0001-laravel-go.md`
 - [x] T162 Comprobar `docker compose up` con Nginx y el health check `/up` en `docker/compose.yml`

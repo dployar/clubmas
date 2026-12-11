@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 
 @source '../js';
+@source '../views';
 
 @source not '../../storage';
 
@@ -11,4 +12,11 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+}
+
+@layer base {
+    :focus-visible {
+        outline: 2px solid #166534;
+        outline-offset: 2px;
+    }
 }

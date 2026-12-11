@@ -246,17 +246,17 @@
             </div>
             <div>
                 <p class="font-semibold text-gray-900">Legal</p>
-                <a href="{{.Settings.TermsURL}}" class="mt-2 block hover:underline">Términos y condiciones</a>
-                <a href="{{.Settings.PrivacyURL}}" class="block hover:underline">Política de privacidad</a>
-                <a href="{{.Settings.FAQURL}}" class="block hover:underline">Preguntas frecuentes</a>
+                <a href="{{.Settings.TermsURL}}" class="mt-2 block py-1 hover:underline">Términos y condiciones</a>
+                <a href="{{.Settings.PrivacyURL}}" class="block py-1 hover:underline">Política de privacidad</a>
+                <a href="{{.Settings.FAQURL}}" class="block py-1 hover:underline">Preguntas frecuentes</a>
             </div>
             <div>
                 <p class="font-semibold text-gray-900">Accesos</p>
-                <a href="/empresa" class="mt-2 block hover:underline">Acceso empresarial</a>
-                <a href="/comercio" class="block hover:underline">Acceso para comercios</a>
+                <a href="/empresa" class="mt-2 block py-1 hover:underline">Acceso empresarial</a>
+                <a href="/comercio" class="block py-1 hover:underline">Acceso para comercios</a>
                 <div class="mt-3 flex gap-3">
-                    {{with .Settings.Instagram}}<a href="{{.}}" class="hover:underline">Instagram</a>{{end}}
-                    {{with .Settings.Facebook}}<a href="{{.}}" class="hover:underline">Facebook</a>{{end}}
+                    {{with .Settings.Instagram}}<a href="{{.}}" class="inline-block py-1 hover:underline">Instagram</a>{{end}}
+                    {{with .Settings.Facebook}}<a href="{{.}}" class="inline-block py-1 hover:underline">Facebook</a>{{end}}
                 </div>
             </div>
         </div>

@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { router, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { router, useForm } from '@inertiajs/vue3';
 import type { ProfileProps } from '../../types/profile';
 
 const props = defineProps<ProfileProps>();
-
-const page = usePage();
-const status = computed(() => (typeof page.props.status === 'string' ? page.props.status : ''));
 
 const profile = useForm({
     name: props.user.name,
@@ -52,8 +48,6 @@ function formatDate(value: string): string {
                 <h1 class="text-2xl font-bold text-green-800">Mi perfil</h1>
                 <button type="button" class="text-sm text-gray-600 hover:underline" @click="signOut">Cerrar sesión</button>
             </div>
-
-            <p v-if="status" class="rounded bg-green-50 px-4 py-3 text-sm text-green-800">{{ status }}</p>
 
             <section class="bg-white shadow rounded-lg p-6">
                 <h2 class="text-lg font-semibold text-gray-900">Datos personales</h2>
