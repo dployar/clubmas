@@ -110,7 +110,6 @@ func Invite(ctx context.Context, organization *models.Organization, program *mod
 
 	if err := tenancy.Write(ctx, actorID(inviter), "membership.invited", "invitation", invitation.ID, map[string]any{
 		"organization_id": organization.ID,
-		"email":           email,
 	}, ip); err != nil {
 		return nil, err
 	}
@@ -238,7 +237,6 @@ func Approve(ctx context.Context, request *models.EnrollmentRequest, reviewer *m
 
 		return tenancy.Write(ctx, actorID(reviewer), "membership.approved", "enrollment_request", locked.ID, map[string]any{
 			"organization_id": locked.OrganizationID,
-			"email":           locked.Email,
 		}, ip)
 	})
 	if err != nil {
@@ -286,7 +284,6 @@ func Reject(ctx context.Context, request *models.EnrollmentRequest, reviewer *mo
 
 		return tenancy.Write(ctx, actorID(reviewer), "membership.rejected", "enrollment_request", locked.ID, map[string]any{
 			"organization_id": locked.OrganizationID,
-			"email":           locked.Email,
 		}, ip)
 	})
 }

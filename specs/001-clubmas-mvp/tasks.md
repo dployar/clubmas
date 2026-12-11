@@ -148,22 +148,22 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 4
 
-- [ ] T052 [P] [US4] Prueba de invitación y aprobación en `tests/feature/memberships_test.go`
-- [ ] T053 [P] [US4] Prueba de estados de membresía en `tests/unit/membership_status_test.go`: solo `active` habilita cupones
-- [ ] T054 [P] [US4] Prueba de aislamiento institucional en `tests/feature/tenancy_test.go`: un administrador de la empresa A recibe 404 al acceder a la empresa B
-- [ ] T055 [P] [US4] Prueba de cuenta única por correo en `tests/feature/memberships_test.go`: una segunda institución añade membresía sin duplicar usuario
+- [x] T052 [P] [US4] Prueba de invitación y aprobación en `tests/feature/memberships_test.go`
+- [x] T053 [P] [US4] Prueba de estados de membresía en `tests/unit/membership_status_test.go`: solo `active` habilita cupones
+- [x] T054 [P] [US4] Prueba de aislamiento institucional en `tests/feature/tenancy_test.go`: un administrador de la empresa A recibe 404 al acceder a la empresa B
+- [x] T055 [P] [US4] Prueba de cuenta única por correo en `tests/feature/memberships_test.go`: una segunda institución añade membresía sin duplicar usuario
 
 ### Implementation for User Story 4
 
-- [ ] T056 [P] [US4] Crear migraciones y modelos de organizaciones en `models/organization.go` y `models/benefit_program.go` según data-model.md: `organizations.kind`, `organizations.email`, `organizations.tax_id`, `organizations.status`, `organizations.enrollment_token`, `benefit_programs.kind`
-- [ ] T057 [P] [US4] Crear migraciones y modelos de membresías en `models/organization_membership.go`, `models/invitation.go` y `models/enrollment_request.go` según data-model.md: `organization_memberships.user_id`, `organization_memberships.status`, `organization_memberships.email`, `invitations.token`, `invitations.invited_by`, `invitations.expires_at`, `enrollment_requests.status`, `enrollment_requests.reviewed_by`, `enrollment_requests.rejection_reason`, `invitations.expires_at`, `enrollment_requests.status`
-- [ ] T058 [US4] Implementar el servicio de membresías en `services/memberships/service.go`: invitar, solicitar, aprobar, rechazar, activar, suspender y desactivar con auditoría
-- [ ] T059 [US4] Implementar policies de institución en `policies/organization.go`
-- [ ] T060 [US4] Implementar la gestión de beneficiarios en `handlers/organization/members.go`, `handlers/organization/invitations.go` y `handlers/organization/enrollment.go`
-- [ ] T061 [US4] Implementar panel empresarial mínimo en `handlers/organization/dashboard.go` y página `Organization/Dashboard.vue` en `resources/js/pages/`
-- [ ] T062 [P] [US4] Crear las páginas `Organization/Members/Index.vue`, `Organization/Members/Invite.vue` y `Organization/Members/Requests.vue` en `resources/js/pages/`
-- [ ] T063 [P] [US4] Crear el mailable de invitación y el de aprobación de membresía en `mails/` con vistas en `resources/views/mails/`
-- [ ] T064 [US4] Añadir la página de solicitud de acceso por enlace `Auth/Enrollment.vue` en `resources/js/pages/` y su ruta en `routes/web.go`
+- [x] T056 [P] [US4] Crear migraciones y modelos de organizaciones en `models/organization.go` y `models/benefit_program.go` según data-model.md: `organizations.kind`, `organizations.email`, `organizations.tax_id`, `organizations.status`, `organizations.enrollment_token`, `benefit_programs.kind`
+- [x] T057 [P] [US4] Crear migraciones y modelos de membresías en `models/organization_membership.go`, `models/invitation.go` y `models/enrollment_request.go` según data-model.md: `organization_memberships.user_id`, `organization_memberships.status`, `organization_memberships.email`, `invitations.token`, `invitations.invited_by`, `invitations.expires_at`, `enrollment_requests.status`, `enrollment_requests.reviewed_by`, `enrollment_requests.rejection_reason`, `invitations.expires_at`, `enrollment_requests.status`
+- [x] T058 [US4] Implementar el servicio de membresías en `services/memberships/service.go`: invitar, solicitar, aprobar, rechazar, activar, suspender y desactivar con auditoría
+- [x] T059 [US4] Implementar policies de institución en `policies/organization.go`
+- [x] T060 [US4] Implementar la gestión de beneficiarios en `handlers/organization/members.go`, `handlers/organization/invitations.go` y `handlers/organization/enrollment.go`
+- [x] T061 [US4] Implementar panel empresarial mínimo en `handlers/organization/dashboard.go` y página `Organization/Dashboard.vue` en `resources/js/pages/`
+- [x] T062 [P] [US4] Crear las páginas `Organization/Members/Index.vue`, `Organization/Members/Invite.vue` y `Organization/Members/Requests.vue` en `resources/js/pages/`
+- [x] T063 [P] [US4] Crear el mailable de invitación y el de aprobación de membresía en `mails/` con vistas en `resources/views/mails/`
+- [x] T064 [US4] Añadir la página de solicitud de acceso por enlace `Auth/Enrollment.vue` en `resources/js/pages/` y su ruta en `routes/web.go`
 
 **Punto de control**: Las historias 8, 5 y 4 funcionan de forma independiente
 
@@ -179,20 +179,20 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 1
 
-- [ ] T065 [P] [US1] Prueba del catálogo en `tests/feature/catalog_test.go`: filtros por categoría, comercio, ciudad, tipo y disponibilidad, y búsqueda por nombre
-- [ ] T066 [P] [US1] Prueba de visibilidad en `tests/feature/catalog_test.go`: beneficios suspendidos, vencidos o de comercio inactivo no aparecen
-- [ ] T067 [P] [US1] Prueba de acceso al portal en `tests/feature/beneficiary_access_test.go`: usuario sin membresía activa no entra
+- [x] T065 [P] [US1] Prueba del catálogo en `tests/feature/catalog_test.go`: filtros por categoría, comercio, ciudad, tipo y disponibilidad, y búsqueda por nombre
+- [x] T066 [P] [US1] Prueba de visibilidad en `tests/feature/catalog_test.go`: beneficios suspendidos, vencidos o de comercio inactivo no aparecen
+- [x] T067 [P] [US1] Prueba de acceso al portal en `tests/feature/beneficiary_access_test.go`: usuario sin membresía activa no entra
 
 ### Implementation for User Story 1
 
-- [ ] T068 [US1] Implementar la consulta de catálogo en `services/benefits/catalog.go` con filtros validados contra listas permitidas
-- [ ] T069 [US1] Implementar el portal del beneficiario en `handlers/beneficiary/home.go`, `handlers/beneficiary/benefits.go` y `handlers/beneficiary/merchants.go`
-- [ ] T070 [US1] Implementar favoritos en `models/favorite.go` (según data-model.md: `favorites.user_id`, `favorites.benefit_id`), `services/benefits/favorites.go` y `handlers/beneficiary/favorites.go`
-- [ ] T071 [US1] Añadir la comprobación de correo verificado y membresía activa a las rutas `/app` en `routes/web.go`
-- [ ] T072 [P] [US1] Crear el diseño con navegación móvil de cinco entradas en `resources/js/layouts/Beneficiary.vue`
-- [ ] T073 [P] [US1] Crear las páginas `Beneficiary/Home.vue`, `Beneficiary/Benefits/Index.vue`, `Beneficiary/Benefits/Show.vue`, `Beneficiary/Merchants/Show.vue` y `Beneficiary/Favorites.vue` en `resources/js/pages/`
-- [ ] T074 [P] [US1] Crear los tipos de props del catálogo en `resources/js/types/catalog.ts`
-- [ ] T075 [P] [US1] Implementar estados de carga, error, éxito y vacío en las páginas del portal con `resources/js/components/Status.vue`
+- [x] T068 [US1] Implementar la consulta de catálogo en `services/benefits/catalog.go` con filtros validados contra listas permitidas
+- [x] T069 [US1] Implementar el portal del beneficiario en `handlers/beneficiary/home.go`, `handlers/beneficiary/benefits.go` y `handlers/beneficiary/merchants.go`
+- [x] T070 [US1] Implementar favoritos en `models/favorite.go` (según data-model.md: `favorites.user_id`, `favorites.benefit_id`), `services/benefits/favorites.go` y `handlers/beneficiary/favorites.go`
+- [x] T071 [US1] Añadir la comprobación de correo verificado y membresía activa a las rutas `/app` en `routes/web.go`
+- [x] T072 [P] [US1] Crear el diseño con navegación móvil de cinco entradas en `resources/js/layouts/Beneficiary.vue`
+- [x] T073 [P] [US1] Crear las páginas `Beneficiary/Home.vue`, `Beneficiary/Benefits/Index.vue`, `Beneficiary/Benefits/Show.vue`, `Beneficiary/Merchants/Show.vue` y `Beneficiary/Favorites.vue` en `resources/js/pages/`
+- [x] T074 [P] [US1] Crear los tipos de props del catálogo en `resources/js/types/catalog.ts`
+- [x] T075 [P] [US1] Implementar estados de carga, error, éxito y vacío en las páginas del portal con `resources/js/components/Status.vue`
 
 **Punto de control**: La historia 1 funciona de forma independiente (MVP de exploración)
 
@@ -208,20 +208,20 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 2
 
-- [ ] T076 [P] [US2] Prueba de generación en `tests/feature/coupon_issue_test.go`: crea cupón con vencimiento a 48 horas
-- [ ] T077 [P] [US2] Prueba de rechazos en `tests/feature/coupon_issue_test.go`: membresía inactiva, cupos agotados, fuera de horario y límites alcanzados
-- [ ] T078 [P] [US2] Prueba de concurrencia de límites en `tests/integration/coupon_limits_test.go`: generaciones simultáneas no superan el límite por beneficiario
+- [x] T076 [P] [US2] Prueba de generación en `tests/feature/coupon_issue_test.go`: crea cupón con vencimiento a 48 horas
+- [x] T077 [P] [US2] Prueba de rechazos en `tests/feature/coupon_issue_test.go`: membresía inactiva, cupos agotados, fuera de horario y límites alcanzados
+- [x] T078 [P] [US2] Prueba de concurrencia de límites en `tests/integration/coupon_limits_test.go`: generaciones simultáneas no superan el límite por beneficiario
 
 ### Implementation for User Story 2
 
-- [ ] T079 [US2] Crear migración y modelo de cupones en `models/coupon.go` según data-model.md: `coupons.id`, `coupons.code_encrypted`, `coupons.code_hash`, `coupons.status`, `coupons.organization_membership_id`, `coupons.benefit_id`, `coupons.generated_at`, `coupons.expires_at`, `coupons.used_at`, `coupons.cancelled_at`
-- [ ] T080 [US2] Implementar la generación de código y su hash en `services/coupons/code.go` según `contracts/coupon.md`
-- [ ] T081 [US2] Implementar la generación del cupón en `services/coupons/issue.go`: transacción con bloqueo de la membresía y todas las verificaciones de `contracts/coupon.md`
-- [ ] T082 [US2] Validar la librería de QR (`github.com/skip2/go-qrcode`) y generar la imagen con contenido `CLUBMAS-1:<código>` en `services/coupons/qr.go`
-- [ ] T083 [US2] Implementar el controlador en `handlers/beneficiary/coupons.go` con listado por estado, detalle, QR y cancelación
-- [ ] T084 [US2] Implementar la policy de propiedad del cupón en `policies/coupon.go`
-- [ ] T085 [P] [US2] Crear las páginas `Beneficiary/Coupons/Index.vue` y `Beneficiary/Coupons/Show.vue` en `resources/js/pages/`
-- [ ] T086 [P] [US2] Crear los tipos de props de cupones en `resources/js/types/coupon.ts`
+- [x] T079 [US2] Crear migración y modelo de cupones en `models/coupon.go` según data-model.md: `coupons.id`, `coupons.code_encrypted`, `coupons.code_hash`, `coupons.status`, `coupons.organization_membership_id`, `coupons.benefit_id`, `coupons.generated_at`, `coupons.expires_at`, `coupons.used_at`, `coupons.cancelled_at`
+- [x] T080 [US2] Implementar la generación de código y su hash en `services/coupons/code.go` según `contracts/coupon.md`
+- [x] T081 [US2] Implementar la generación del cupón en `services/coupons/issue.go`: transacción con bloqueo de la membresía y todas las verificaciones de `contracts/coupon.md`
+- [x] T082 [US2] Validar la librería de QR (`github.com/skip2/go-qrcode`) y generar la imagen con contenido `CLUBMAS-1:<código>` en `services/coupons/qr.go`
+- [x] T083 [US2] Implementar el controlador en `handlers/beneficiary/coupons.go` con listado por estado, detalle, QR y cancelación
+- [x] T084 [US2] Implementar la policy de propiedad del cupón en `policies/coupon.go`
+- [x] T085 [P] [US2] Crear las páginas `Beneficiary/Coupons/Index.vue` y `Beneficiary/Coupons/Show.vue` en `resources/js/pages/`
+- [x] T086 [P] [US2] Crear los tipos de props de cupones en `resources/js/types/coupon.ts`
 
 **Punto de control**: Las historias 1 y 2 funcionan juntas; el beneficiario obtiene su cupón
 
@@ -237,21 +237,21 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 3
 
-- [ ] T087 [P] [US3] Prueba de consulta y confirmación en `tests/feature/redemption_test.go`
-- [ ] T088 [P] [US3] Prueba de concurrencia en `tests/integration/redemption_concurrency_test.go`: 20 confirmaciones simultáneas producen un solo canje
-- [ ] T089 [P] [US3] Prueba de rechazos en `tests/feature/redemption_rejections_test.go`: `used`, `expired`, `cancelled`, `wrong_merchant`, `wrong_branch`, `membership_inactive`, `benefit_unavailable`, `merchant_inactive`
-- [ ] T090 [P] [US3] Prueba de autorización de operador en `tests/feature/redemption_test.go`: usuario sin rol recibe 403
-- [ ] T091 [P] [US3] Prueba de QR sin datos personales en `tests/unit/coupon_qr_test.go`: el contenido solo contiene el prefijo y el código
+- [x] T087 [P] [US3] Prueba de consulta y confirmación en `tests/feature/redemption_test.go`
+- [x] T088 [P] [US3] Prueba de concurrencia en `tests/integration/redemption_concurrency_test.go`: 20 confirmaciones simultáneas producen un solo canje
+- [x] T089 [P] [US3] Prueba de rechazos en `tests/feature/redemption_rejections_test.go`: `used`, `expired`, `cancelled`, `wrong_merchant`, `wrong_branch`, `membership_inactive`, `benefit_unavailable`, `merchant_inactive`
+- [x] T090 [P] [US3] Prueba de autorización de operador en `tests/feature/redemption_test.go`: usuario sin rol recibe 403
+- [x] T091 [P] [US3] Prueba de QR sin datos personales en `tests/unit/coupon_qr_test.go`: el contenido solo contiene el prefijo y el código
 
 ### Implementation for User Story 3
 
-- [ ] T092 [US3] Crear migración y modelo de canjes en `models/redemption.go` según data-model.md: `redemptions.coupon_id` (único), `redemptions.coupon_id`, `redemptions.merchant_branch_id`, `redemptions.redeemed_by`, `redemptions.redeemed_at`, `redemptions.amount_saved`
-- [ ] T093 [US3] Implementar la consulta de validez en `services/coupons/validate.go` con los códigos de razón de `contracts/coupon.md`
-- [ ] T094 [US3] Implementar la confirmación en `services/coupons/redeem.go`: transacción con `LockForUpdate`, actualización condicionada e inserción del canje con auditoría
-- [ ] T095 [US3] Implementar los controladores en `handlers/merchant/coupons.go` y la policy de operador en `policies/redemption.go`
-- [ ] T096 [US3] Validar la librería de lectura de QR y crear el componente de escaneo por cámara en `resources/js/components/CouponScanner.vue` (prueba técnica 6 de `research.md`)
-- [ ] T097 [US3] Crear la página de inicio del portal de comercio en `handlers/merchant/dashboard.go` y `resources/js/pages/Merchant/Dashboard.vue`, con el acceso a la validación de cupones; los indicadores del comercio llegan con la historia 9 (T131)
-- [ ] T098 [P] [US3] Crear las páginas `Merchant/Coupons/Scan.vue` y `Merchant/Coupons/Result.vue` en `resources/js/pages/`
+- [x] T092 [US3] Crear migración y modelo de canjes en `models/redemption.go` según data-model.md: `redemptions.coupon_id` (único), `redemptions.coupon_id`, `redemptions.merchant_branch_id`, `redemptions.redeemed_by`, `redemptions.redeemed_at`, `redemptions.amount_saved`
+- [x] T093 [US3] Implementar la consulta de validez en `services/coupons/validate.go` con los códigos de razón de `contracts/coupon.md`
+- [x] T094 [US3] Implementar la confirmación en `services/coupons/redeem.go`: transacción con `LockForUpdate`, actualización condicionada e inserción del canje con auditoría
+- [x] T095 [US3] Implementar los controladores en `handlers/merchant/coupons.go` y la policy de operador en `policies/redemption.go`
+- [x] T096 [US3] Validar la librería de lectura de QR y crear el componente de escaneo por cámara en `resources/js/components/CouponScanner.vue` (prueba técnica 6 de `research.md`)
+- [x] T097 [US3] Crear la página de inicio del portal de comercio en `handlers/merchant/dashboard.go` y `resources/js/pages/Merchant/Dashboard.vue`, con el acceso a la validación de cupones; los indicadores del comercio llegan con la historia 9 (T131)
+- [x] T098 [P] [US3] Crear las páginas `Merchant/Coupons/Scan.vue` y `Merchant/Coupons/Result.vue` en `resources/js/pages/`
 
 **Punto de control**: Circuito completo: obtener, presentar y canjear un cupón
 
@@ -267,22 +267,22 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 6
 
-- [ ] T099 [P] [US6] Prueba de contenido de la landing en `tests/feature/landing_test.go`: secciones y textos obligatorios presentes en el HTML
-- [ ] T100 [P] [US6] Prueba de solicitud comercial en `tests/feature/leads_test.go`: datos válidos crean la solicitud; datos inválidos no
-- [ ] T101 [P] [US6] Prueba de SEO en `tests/feature/seo_test.go`: `/sitemap.xml`, `/robots.txt`, URL canónica y `Disallow` de paneles privados
-- [ ] T102 [P] [US6] Prueba de categorías sin beneficios en `tests/feature/landing_test.go`: se ocultan o se marcan como próximas
+- [x] T099 [P] [US6] Prueba de contenido de la landing en `tests/feature/landing_test.go`: secciones y textos obligatorios presentes en el HTML
+- [x] T100 [P] [US6] Prueba de solicitud comercial en `tests/feature/leads_test.go`: datos válidos crean la solicitud; datos inválidos no
+- [x] T101 [P] [US6] Prueba de SEO en `tests/feature/seo_test.go`: `/sitemap.xml`, `/robots.txt`, URL canónica y `Disallow` de paneles privados
+- [x] T102 [P] [US6] Prueba de categorías sin beneficios en `tests/feature/landing_test.go`: se ocultan o se marcan como próximas
 
 ### Implementation for User Story 6
 
-- [ ] T103 [US6] Crear migración y modelo de solicitudes en `models/commercial_lead.go` según data-model.md: `commercial_leads.kind`, `commercial_leads.trade_name`, `commercial_leads.email`, `commercial_leads.approximate_beneficiaries`, `commercial_leads.status`
-- [ ] T104 [US6] Crear migración y modelo de ajustes del sitio en `models/site_setting.go` según data-model.md: `site_settings.key`, `site_settings.value`
-- [ ] T105 [US6] Implementar las vistas de la landing en `resources/views/public/home.html` con HTML semántico y etiquetas de Open Graph
-- [ ] T106 [US6] Implementar metadatos por página, URL canónica, mapa del sitio y robots en `handlers/public/seo.go` y `handlers/public/landing.go`
-- [ ] T107 [US6] Implementar el formulario de solicitud con validación y límite de envíos en `handlers/public/leads.go`
-- [ ] T108 [US6] Implementar la revisión de solicitudes en `handlers/admin/leads.go`: aprobar crea la organización e invita al responsable
-- [ ] T109 [US6] Implementar la administración de contenido público en `handlers/admin/site_settings.go` y página `Admin/Content.vue` en `resources/js/pages/`
-- [ ] T110 [US6] Crear el mailable de afiliación empresarial y el de incorporación de comercio en `mails/`
-- [ ] T111 [US6] Implementar las páginas públicas de comercio y beneficio en `resources/views/public/merchant.html` y `resources/views/public/benefit.html`
+- [x] T103 [US6] Crear migración y modelo de solicitudes en `models/commercial_lead.go` según data-model.md: `commercial_leads.kind`, `commercial_leads.trade_name`, `commercial_leads.email`, `commercial_leads.approximate_beneficiaries`, `commercial_leads.status`
+- [x] T104 [US6] Crear migración y modelo de ajustes del sitio en `models/site_setting.go` según data-model.md: `site_settings.key`, `site_settings.value`
+- [x] T105 [US6] Implementar las vistas de la landing en `resources/views/public/home.html` con HTML semántico y etiquetas de Open Graph
+- [x] T106 [US6] Implementar metadatos por página, URL canónica, mapa del sitio y robots en `handlers/public/seo.go` y `handlers/public/landing.go`
+- [x] T107 [US6] Implementar el formulario de solicitud con validación y límite de envíos en `handlers/public/leads.go`
+- [x] T108 [US6] Implementar la revisión de solicitudes en `handlers/admin/leads.go`: aprobar crea la organización e invita al responsable
+- [x] T109 [US6] Implementar la administración de contenido público en `handlers/admin/site_settings.go` y página `Admin/Content.vue` en `resources/js/pages/`
+- [x] T110 [US6] Crear el mailable de afiliación empresarial y el de incorporación de comercio en `mails/`
+- [x] T111 [US6] Implementar las páginas públicas de comercio y beneficio en `resources/views/public/merchant.html` y `resources/views/public/benefit.html`
 
 **Punto de control**: Las ocho historias P1 funcionan
 
@@ -298,25 +298,25 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 7
 
-- [ ] T112 [P] [US7] Prueba de estados de suscripción en `tests/unit/subscription_status_test.go`: transiciones de `data-model.md` sección 5
-- [ ] T113 [P] [US7] Prueba de cálculo de facturación en `tests/integration/billing_test.go`: 100 activas y 20 suspendidas facturan Gs. 1.000.000
-- [ ] T114 [P] [US7] Prueba de cambios de tarifa en `tests/integration/billing_test.go`: un período cerrado no cambia
-- [ ] T115 [P] [US7] Prueba de bloqueo por suscripción en `tests/feature/billing_test.go`: suscripción vencida impide obtener cupones
-- [ ] T116 [P] [US7] Prueba de pagos manuales en `tests/feature/payments_test.go`
+- [x] T112 [P] [US7] Prueba de estados de suscripción en `tests/unit/subscription_status_test.go`: transiciones de `data-model.md` sección 5
+- [x] T113 [P] [US7] Prueba de cálculo de facturación en `tests/integration/billing_test.go`: 100 activas y 20 suspendidas facturan Gs. 1.000.000
+- [x] T114 [P] [US7] Prueba de cambios de tarifa en `tests/integration/billing_test.go`: un período cerrado no cambia
+- [x] T115 [P] [US7] Prueba de bloqueo por suscripción en `tests/feature/billing_test.go`: suscripción vencida impide obtener cupones
+- [x] T116 [P] [US7] Prueba de pagos manuales en `tests/feature/payments_test.go`
 
 ### Implementation for User Story 7
 
-- [ ] T117 [P] [US7] Crear migración y modelo de tarifas en `models/pricing_plan.go` según data-model.md: `pricing_plans.price_per_member`, `pricing_plans.starts_at`, `pricing_plans.ends_at`, `pricing_plans.organization_id`
-- [ ] T118 [P] [US7] Crear migración y modelo de suscripciones en `models/subscription.go` según data-model.md: `subscriptions.status`, `subscriptions.trial_started_at`, `subscriptions.trial_ends_at`, `subscriptions.commercial_acceptance_at`, `subscriptions.cutoff_day`, `subscriptions.accepted_by`
-- [ ] T119 [P] [US7] Crear migraciones y modelos de períodos, registros y pagos en `models/billing_period.go`, `models/billing_record.go` y `models/payment.go` según data-model.md: `billing_periods.starts_on`, `billing_periods.ends_on`, `billing_records.billable_members`, `billing_records.amount`, `billing_records.is_internal`, `payments.amount`, `payments.paid_on`, `payments.method`, `payments.receipt_path`
-- [ ] T120 [US7] Implementar el servicio de suscripciones en `services/billing/subscriptions.go`
-- [ ] T121 [US7] Implementar el cierre de períodos en `services/billing/periods.go`: cuenta solo membresías `active` en la fecha de corte y copia la tarifa vigente
-- [ ] T122 [US7] Programar el cierre diario a las 00:05 de America/Asuncion en `commands/schedule.go`
-- [ ] T123 [US7] Implementar la administración de suscripciones, tarifas, facturación y pagos en `handlers/admin/subscriptions.go`, `handlers/admin/pricing.go` y `handlers/admin/billing.go`
-- [ ] T124 [US7] Implementar la vista de suscripción para la empresa en `handlers/organization/subscription.go`
-- [ ] T125 [US7] Crear el mailable de próximo vencimiento de prueba en `mails/` y programar su envío
-- [ ] T165 [US7] Completar el panel empresarial en `handlers/organization/dashboard.go` y `resources/js/pages/Organization/Dashboard.vue`: cupones utilizados, ahorro total verificable, estado de la suscripción y próxima fecha de facturación (FR-058)
-- [ ] T126 [P] [US7] Crear las páginas `Admin/Subscriptions/Form.vue`, `Admin/Billing/Index.vue` y `Organization/Subscription.vue` en `resources/js/pages/`
+- [x] T117 [P] [US7] Crear migración y modelo de tarifas en `models/pricing_plan.go` según data-model.md: `pricing_plans.price_per_member`, `pricing_plans.starts_at`, `pricing_plans.ends_at`, `pricing_plans.organization_id`
+- [x] T118 [P] [US7] Crear migración y modelo de suscripciones en `models/subscription.go` según data-model.md: `subscriptions.status`, `subscriptions.trial_started_at`, `subscriptions.trial_ends_at`, `subscriptions.commercial_acceptance_at`, `subscriptions.cutoff_day`, `subscriptions.accepted_by`
+- [x] T119 [P] [US7] Crear migraciones y modelos de períodos, registros y pagos en `models/billing_period.go`, `models/billing_record.go` y `models/payment.go` según data-model.md: `billing_periods.starts_on`, `billing_periods.ends_on`, `billing_records.billable_members`, `billing_records.amount`, `billing_records.is_internal`, `payments.amount`, `payments.paid_on`, `payments.method`, `payments.receipt_path`
+- [x] T120 [US7] Implementar el servicio de suscripciones en `services/billing/subscriptions.go`
+- [x] T121 [US7] Implementar el cierre de períodos en `services/billing/periods.go`: cuenta solo membresías `active` en la fecha de corte y copia la tarifa vigente
+- [x] T122 [US7] Programar el cierre diario a las 00:05 de America/Asuncion en `commands/schedule.go`
+- [x] T123 [US7] Implementar la administración de suscripciones, tarifas, facturación y pagos en `handlers/admin/subscriptions.go`, `handlers/admin/pricing.go` y `handlers/admin/billing.go`
+- [x] T124 [US7] Implementar la vista de suscripción para la empresa en `handlers/organization/subscription.go`
+- [x] T125 [US7] Crear el mailable de próximo vencimiento de prueba en `mails/` y programar su envío
+- [x] T165 [US7] Completar el panel empresarial en `handlers/organization/dashboard.go` y `resources/js/pages/Organization/Dashboard.vue`: cupones utilizados, ahorro total verificable, estado de la suscripción y próxima fecha de facturación (FR-058)
+- [x] T126 [P] [US7] Crear las páginas `Admin/Subscriptions/Form.vue`, `Admin/Billing/Index.vue` y `Organization/Subscription.vue` en `resources/js/pages/`
 
 **Punto de control**: Todo el MVP P1 funciona
 
@@ -332,19 +332,19 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 9
 
-- [ ] T127 [P] [US9] Prueba de informes por institución en `tests/feature/reports_test.go`: filtro por período y ahorro igual a la suma de canjes
-- [ ] T128 [P] [US9] Prueba de aislamiento en informes en `tests/feature/reports_test.go`: sin datos de otras instituciones
-- [ ] T129 [P] [US9] Prueba de indicadores generales en `tests/feature/admin_metrics_test.go`
+- [x] T127 [P] [US9] Prueba de informes por institución en `tests/feature/reports_test.go`: filtro por período y ahorro igual a la suma de canjes
+- [x] T128 [P] [US9] Prueba de aislamiento en informes en `tests/feature/reports_test.go`: sin datos de otras instituciones
+- [x] T129 [P] [US9] Prueba de indicadores generales en `tests/feature/admin_metrics_test.go`
 
 ### Implementation for User Story 9
 
-- [ ] T130 [US9] Implementar los informes agregados en `services/reports/organization.go`: adopción, utilización, ahorro, categorías y evolución mensual
-- [ ] T131 [US9] Implementar las estadísticas de comercio en `services/reports/merchant.go`
-- [ ] T132 [US9] Implementar los indicadores generales en `services/reports/platform.go`: empresas, comercios, beneficiarios, cupones, ingresos recurrentes y conversión
-- [ ] T133 [US9] Implementar el controlador de informes en `handlers/organization/reports.go`
-- [ ] T134 [US9] Implementar la página de indicadores en `handlers/admin/dashboard.go`
-- [ ] T135 [P] [US9] Crear la página `Organization/Reports.vue` en `resources/js/pages/`
-- [ ] T136 [P] [US9] Crear la página `Admin/Dashboard.vue` en `resources/js/pages/`
+- [x] T130 [US9] Implementar los informes agregados en `services/reports/organization.go`: adopción, utilización, ahorro, categorías y evolución mensual
+- [x] T131 [US9] Implementar las estadísticas de comercio en `services/reports/merchant.go`
+- [x] T132 [US9] Implementar los indicadores generales en `services/reports/platform.go`: empresas, comercios, beneficiarios, cupones, ingresos recurrentes y conversión
+- [x] T133 [US9] Implementar el controlador de informes en `handlers/organization/reports.go`
+- [x] T134 [US9] Implementar la página de indicadores en `handlers/admin/dashboard.go`
+- [x] T135 [P] [US9] Crear la página `Organization/Reports.vue` en `resources/js/pages/`
+- [x] T136 [P] [US9] Crear la página `Admin/Dashboard.vue` en `resources/js/pages/`
 
 **Punto de control**: Las historias P1 y la historia 9 funcionan
 
@@ -360,16 +360,16 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 10
 
-- [ ] T137 [P] [US10] Prueba de creación desde el comercio en `tests/feature/merchant_benefits_test.go`: queda `pending_approval`
-- [ ] T138 [P] [US10] Prueba de edición de un beneficio aprobado en `tests/feature/merchant_benefits_test.go`: vuelve a `pending_approval`
-- [ ] T139 [P] [US10] Prueba de aislamiento de comercio en `tests/feature/merchant_benefits_test.go`: administrador de un comercio no edita otro
+- [x] T137 [P] [US10] Prueba de creación desde el comercio en `tests/feature/merchant_benefits_test.go`: queda `pending_approval`
+- [x] T138 [P] [US10] Prueba de edición de un beneficio aprobado en `tests/feature/merchant_benefits_test.go`: vuelve a `pending_approval`
+- [x] T139 [P] [US10] Prueba de aislamiento de comercio en `tests/feature/merchant_benefits_test.go`: administrador de un comercio no edita otro
 
 ### Implementation for User Story 10
 
-- [ ] T140 [US10] Implementar el servicio de gestión de beneficios del comercio en `services/benefits/merchant.go`
-- [ ] T141 [US10] Implementar el controlador en `handlers/merchant/benefits.go` y la policy en `policies/merchant_benefit.go`
-- [ ] T142 [US10] Implementar la gestión de perfil, sucursales y operadores desde el comercio en `handlers/merchant/profile.go`
-- [ ] T143 [P] [US10] Crear las páginas `Merchant/Benefits/Index.vue`, `Merchant/Benefits/Form.vue`, `Merchant/Profile.vue` y `Merchant/Branches.vue` en `resources/js/pages/`
+- [x] T140 [US10] Implementar el servicio de gestión de beneficios del comercio en `services/benefits/merchant.go`
+- [x] T141 [US10] Implementar el controlador en `handlers/merchant/benefits.go` y la policy en `policies/merchant_benefit.go`
+- [x] T142 [US10] Implementar la gestión de perfil, sucursales y operadores desde el comercio en `handlers/merchant/profile.go`
+- [x] T143 [P] [US10] Crear las páginas `Merchant/Benefits/Index.vue`, `Merchant/Benefits/Form.vue`, `Merchant/Profile.vue` y `Merchant/Branches.vue` en `resources/js/pages/`
 
 **Punto de control**: Las historias P1, 9 y 10 funcionan
 
@@ -385,19 +385,19 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 ### Tests for User Story 11
 
-- [ ] T144 [P] [US11] Prueba de vista previa CSV en `tests/integration/import_test.go`: errores por fila según `contracts/beneficiary-import.md`
-- [ ] T145 [P] [US11] Prueba de confirmación en `tests/integration/import_test.go`: solo filas válidas, sin cuentas duplicadas
-- [ ] T146 [P] [US11] Prueba de aislamiento en `tests/integration/import_test.go`: una vista previa no se confirma desde otra institución
-- [ ] T147 [P] [US11] Prueba de baja masiva en `tests/integration/import_test.go`
+- [x] T144 [P] [US11] Prueba de vista previa CSV en `tests/integration/import_test.go`: errores por fila según `contracts/beneficiary-import.md`
+- [x] T145 [P] [US11] Prueba de confirmación en `tests/integration/import_test.go`: solo filas válidas, sin cuentas duplicadas
+- [x] T146 [P] [US11] Prueba de aislamiento en `tests/integration/import_test.go`: una vista previa no se confirma desde otra institución
+- [x] T147 [P] [US11] Prueba de baja masiva en `tests/integration/import_test.go`
 
 ### Implementation for User Story 11
 
-- [ ] T148 [US11] Validar la librería Excel (`github.com/xuri/excelize/v2`) e implementar el lector de CSV y Excel en `services/memberships/import_reader.go`
-- [ ] T149 [US11] Implementar la validación por fila y la vista previa en `services/memberships/import_preview.go` con los códigos de error del contrato
-- [ ] T150 [US11] Implementar la confirmación y la baja masiva en `services/memberships/import_commit.go`
-- [ ] T151 [US11] Implementar el controlador en `handlers/organization/imports.go`
-- [ ] T152 [US11] Implementar la exportación CSV de beneficiarios en `handlers/organization/export.go`, permitida únicamente a usuarios con rol `org_admin` en esa institución
-- [ ] T153 [P] [US11] Crear las páginas `Organization/Members/Import.vue` y `Organization/Members/ImportPreview.vue` en `resources/js/pages/`
+- [x] T148 [US11] Validar la librería Excel (`github.com/xuri/excelize/v2`) e implementar el lector de CSV y Excel en `services/memberships/import_reader.go`
+- [x] T149 [US11] Implementar la validación por fila y la vista previa en `services/memberships/import_preview.go` con los códigos de error del contrato
+- [x] T150 [US11] Implementar la confirmación y la baja masiva en `services/memberships/import_commit.go`
+- [x] T151 [US11] Implementar el controlador en `handlers/organization/imports.go`
+- [x] T152 [US11] Implementar la exportación CSV de beneficiarios en `handlers/organization/export.go`, permitida únicamente a usuarios con rol `org_admin` en esa institución
+- [x] T153 [P] [US11] Crear las páginas `Organization/Members/Import.vue` y `Organization/Members/ImportPreview.vue` en `resources/js/pages/`
 
 **Punto de control**: Las once historias funcionan
 
@@ -407,15 +407,15 @@ Proyecto único generado con `laravel new` (módulo Go `app`), según `plan.md`:
 
 **Propósito**: Ajustes que afectan a varias historias
 
-- [ ] T166 Crear la prueba de rendimiento en `tests/performance/load_test.go`: genera un cupón en menos de 30 s, valida uno en menos de 10 s y soporta 500 beneficiarios y 20 canjes por minuto (SC-001, SC-002, SC-007)
+- [x] T166 Crear la prueba de rendimiento en `tests/performance/load_test.go`: genera un cupón en menos de 30 s, valida uno en menos de 10 s y soporta 500 beneficiarios y 20 canjes por minuto (SC-001, SC-002, SC-007)
 - [ ] T154 [P] Ejecutar los ocho escenarios de `quickstart.md` y corregir los fallos encontrados
 - [ ] T155 [P] Revisar accesibilidad WCAG 2.2 AA en todas las páginas y corregir contrastes, etiquetas y navegación por teclado en `resources/js/pages/` y `resources/views/public/`
-- [ ] T156 [P] Revisar que ningún registro, mensaje de error ni QR exponga datos personales en `services/` y `handlers/`
+- [x] T156 [P] Revisar que ningún registro, mensaje de error ni QR exponga datos personales en `services/` y `handlers/`
 - [ ] T157 [P] Verificar el rendimiento móvil de la landing con la herramienta de medición de Google (SC-010) en `resources/views/public/home.html`
-- [ ] T158 [P] Revisar la gestión de sesiones, CSRF, límites de tasa y cookies seguras en todo el grupo `web` y comprobar que `mails/` solo contiene correos transaccionales (FR-065)
+- [x] T158 [P] Revisar la gestión de sesiones, CSRF, límites de tasa y cookies seguras en todo el grupo `web` y comprobar que `mails/` solo contiene correos transaccionales (FR-065)
 - [ ] T159 [P] Comprobar los estados de carga, error, éxito y vacío en todas las páginas de `resources/js/pages/`
-- [ ] T160 Verificar que `AGENTS.md` indica Nginx como proxy inverso, en línea con la constitución
-- [ ] T161 Documentar la limitación del framework en beta y el procedimiento de actualización en `docs/adr/0001-laravel-go.md`
+- [x] T160 Verificar que `AGENTS.md` indica Nginx como proxy inverso, en línea con la constitución
+- [x] T161 Documentar la limitación del framework en beta y el procedimiento de actualización en `docs/adr/0001-laravel-go.md`
 - [ ] T162 Comprobar `docker compose up` con Nginx y el health check `/up` en `docker/compose.yml`
 
 ---
