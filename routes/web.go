@@ -100,6 +100,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Post("/solicitudes/{enrollment}/aprobar", orghandlers.EnrollmentApprove).Name("enrollment.approve")
 	organization.Post("/solicitudes/{enrollment}/rechazar", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
+	organization.Get("/suscripcion", orghandlers.Subscription).Name("subscription")
+
 	merchantPortal := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.MerchantMember)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
@@ -125,6 +127,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	admin.Get("/contenido", adminhandlers.ContentShow).Name("content")
 	admin.Put("/contenido", adminhandlers.ContentUpdate).Name("content.update")
+
+	admin.Get("/suscripciones", adminhandlers.SubscriptionsIndex).Name("subscriptions")
+	admin.Post("/suscripciones/{organization}/prueba", adminhandlers.SubscriptionsEnable).Name("subscriptions.trial")
+	admin.Post("/suscripciones/{organization}/aceptar", adminhandlers.SubscriptionsAccept).Name("subscriptions.accept")
+	admin.Post("/suscripciones/{organization}/suspender", adminhandlers.SubscriptionsSuspend).Name("subscriptions.suspend")
+	admin.Post("/suscripciones/{organization}/cancelar", adminhandlers.SubscriptionsCancel).Name("subscriptions.cancel")
+	admin.Post("/suscripciones/{organization}/tarifas", adminhandlers.PricingStore).Name("pricing.store")
+
+	admin.Get("/facturacion", adminhandlers.BillingIndex).Name("billing")
+	admin.Post("/facturacion/{record}/pagos", adminhandlers.PaymentsStore).Name("payments.store")
 
 	admin.Get("/comercios", adminhandlers.MerchantsIndex).Name("merchants.index")
 	admin.Get("/comercios/crear", adminhandlers.MerchantsCreate).Name("merchants.create")

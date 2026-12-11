@@ -173,5 +173,10 @@ func giveActiveMembership(t *testing.T, client *laraveltest.Client, user models.
 		t.Fatal(err)
 	}
 
+	subscription := models.Subscription{OrganizationID: organization.ID, Status: models.SubscriptionActive, CutoffDay: 1}
+	if err := model.Create(client.Context(), &subscription); err != nil {
+		t.Fatal(err)
+	}
+
 	return membership
 }

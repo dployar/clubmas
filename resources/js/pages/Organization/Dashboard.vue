@@ -14,6 +14,11 @@ defineProps<{
     activeMembers: number;
     pendingRequests: number;
     pendingInvitations: number;
+    usedCoupons: number;
+    savings: number;
+    subscription: { id: number; status: string };
+    subscriptionStatus: string;
+    nextBillingDate: string;
 }>();
 
 const statusLabel: Record<string, string> = {
@@ -36,6 +41,7 @@ const statusLabel: Record<string, string> = {
                     <Link href="/empresa/beneficiarios" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Beneficiarios</Link>
                     <Link href="/empresa/invitaciones" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Invitaciones</Link>
                     <Link href="/empresa/solicitudes" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Solicitudes</Link>
+                    <Link href="/empresa/suscripcion" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Suscripción</Link>
                 </nav>
             </header>
 
@@ -55,6 +61,22 @@ const statusLabel: Record<string, string> = {
                 <article class="rounded-lg bg-white p-5 shadow">
                     <p class="text-sm text-gray-500">Invitaciones emitidas</p>
                     <p class="mt-2 text-3xl font-bold text-gray-900">{{ pendingInvitations }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Cupones utilizados</p>
+                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ usedCoupons }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Ahorro total verificable</p>
+                    <p class="mt-2 text-3xl font-bold text-green-700">Gs. {{ savings.toLocaleString('es-PY') }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Estado de suscripción</p>
+                    <p class="mt-2 text-xl font-bold text-gray-900">{{ subscriptionStatus }}</p>
+                </article>
+                <article class="rounded-lg bg-white p-5 shadow">
+                    <p class="text-sm text-gray-500">Próxima facturación</p>
+                    <p class="mt-2 text-xl font-bold text-gray-900">{{ new Date(nextBillingDate).toLocaleDateString('es-PY') }}</p>
                 </article>
             </section>
 

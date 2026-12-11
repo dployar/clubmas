@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>La prueba gratuita de {{.OrganizationName}} en {{config.App.Name}} vence el {{.EndsAt.Format "02/01/2006"}}.</p>
+<p>Para seguir usando los beneficios, registrá la aceptación comercial de tu suscripción.</p>
+{{template "mail::button" (dict "Label" "Ver mi suscripción" "URL" .URL)}}
+{{end}}

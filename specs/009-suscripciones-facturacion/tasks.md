@@ -19,25 +19,25 @@ identificadores originales.
 
 ### Tests for User Story 7
 
-- [ ] T112 [P] [US7] Prueba de estados de suscripción en `tests/unit/subscription_status_test.go`: transiciones de `data-model.md` sección 5
-- [ ] T113 [P] [US7] Prueba de cálculo de facturación en `tests/integration/billing_test.go`: 100 activas y 20 suspendidas facturan Gs. 1.000.000
-- [ ] T114 [P] [US7] Prueba de cambios de tarifa en `tests/integration/billing_test.go`: un período cerrado no cambia
-- [ ] T115 [P] [US7] Prueba de bloqueo por suscripción en `tests/feature/billing_test.go`: suscripción vencida impide obtener cupones
-- [ ] T116 [P] [US7] Prueba de pagos manuales en `tests/feature/payments_test.go`
+- [x] T112 [P] [US7] Prueba de estados de suscripción en `tests/unit/subscription_status_test.go`: transiciones de `data-model.md` sección 5
+- [x] T113 [P] [US7] Prueba de cálculo de facturación en `tests/integration/billing_test.go`: 100 activas y 20 suspendidas facturan Gs. 1.000.000
+- [x] T114 [P] [US7] Prueba de cambios de tarifa en `tests/integration/billing_test.go`: un período cerrado no cambia
+- [x] T115 [P] [US7] Prueba de bloqueo por suscripción en `tests/feature/billing_test.go`: suscripción vencida impide obtener cupones
+- [x] T116 [P] [US7] Prueba de pagos manuales en `tests/feature/payments_test.go`
 
 ### Implementation for User Story 7
 
-- [ ] T117 [P] [US7] Crear migración y modelo de tarifas en `models/pricing_plan.go` según data-model.md: `pricing_plans.price_per_member`, `pricing_plans.starts_at`, `pricing_plans.ends_at`, `pricing_plans.organization_id`
-- [ ] T118 [P] [US7] Crear migración y modelo de suscripciones en `models/subscription.go` según data-model.md: `subscriptions.status`, `subscriptions.trial_started_at`, `subscriptions.trial_ends_at`, `subscriptions.commercial_acceptance_at`, `subscriptions.cutoff_day`, `subscriptions.accepted_by`
-- [ ] T119 [P] [US7] Crear migraciones y modelos de períodos, registros y pagos en `models/billing_period.go`, `models/billing_record.go` y `models/payment.go` según data-model.md: `billing_periods.starts_on`, `billing_periods.ends_on`, `billing_records.billable_members`, `billing_records.amount`, `billing_records.is_internal`, `payments.amount`, `payments.paid_on`, `payments.method`, `payments.receipt_path`
-- [ ] T120 [US7] Implementar el servicio de suscripciones en `services/billing/subscriptions.go`
-- [ ] T121 [US7] Implementar el cierre de períodos en `services/billing/periods.go`: cuenta solo membresías `active` en la fecha de corte y copia la tarifa vigente
-- [ ] T122 [US7] Programar el cierre diario a las 00:05 de America/Asuncion en `commands/schedule.go`
-- [ ] T123 [US7] Implementar la administración de suscripciones, tarifas, facturación y pagos en `handlers/admin/subscriptions.go`, `handlers/admin/pricing.go` y `handlers/admin/billing.go`
-- [ ] T124 [US7] Implementar la vista de suscripción para la empresa en `handlers/organization/subscription.go`
-- [ ] T125 [US7] Crear el mailable de próximo vencimiento de prueba en `mails/` y programar su envío
-- [ ] T165 [US7] Completar el panel empresarial en `handlers/organization/dashboard.go` y `resources/js/pages/Organization/Dashboard.vue`: cupones utilizados, ahorro total verificable, estado de la suscripción y próxima fecha de facturación (FR-058)
-- [ ] T126 [P] [US7] Crear las páginas `Admin/Subscriptions/Form.vue`, `Admin/Billing/Index.vue` y `Organization/Subscription.vue` en `resources/js/pages/`
+- [x] T117 [P] [US7] Crear migración y modelo de tarifas en `models/pricing_plan.go` según data-model.md: `pricing_plans.price_per_member`, `pricing_plans.starts_at`, `pricing_plans.ends_at`, `pricing_plans.organization_id`
+- [x] T118 [P] [US7] Crear migración y modelo de suscripciones en `models/subscription.go` según data-model.md: `subscriptions.status`, `subscriptions.trial_started_at`, `subscriptions.trial_ends_at`, `subscriptions.commercial_acceptance_at`, `subscriptions.cutoff_day`, `subscriptions.accepted_by`
+- [x] T119 [P] [US7] Crear migraciones y modelos de períodos, registros y pagos en `models/billing_period.go`, `models/billing_record.go` y `models/payment.go` según data-model.md: `billing_periods.starts_on`, `billing_periods.ends_on`, `billing_records.billable_members`, `billing_records.amount`, `billing_records.is_internal`, `payments.amount`, `payments.paid_on`, `payments.method`, `payments.receipt_path`
+- [x] T120 [US7] Implementar el servicio de suscripciones en `services/billing/subscriptions.go`
+- [x] T121 [US7] Implementar el cierre de períodos en `services/billing/periods.go`: cuenta solo membresías `active` en la fecha de corte y copia la tarifa vigente
+- [x] T122 [US7] Programar el cierre diario a las 00:05 de America/Asuncion en `commands/schedule.go`
+- [x] T123 [US7] Implementar la administración de suscripciones, tarifas, facturación y pagos en `handlers/admin/subscriptions.go`, `handlers/admin/pricing.go` y `handlers/admin/billing.go`
+- [x] T124 [US7] Implementar la vista de suscripción para la empresa en `handlers/organization/subscription.go`
+- [x] T125 [US7] Crear el mailable de próximo vencimiento de prueba en `mails/` y programar su envío
+- [x] T165 [US7] Completar el panel empresarial en `handlers/organization/dashboard.go` y `resources/js/pages/Organization/Dashboard.vue`: cupones utilizados, ahorro total verificable, estado de la suscripción y próxima fecha de facturación (FR-058)
+- [x] T126 [P] [US7] Crear las páginas `Admin/Subscriptions/Form.vue`, `Admin/Billing/Index.vue` y `Organization/Subscription.vue` en `resources/js/pages/`
 
 **Punto de control**: Todo el MVP P1 funciona
 
