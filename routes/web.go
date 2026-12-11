@@ -56,6 +56,12 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
 		route.Delete("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
 
+		route.Post("/app/beneficios/{benefit}/obtener", beneficiaryhandlers.CouponsIssue).Name("beneficiary.coupons.issue")
+		route.Get("/app/cupones", beneficiaryhandlers.CouponsIndex).Name("beneficiary.coupons.index")
+		route.Get("/app/cupones/{coupon}", beneficiaryhandlers.CouponsShow).Name("beneficiary.coupons.show")
+		route.Get("/app/cupones/{coupon}/qr", beneficiaryhandlers.CouponsQR).Name("beneficiary.coupons.qr")
+		route.Post("/app/cupones/{coupon}/cancelar", beneficiaryhandlers.CouponsCancel).Name("beneficiary.coupons.cancel")
+
 		route.Get("/app/perfil", authhandlers.ShowProfile)
 		route.Put("/app/perfil", authhandlers.UpdateProfileHandler)
 		route.Put("/app/perfil/contrasena", authhandlers.UpdatePasswordHandler)

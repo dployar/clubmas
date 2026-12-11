@@ -26,6 +26,10 @@ function toggleFavorite() {
     }
     router.post(`/app/favoritos/${props.benefit.id}`, {}, { preserveScroll: true });
 }
+
+function obtain() {
+    router.post(`/app/beneficios/${props.benefit.id}/obtener`);
+}
 </script>
 
 <template>
@@ -82,8 +86,9 @@ function toggleFavorite() {
                     <p class="mt-1 whitespace-pre-line text-sm text-gray-700">{{ benefit.conditions }}</p>
                 </section>
 
-                <button type="button" disabled title="Disponible al implementar la obtención de cupones"
-                    class="mt-6 w-full cursor-not-allowed rounded bg-green-800 px-4 py-3 font-medium text-white opacity-60 sm:w-auto">
+                <button type="button"
+                    class="mt-6 w-full rounded bg-green-800 px-4 py-3 font-medium text-white hover:bg-green-700 sm:w-auto"
+                    @click="obtain">
                     Obtener beneficio
                 </button>
             </article>

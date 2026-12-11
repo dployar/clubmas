@@ -19,20 +19,20 @@ identificadores originales.
 
 ### Tests for User Story 2
 
-- [ ] T076 [P] [US2] Prueba de generación en `tests/feature/coupon_issue_test.go`: crea cupón con vencimiento a 48 horas
-- [ ] T077 [P] [US2] Prueba de rechazos en `tests/feature/coupon_issue_test.go`: membresía inactiva, cupos agotados, fuera de horario y límites alcanzados
-- [ ] T078 [P] [US2] Prueba de concurrencia de límites en `tests/integration/coupon_limits_test.go`: generaciones simultáneas no superan el límite por beneficiario
+- [x] T076 [P] [US2] Prueba de generación en `tests/feature/coupon_issue_test.go`: crea cupón con vencimiento a 48 horas
+- [x] T077 [P] [US2] Prueba de rechazos en `tests/feature/coupon_issue_test.go`: membresía inactiva, cupos agotados, fuera de horario y límites alcanzados
+- [x] T078 [P] [US2] Prueba de concurrencia de límites en `tests/integration/coupon_limits_test.go`: generaciones simultáneas no superan el límite por beneficiario
 
 ### Implementation for User Story 2
 
-- [ ] T079 [US2] Crear migración y modelo de cupones en `models/coupon.go` según data-model.md: `coupons.id`, `coupons.code_encrypted`, `coupons.code_hash`, `coupons.status`, `coupons.organization_membership_id`, `coupons.benefit_id`, `coupons.generated_at`, `coupons.expires_at`, `coupons.used_at`, `coupons.cancelled_at`
-- [ ] T080 [US2] Implementar la generación de código y su hash en `services/coupons/code.go` según `contracts/coupon.md`
-- [ ] T081 [US2] Implementar la generación del cupón en `services/coupons/issue.go`: transacción con bloqueo de la membresía y todas las verificaciones de `contracts/coupon.md`
-- [ ] T082 [US2] Validar la librería de QR (`github.com/skip2/go-qrcode`) y generar la imagen con contenido `CLUBMAS-1:<código>` en `services/coupons/qr.go`
-- [ ] T083 [US2] Implementar el controlador en `handlers/beneficiary/coupons.go` con listado por estado, detalle, QR y cancelación
-- [ ] T084 [US2] Implementar la policy de propiedad del cupón en `policies/coupon.go`
-- [ ] T085 [P] [US2] Crear las páginas `Beneficiary/Coupons/Index.vue` y `Beneficiary/Coupons/Show.vue` en `resources/js/pages/`
-- [ ] T086 [P] [US2] Crear los tipos de props de cupones en `resources/js/types/coupon.ts`
+- [x] T079 [US2] Crear migración y modelo de cupones en `models/coupon.go` según data-model.md: `coupons.id`, `coupons.code_encrypted`, `coupons.code_hash`, `coupons.status`, `coupons.organization_membership_id`, `coupons.benefit_id`, `coupons.generated_at`, `coupons.expires_at`, `coupons.used_at`, `coupons.cancelled_at`
+- [x] T080 [US2] Implementar la generación de código y su hash en `services/coupons/code.go` según `contracts/coupon.md`
+- [x] T081 [US2] Implementar la generación del cupón en `services/coupons/issue.go`: transacción con bloqueo de la membresía y todas las verificaciones de `contracts/coupon.md`
+- [x] T082 [US2] Validar la librería de QR (`github.com/skip2/go-qrcode`) y generar la imagen con contenido `CLUBMAS-1:<código>` en `services/coupons/qr.go`
+- [x] T083 [US2] Implementar el controlador en `handlers/beneficiary/coupons.go` con listado por estado, detalle, QR y cancelación
+- [x] T084 [US2] Implementar la policy de propiedad del cupón en `policies/coupon.go`
+- [x] T085 [P] [US2] Crear las páginas `Beneficiary/Coupons/Index.vue` y `Beneficiary/Coupons/Show.vue` en `resources/js/pages/`
+- [x] T086 [P] [US2] Crear los tipos de props de cupones en `resources/js/types/coupon.ts`
 
 **Punto de control**: Las historias 1 y 2 funcionan juntas; el beneficiario obtiene su cupón
 
