@@ -32,8 +32,10 @@ func GenerateCode() (string, error) {
 
 // Normalize deja el código en mayúsculas y sin separadores.
 func Normalize(code string) string {
+	normalized := strings.ToUpper(strings.TrimSpace(code))
+	normalized = strings.TrimPrefix(normalized, "CLUBMAS-1:")
 	replacer := strings.NewReplacer("-", "", " ", "")
-	return strings.ToUpper(replacer.Replace(strings.TrimSpace(code)))
+	return replacer.Replace(normalized)
 }
 
 // Hash devuelve el SHA-256 hexadecimal del código normalizado.

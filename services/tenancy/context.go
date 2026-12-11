@@ -116,3 +116,58 @@ func HasRoleInOrganization(ctx context.Context, userID, organizationID int64, ro
 
 	return false, nil
 }
+
+// CurrentMerchant devuelve el comercio sobre el que opera el usuario.
+func CurrentMerchant(ctx context.Context, user *models.User) (*models.Merchant, error) {
+	userRoles, err := model.Query[models.UserRole]().
+		WhereEq("user_id", user.ID).
+		OrderBy("id").
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, userRole := range userRoles {
+		if userRole.MerchantID == nil {
+			continue
+		}
+
+		merchant, err := model.Query[models.Merchant]().Find(ctx, *userRole.MerchantID)
+		if err != nil {
+			return nil, err
+		}
+
+		return &merchant, nil
+	}
+
+	return nil, &db.NotFoundError{Table: "merchants"}
+}
+
+// HasRoleInMerchant indica si el usuario tiene alguno de los roles dados en el comercio.
+func HasRoleInMerchant(ctx context.Context, userID, merchantID int64, roles ...string) (bool, error) {
+	userRoles, err := model.Query[models.UserRole]().
+		WhereEq("user_id", userID).
+		WhereEq("merchant_id", merchantID).
+		Get(ctx)
+	if err != nil {
+		return false, err
+	}
+
+	for _, userRole := range userRoles {
+		role, err := model.Query[models.Role]().Find(ctx, userRole.RoleID)
+		if db.IsNotFound(err) {
+			continue
+		}
+		if err != nil {
+			return false, err
+		}
+
+		for _, name := range roles {
+			if role.Name == name {
+				return true, nil
+			}
+		}
+	}
+
+	return false, nil
+}

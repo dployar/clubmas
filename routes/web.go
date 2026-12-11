@@ -12,6 +12,7 @@ import (
 	adminhandlers "app/handlers/admin"
 	authhandlers "app/handlers/auth"
 	beneficiaryhandlers "app/handlers/beneficiary"
+	merchanthandlers "app/handlers/merchant"
 	orghandlers "app/handlers/organization"
 	"app/handlers/welcome"
 	appmiddleware "app/middleware"
@@ -87,6 +88,16 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Get("/solicitudes", orghandlers.EnrollmentRequests).Name("enrollment.requests")
 	organization.Post("/solicitudes/{enrollment}/aprobar", orghandlers.EnrollmentApprove).Name("enrollment.approve")
 	organization.Post("/solicitudes/{enrollment}/rechazar", orghandlers.EnrollmentReject).Name("enrollment.reject")
+
+	merchantPortal := route.
+		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.MerchantMember)).
+		Prefix("/comercio").
+		Name("merchant.")
+
+	merchantPortal.Get("", merchanthandlers.Dashboard).Name("dashboard")
+	merchantPortal.Get("/cupones", merchanthandlers.CouponsScan).Name("coupons.scan")
+	merchantPortal.Post("/cupones/validar", merchanthandlers.CouponsValidate).Name("coupons.validate")
+	merchantPortal.Post("/cupones/canjear", merchanthandlers.CouponsRedeem).Name("coupons.redeem")
 
 	admin := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.Superadmin)).
