@@ -101,6 +101,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Post("/solicitudes/{enrollment}/rechazar", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
 	organization.Get("/suscripcion", orghandlers.Subscription).Name("subscription")
+	organization.Get("/informes", orghandlers.Reports).Name("reports")
 
 	merchantPortal := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.MerchantMember)).
@@ -119,7 +120,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		Prefix("/admin").
 		Name("admin.")
 
-	admin.Get("", adminhandlers.MerchantsIndex).Name("home")
+	admin.Get("", adminhandlers.Dashboard).Name("home")
 
 	admin.Get("/solicitudes", adminhandlers.LeadsIndex).Name("leads.index")
 	admin.Post("/solicitudes/{lead}/aprobar", adminhandlers.LeadsApprove).Name("leads.approve")

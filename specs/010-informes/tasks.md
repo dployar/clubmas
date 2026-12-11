@@ -19,19 +19,19 @@ identificadores originales.
 
 ### Tests for User Story 9
 
-- [ ] T127 [P] [US9] Prueba de informes por institución en `tests/feature/reports_test.go`: filtro por período y ahorro igual a la suma de canjes
-- [ ] T128 [P] [US9] Prueba de aislamiento en informes en `tests/feature/reports_test.go`: sin datos de otras instituciones
-- [ ] T129 [P] [US9] Prueba de indicadores generales en `tests/feature/admin_metrics_test.go`
+- [x] T127 [P] [US9] Prueba de informes por institución en `tests/feature/reports_test.go`: filtro por período y ahorro igual a la suma de canjes
+- [x] T128 [P] [US9] Prueba de aislamiento en informes en `tests/feature/reports_test.go`: sin datos de otras instituciones
+- [x] T129 [P] [US9] Prueba de indicadores generales en `tests/feature/admin_metrics_test.go`
 
 ### Implementation for User Story 9
 
-- [ ] T130 [US9] Implementar los informes agregados en `services/reports/organization.go`: adopción, utilización, ahorro, categorías y evolución mensual
-- [ ] T131 [US9] Implementar las estadísticas de comercio en `services/reports/merchant.go`
-- [ ] T132 [US9] Implementar los indicadores generales en `services/reports/platform.go`: empresas, comercios, beneficiarios, cupones, ingresos recurrentes y conversión
-- [ ] T133 [US9] Implementar el controlador de informes en `handlers/organization/reports.go`
-- [ ] T134 [US9] Implementar la página de indicadores en `handlers/admin/dashboard.go`
-- [ ] T135 [P] [US9] Crear la página `Organization/Reports.vue` en `resources/js/pages/`
-- [ ] T136 [P] [US9] Crear la página `Admin/Dashboard.vue` en `resources/js/pages/`
+- [x] T130 [US9] Implementar los informes agregados en `services/reports/organization.go`: adopción, utilización, ahorro, categorías y evolución mensual
+- [x] T131 [US9] Implementar las estadísticas de comercio en `services/reports/merchant.go`
+- [x] T132 [US9] Implementar los indicadores generales en `services/reports/platform.go`: empresas, comercios, beneficiarios, cupones, ingresos recurrentes y conversión
+- [x] T133 [US9] Implementar el controlador de informes en `handlers/organization/reports.go`
+- [x] T134 [US9] Implementar la página de indicadores en `handlers/admin/dashboard.go`
+- [x] T135 [P] [US9] Crear la página `Organization/Reports.vue` en `resources/js/pages/`
+- [x] T136 [P] [US9] Crear la página `Admin/Dashboard.vue` en `resources/js/pages/`
 
 **Punto de control**: Las historias P1 y la historia 9 funcionan
 
