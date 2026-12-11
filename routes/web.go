@@ -88,6 +88,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Get("", orghandlers.Dashboard).Name("dashboard")
 
 	organization.Get("/beneficiarios", orghandlers.MembersIndex).Name("members.index")
+	organization.Get("/beneficiarios/exportar", orghandlers.MembersExport).Name("members.export")
+	organization.Get("/beneficiarios/importar", orghandlers.ImportsCreate).Name("members.import")
+	organization.Post("/beneficiarios/importar", orghandlers.ImportsStore).Name("members.import.store")
+	organization.Post("/beneficiarios/importar/{preview}/confirmar", orghandlers.ImportsConfirm).Name("members.import.confirm")
+	organization.Post("/beneficiarios/baja-masiva", orghandlers.MembersBulkDeactivate).Name("members.bulk-deactivate")
 	organization.Post("/beneficiarios/{membership}/suspender", orghandlers.MembersSuspend).Name("members.suspend")
 	organization.Post("/beneficiarios/{membership}/activar", orghandlers.MembersActivate).Name("members.activate")
 	organization.Post("/beneficiarios/{membership}/desactivar", orghandlers.MembersDeactivate).Name("members.deactivate")

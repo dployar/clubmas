@@ -19,19 +19,19 @@ identificadores originales.
 
 ### Tests for User Story 11
 
-- [ ] T144 [P] [US11] Prueba de vista previa CSV en `tests/integration/import_test.go`: errores por fila según `contracts/beneficiary-import.md`
-- [ ] T145 [P] [US11] Prueba de confirmación en `tests/integration/import_test.go`: solo filas válidas, sin cuentas duplicadas
-- [ ] T146 [P] [US11] Prueba de aislamiento en `tests/integration/import_test.go`: una vista previa no se confirma desde otra institución
-- [ ] T147 [P] [US11] Prueba de baja masiva en `tests/integration/import_test.go`
+- [x] T144 [P] [US11] Prueba de vista previa CSV en `tests/integration/import_test.go`: errores por fila según `contracts/beneficiary-import.md`
+- [x] T145 [P] [US11] Prueba de confirmación en `tests/integration/import_test.go`: solo filas válidas, sin cuentas duplicadas
+- [x] T146 [P] [US11] Prueba de aislamiento en `tests/integration/import_test.go`: una vista previa no se confirma desde otra institución
+- [x] T147 [P] [US11] Prueba de baja masiva en `tests/integration/import_test.go`
 
 ### Implementation for User Story 11
 
-- [ ] T148 [US11] Validar la librería Excel (`github.com/xuri/excelize/v2`) e implementar el lector de CSV y Excel en `services/memberships/import_reader.go`
-- [ ] T149 [US11] Implementar la validación por fila y la vista previa en `services/memberships/import_preview.go` con los códigos de error del contrato
-- [ ] T150 [US11] Implementar la confirmación y la baja masiva en `services/memberships/import_commit.go`
-- [ ] T151 [US11] Implementar el controlador en `handlers/organization/imports.go`
-- [ ] T152 [US11] Implementar la exportación CSV de beneficiarios en `handlers/organization/export.go`, permitida únicamente a usuarios con rol `org_admin` en esa institución
-- [ ] T153 [P] [US11] Crear las páginas `Organization/Members/Import.vue` y `Organization/Members/ImportPreview.vue` en `resources/js/pages/`
+- [x] T148 [US11] Validar la librería Excel (`github.com/xuri/excelize/v2`) e implementar el lector de CSV y Excel en `services/memberships/import_reader.go`
+- [x] T149 [US11] Implementar la validación por fila y la vista previa en `services/memberships/import_preview.go` con los códigos de error del contrato
+- [x] T150 [US11] Implementar la confirmación y la baja masiva en `services/memberships/import_commit.go`
+- [x] T151 [US11] Implementar el controlador en `handlers/organization/imports.go`
+- [x] T152 [US11] Implementar la exportación CSV de beneficiarios en `handlers/organization/export.go`, permitida únicamente a usuarios con rol `org_admin` en esa institución
+- [x] T153 [P] [US11] Crear las páginas `Organization/Members/Import.vue` y `Organization/Members/ImportPreview.vue` en `resources/js/pages/`
 
 **Punto de control**: Las once historias funcionan
 
