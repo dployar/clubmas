@@ -28,15 +28,15 @@ const statusLabels: Record<string, string> = {
 };
 
 function filter() {
-    router.get('/empresa/solicitudes', { estado: status.value }, { preserveState: true });
+    router.get('/organization/enrollment-requests', { estado: status.value }, { preserveState: true });
 }
 
 function approve(id: number) {
-    router.post(`/empresa/solicitudes/${id}/aprobar`);
+    router.post(`/organization/enrollment-requests/${id}/approve`);
 }
 
 function reject(id: number) {
-    router.post(`/empresa/solicitudes/${id}/rechazar`, { reason: reason.value }, {
+    router.post(`/organization/enrollment-requests/${id}/reject`, { reason: reason.value }, {
         onSuccess: () => {
             rejecting.value = null;
             reason.value = '';

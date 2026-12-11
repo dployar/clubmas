@@ -9,7 +9,7 @@ defineProps<{
 }>();
 
 function remove(id: number) {
-    router.delete(`/app/favoritos/${id}`, { preserveScroll: true });
+    router.delete(`/app/favorites/${id}`, { preserveScroll: true });
 }
 </script>
 
@@ -20,7 +20,7 @@ function remove(id: number) {
 
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <article v-for="benefit in benefits" :key="benefit.id" class="rounded-lg bg-white p-4 shadow">
-                    <Link :href="`/app/beneficios/${benefit.id}`" class="font-semibold text-gray-900 hover:text-green-800">
+                    <Link :href="`/app/benefits/${benefit.id}`" class="font-semibold text-gray-900 hover:text-green-800">
                         {{ benefit.title }}
                     </Link>
                     <p class="mt-1 text-sm text-gray-600">{{ benefit.merchant?.name }}</p>

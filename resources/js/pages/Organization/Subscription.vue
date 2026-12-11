@@ -55,7 +55,7 @@ function paid(record: BillingRecord): number {
                     <h1 class="text-2xl font-bold text-green-800">Mi suscripción</h1>
                     <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
                 </div>
-                <Link href="/empresa" class="text-sm text-green-800 hover:underline">Volver al panel</Link>
+                <Link href="/organization" class="text-sm text-green-800 hover:underline">Volver al panel</Link>
             </div>
 
             <section class="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2 lg:grid-cols-4">

@@ -26,7 +26,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post('/empresa/invitaciones');
+    form.post('/organization/invitations');
 }
 </script>
 

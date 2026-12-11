@@ -30,7 +30,7 @@ const labels: Record<string, string> = {
 };
 
 function act(benefit: Benefit, action: string) {
-    router.post(`/admin/beneficios/${benefit.id}/${action}`, {}, { preserveScroll: true });
+    router.post(`/admin/benefits/${benefit.id}/${action}`, {}, { preserveScroll: true });
 }
 
 function formatGs(value: number | null): string {

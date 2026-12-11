@@ -27,9 +27,9 @@ const form = useForm({
 
 function submit() {
     if (props.merchant) {
-        form.post(`/admin/comercios/${props.merchant.id}?_method=PUT`, { forceFormData: true });
+        form.post(`/admin/merchants/${props.merchant.id}?_method=PUT`, { forceFormData: true });
     } else {
-        form.post('/admin/comercios', { forceFormData: true });
+        form.post('/admin/merchants', { forceFormData: true });
     }
 }
 </script>
@@ -100,7 +100,7 @@ function submit() {
                         class="bg-green-800 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded">
                         Guardar
                     </button>
-                    <Link href="/admin/comercios" class="text-sm text-gray-600 hover:underline">Cancelar</Link>
+                    <Link href="/admin/merchants" class="text-sm text-gray-600 hover:underline">Cancelar</Link>
                 </div>
             </form>
         </div>

@@ -18,9 +18,9 @@ func TestLoginIsThrottledAfterFiveFailures(t *testing.T) {
 	}
 
 	for range 5 {
-		client.Post("/ingresar", form).AssertInvalid("email")
+		client.Post("/login", form).AssertInvalid("email")
 	}
 
-	client.Post("/ingresar", form).
+	client.Post("/login", form).
 		AssertInvalidMessage("email", "Demasiados intentos")
 }

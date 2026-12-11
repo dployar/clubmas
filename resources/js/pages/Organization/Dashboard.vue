@@ -38,10 +38,10 @@ const statusLabel: Record<string, string> = {
                     <p class="text-sm text-gray-600">Panel de la institución · {{ statusLabel[organization.status] || organization.status }}</p>
                 </div>
                 <nav class="flex flex-wrap gap-2 text-sm">
-                    <Link href="/empresa/beneficiarios" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Beneficiarios</Link>
-                    <Link href="/empresa/invitaciones" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Invitaciones</Link>
-                    <Link href="/empresa/solicitudes" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Solicitudes</Link>
-                    <Link href="/empresa/suscripcion" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Suscripción</Link>
+                    <Link href="/organization/members" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Beneficiarios</Link>
+                    <Link href="/organization/invitations" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Invitaciones</Link>
+                    <Link href="/organization/enrollment-requests" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Solicitudes</Link>
+                    <Link href="/organization/subscription" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Suscripción</Link>
                 </nav>
             </header>
 
@@ -86,7 +86,7 @@ const statusLabel: Record<string, string> = {
                     Compartí este enlace con las personas que quieran sumarse. La solicitud queda pendiente de tu aprobación.
                 </p>
                 <code class="mt-3 block overflow-x-auto rounded bg-gray-100 px-3 py-2 text-sm text-gray-800">
-                    /afiliar/{{ organization.enrollment_token }}
+                    /enroll/{{ organization.enrollment_token }}
                 </code>
             </section>
         </div>

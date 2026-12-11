@@ -38,7 +38,7 @@ function paid(record: BillingRecord): number {
 }
 
 function registerPayment(recordID: number) {
-    router.post(`/admin/facturacion/${recordID}/pagos`, {
+    router.post(`/admin/billing/${recordID}/payments`, {
         amount: amounts[recordID] || 0,
         paid_on: paidOn[recordID] || '',
         method: methods[recordID] || 'transfer',
@@ -56,7 +56,7 @@ function formatGs(amount: number): string {
         <div class="mx-auto max-w-6xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Facturación interna</h1>
-                <a href="/admin/suscripciones" class="text-sm text-green-800 hover:underline">Suscripciones</a>
+                <a href="/admin/subscriptions" class="text-sm text-green-800 hover:underline">Suscripciones</a>
             </div>
             <p class="rounded bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 Estos registros son internos de Club Más y no constituyen facturas tributarias válidas.

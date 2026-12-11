@@ -180,7 +180,7 @@ func SendTrialReminders(ctx context.Context, at time.Time) error {
 		if err := mail.To(mail.Address{Name: organization.TradeName, Email: organization.Email}).Queue(ctx, mails.TrialExpiring{
 			Name:             organization.ContactName,
 			OrganizationName: organization.TradeName,
-			URL:              "/empresa/suscripcion",
+			URL:              "/organization/subscription",
 			EndsAt:           *subscription.TrialEndsAt,
 		}); err != nil {
 			return err

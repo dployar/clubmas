@@ -17,8 +17,8 @@ func TestPublicSiteExposesSEOMetadata(t *testing.T) {
 	client.Get("/robots.txt").
 		AssertOK().
 		AssertSee("Disallow: /admin").
-		AssertSee("Disallow: /empresa").
-		AssertSee("Disallow: /comercio").
+		AssertSee("Disallow: /organization").
+		AssertSee("Disallow: /merchant").
 		AssertSee("Disallow: /app").
 		AssertSee("Sitemap:")
 

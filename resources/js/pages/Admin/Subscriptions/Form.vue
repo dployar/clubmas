@@ -45,11 +45,11 @@ const statusLabels: Record<string, string> = {
 };
 
 function act(organizationID: number, action: string) {
-    router.post(`/admin/suscripciones/${organizationID}/${action}`);
+    router.post(`/admin/subscriptions/${organizationID}/${action}`);
 }
 
 function addPlan(organizationID: number) {
-    router.post(`/admin/suscripciones/${organizationID}/tarifas`, {
+    router.post(`/admin/subscriptions/${organizationID}/pricing`, {
         price_per_member: prices[organizationID] || 0,
         benefit_program_kind: kinds[organizationID] || '',
     });
@@ -62,8 +62,8 @@ function addPlan(organizationID: number) {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Suscripciones</h1>
                 <div class="flex gap-3 text-sm">
-                    <a href="/admin/solicitudes" class="text-green-800 hover:underline">Solicitudes</a>
-                    <a href="/admin/facturacion" class="text-green-800 hover:underline">Facturación</a>
+                    <a href="/admin/leads" class="text-green-800 hover:underline">Solicitudes</a>
+                    <a href="/admin/billing" class="text-green-800 hover:underline">Facturación</a>
                 </div>
             </div>
 

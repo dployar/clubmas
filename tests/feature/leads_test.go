@@ -15,8 +15,8 @@ import (
 func TestCommercialLeadCanBeSubmitted(t *testing.T) {
 	client := tests.New(t)
 
-	client.Post("/solicitud", validLeadForm()).AssertRedirectContains("/#solicitud")
-	client.Post("/solicitar-demo", validLeadForm()).AssertRedirectContains("/#solicitud")
+	client.Post("/demo-request", validLeadForm()).AssertRedirectContains("/#solicitud")
+	client.Post("/request-demo", validLeadForm()).AssertRedirectContains("/#solicitud")
 
 	count, err := model.Query[models.CommercialLead]().Count(client.Context())
 	if err != nil {
@@ -41,7 +41,7 @@ func TestCommercialLeadCanBeSubmitted(t *testing.T) {
 func TestCommercialLeadRejectsInvalidData(t *testing.T) {
 	client := tests.New(t)
 
-	client.From("/").Post("/solicitud", url.Values{
+	client.From("/").Post("/demo-request", url.Values{
 		"kind":       {"organization"},
 		"trade_name": {""},
 		"email":      {"no-es-un-correo"},
@@ -76,8 +76,8 @@ func TestSuperadminApprovesLeadAndInvitesResponsible(t *testing.T) {
 	}
 
 	client.ActingAs(&admin).
-		Post(fmt.Sprintf("/admin/solicitudes/%d/aprobar", lead.ID), nil).
-		AssertRedirect("/admin/solicitudes")
+		Post(fmt.Sprintf("/admin/leads/%d/approve", lead.ID), nil).
+		AssertRedirect("/admin/leads")
 
 	approved, err := model.Fresh(client.Context(), &lead)
 	if err != nil {
@@ -95,13 +95,13 @@ func TestSuperadminApprovesLeadAndInvitesResponsible(t *testing.T) {
 		t.Fatal("la invitación debe otorgar el rol de administrador empresarial")
 	}
 
-	client.Post("/registro", url.Values{
+	client.Post("/register", url.Values{
 		"token":                 {invitation.Token},
 		"name":                  {"Responsable Nuevo"},
 		"email":                 {"responsable@empresa.test"},
 		"password":              {"secreto123"},
 		"password_confirmation": {"secreto123"},
-	}).AssertRedirect("/verificar-correo")
+	}).AssertRedirect("/verify-email")
 
 	user, err := model.Query[models.User]().WhereEq("email", "responsable@empresa.test").First(client.Context())
 	if err != nil {

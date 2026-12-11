@@ -17,7 +17,7 @@ func TestUsersCanVerifyTheirEmail(t *testing.T) {
 	emails := mailtest.New(client)
 	user := client.Create(factories.User.State(factories.Unverified))
 
-	client.ActingAs(&user).Post("/reenviar-verificacion", nil).AssertRedirect("/")
+	client.ActingAs(&user).Post("/email/verification-notification", nil).AssertRedirect("/")
 
 	sent := emails.Queued[mails.VerifyEmail]()
 	if len(sent) != 1 {
@@ -37,7 +37,7 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	emails := mailtest.New(client)
 	user := client.Create(factories.User)
 
-	client.Post("/recuperar-contrasena", url.Values{"email": {user.Email}}).AssertRedirect("/")
+	client.Post("/forgot-password", url.Values{"email": {user.Email}}).AssertRedirect("/")
 
 	sent := emails.Queued[mails.ResetPassword]()
 	if len(sent) != 1 {
@@ -48,16 +48,16 @@ func TestUsersCanResetTheirPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	token := strings.TrimPrefix(link.Path, "/restablecer-contrasena/")
+	token := strings.TrimPrefix(link.Path, "/reset-password/")
 
-	client.Post("/restablecer-contrasena", url.Values{
+	client.Post("/reset-password", url.Values{
 		"token":                 {token},
 		"email":                 {user.Email},
 		"password":              {"nueva-clave-123"},
 		"password_confirmation": {"nueva-clave-123"},
-	}).AssertRedirect("/ingresar")
+	}).AssertRedirect("/login")
 
-	client.Post("/ingresar", url.Values{
+	client.Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"nueva-clave-123"},
 	}).AssertRedirect("/")

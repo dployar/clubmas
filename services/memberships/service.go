@@ -248,7 +248,7 @@ func Approve(ctx context.Context, request *models.EnrollmentRequest, reviewer *m
 		return err
 	}
 
-	link := config.From(ctx).App.URL + "/ingresar"
+	link := config.From(ctx).App.URL + "/login"
 	return mail.To(mail.Address{Name: request.Name, Email: request.Email}).Queue(ctx, mails.MembershipApproved{
 		Name:             request.Name,
 		OrganizationName: organization.TradeName,
@@ -430,7 +430,7 @@ func findUser(ctx context.Context, email string) (*models.User, error) {
 
 func invitationLink(ctx context.Context, invitation *models.Invitation, existingUser bool) (string, error) {
 	if existingUser {
-		return config.From(ctx).App.URL + "/ingresar", nil
+		return config.From(ctx).App.URL + "/login", nil
 	}
 
 	return urls.Route(ctx, "register.invitation", "token", invitation.Token)

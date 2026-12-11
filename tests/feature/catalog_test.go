@@ -99,10 +99,10 @@ func TestCatalogHidesUnavailableBenefits(t *testing.T) {
 	hiddenMerchant := createBenefit(t, client, inactive, category, "Comercio inactivo", models.BenefitPercentage, models.BenefitPublished, now.Add(-time.Hour), now.Add(time.Hour))
 
 	beneficiary := client.ActingAs(&user)
-	beneficiary.Get(fmt.Sprintf("/app/beneficios/%d", visible.ID)).AssertOK()
-	beneficiary.Get(fmt.Sprintf("/app/beneficios/%d", expired.ID)).AssertNotFound()
-	beneficiary.Get(fmt.Sprintf("/app/beneficios/%d", suspended.ID)).AssertNotFound()
-	beneficiary.Get(fmt.Sprintf("/app/beneficios/%d", hiddenMerchant.ID)).AssertNotFound()
+	beneficiary.Get(fmt.Sprintf("/app/benefits/%d", visible.ID)).AssertOK()
+	beneficiary.Get(fmt.Sprintf("/app/benefits/%d", expired.ID)).AssertNotFound()
+	beneficiary.Get(fmt.Sprintf("/app/benefits/%d", suspended.ID)).AssertNotFound()
+	beneficiary.Get(fmt.Sprintf("/app/benefits/%d", hiddenMerchant.ID)).AssertNotFound()
 }
 
 func createMerchant(t *testing.T, client *laraveltest.Client, name, status string) models.Merchant {

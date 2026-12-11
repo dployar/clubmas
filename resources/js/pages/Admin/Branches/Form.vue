@@ -22,9 +22,9 @@ const form = useForm({
 
 function submit() {
     if (props.branch) {
-        form.put(`/admin/comercios/${props.merchant.id}/sucursales/${props.branch.id}`);
+        form.put(`/admin/merchants/${props.merchant.id}/branches/${props.branch.id}`);
     } else {
-        form.post(`/admin/comercios/${props.merchant.id}/sucursales`);
+        form.post(`/admin/merchants/${props.merchant.id}/branches`);
     }
 }
 </script>

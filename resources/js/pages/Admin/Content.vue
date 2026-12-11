@@ -34,7 +34,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.put('/admin/contenido');
+    form.put('/admin/content');
 }
 </script>
 
@@ -43,7 +43,7 @@ function submit() {
         <div class="mx-auto max-w-3xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Contenido público</h1>
-                <a href="/admin/solicitudes" class="text-sm text-green-800 hover:underline">Solicitudes comerciales</a>
+                <a href="/admin/leads" class="text-sm text-green-800 hover:underline">Solicitudes comerciales</a>
             </div>
 
             <form class="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2" @submit.prevent="submit">

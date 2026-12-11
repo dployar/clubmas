@@ -109,7 +109,7 @@ func CouponsShow(r *web.Request) *web.Response {
 		"coupon": coupon,
 		"code":   coupon.Code(),
 		"status": coupon.EffectiveStatus(now),
-		"qrURL":  "/app/cupones/" + coupon.ID.String() + "/qr",
+		"qrURL":  "/app/coupons/" + coupon.ID.String() + "/qr",
 	})
 }
 

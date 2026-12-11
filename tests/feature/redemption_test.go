@@ -25,12 +25,12 @@ func TestOperatorValidatesAndRedeemsCouponOnce(t *testing.T) {
 	_ = user
 
 	operatorClient := client.ActingAs(&operator)
-	operatorClient.Post("/comercio/cupones/validar", url.Values{
+	operatorClient.Post("/merchant/coupons/validate", url.Values{
 		"code":      {coupon.Code()},
 		"branch_id": {fmt.Sprint(branch.ID)},
 	}).AssertOK().AssertInertia("Merchant/Coupons/Result")
 
-	operatorClient.Post("/comercio/cupones/canjear", url.Values{
+	operatorClient.Post("/merchant/coupons/redeem", url.Values{
 		"code":      {coupon.Code()},
 		"branch_id": {fmt.Sprint(branch.ID)},
 	}).AssertOK().AssertInertia("Merchant/Coupons/Result")
@@ -54,7 +54,7 @@ func TestOperatorValidatesAndRedeemsCouponOnce(t *testing.T) {
 		t.Fatalf("operador = %d, se esperaba %d", redemption.RedeemedBy, operator.ID)
 	}
 
-	operatorClient.Post("/comercio/cupones/canjear", url.Values{
+	operatorClient.Post("/merchant/coupons/redeem", url.Values{
 		"code":      {coupon.Code()},
 		"branch_id": {fmt.Sprint(branch.ID)},
 	}).AssertOK()
@@ -72,7 +72,7 @@ func TestNonOperatorCannotValidateCoupons(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Post("/comercio/cupones/validar", url.Values{
+	client.ActingAs(&user).Post("/merchant/coupons/validate", url.Values{
 		"code":      {"ABCD-EFGH-JKLM-NPQR"},
 		"branch_id": {"1"},
 	}).AssertForbidden()

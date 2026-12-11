@@ -22,10 +22,10 @@ func TestInvitationAndApprovalActivateMembership(t *testing.T) {
 	adminClient := client.ActingAs(&admin)
 
 	email := "nuevo@example.com"
-	adminClient.Post("/empresa/invitaciones", url.Values{
+	adminClient.Post("/organization/invitations", url.Values{
 		"email":              {email},
 		"benefit_program_id": {fmt.Sprint(program.ID)},
-	}).AssertRedirect("/empresa/invitaciones")
+	}).AssertRedirect("/organization/invitations")
 
 	invitation, err := model.Query[models.Invitation]().WhereEq("email", email).First(client.Context())
 	if err != nil {
@@ -35,7 +35,7 @@ func TestInvitationAndApprovalActivateMembership(t *testing.T) {
 		t.Fatal("la invitación debe quedar asociada a la institución y su programa")
 	}
 
-	client.Post("/afiliar/"+organization.EnrollmentToken, url.Values{
+	client.Post("/enroll/"+organization.EnrollmentToken, url.Values{
 		"name":  {"Nuevo Beneficiario"},
 		"email": {email},
 	}).AssertOK()
@@ -51,8 +51,8 @@ func TestInvitationAndApprovalActivateMembership(t *testing.T) {
 		t.Fatalf("estado de la solicitud = %q, se esperaba pending", request.Status)
 	}
 
-	adminClient.Post(fmt.Sprintf("/empresa/solicitudes/%d/aprobar", request.ID), nil).
-		AssertRedirect("/empresa/solicitudes")
+	adminClient.Post(fmt.Sprintf("/organization/enrollment-requests/%d/approve", request.ID), nil).
+		AssertRedirect("/organization/enrollment-requests")
 
 	membership, err := model.Query[models.OrganizationMembership]().
 		WhereEq("organization_id", organization.ID).
@@ -76,10 +76,10 @@ func TestSecondInstitutionAddsMembershipWithoutDuplicatingUser(t *testing.T) {
 	organization, program := createOrganizationBase(t, client)
 	admin := createOrganizationAdmin(t, client, organization)
 
-	client.ActingAs(&admin).Post("/empresa/invitaciones", url.Values{
+	client.ActingAs(&admin).Post("/organization/invitations", url.Values{
 		"email":              {existing.Email},
 		"benefit_program_id": {fmt.Sprint(program.ID)},
-	}).AssertRedirect("/empresa/invitaciones")
+	}).AssertRedirect("/organization/invitations")
 
 	users, err := model.Query[models.User]().WhereEq("email", existing.Email).Count(client.Context())
 	if err != nil {

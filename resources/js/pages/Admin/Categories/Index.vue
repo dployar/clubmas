@@ -18,7 +18,7 @@ const editing = ref<Category | null>(null);
 const editForm = useForm({ name: '', slug: '', sort_order: 0 });
 
 function create() {
-    createForm.post('/admin/categorias', {
+    createForm.post('/admin/categories', {
         preserveScroll: true,
         onSuccess: () => createForm.reset(),
     });
@@ -33,7 +33,7 @@ function startEdit(category: Category) {
 
 function update() {
     if (!editing.value) return;
-    editForm.put(`/admin/categorias/${editing.value.id}`, {
+    editForm.put(`/admin/categories/${editing.value.id}`, {
         preserveScroll: true,
         onSuccess: () => (editing.value = null),
     });
@@ -41,7 +41,7 @@ function update() {
 
 function destroy(category: Category) {
     if (confirm(`¿Eliminar la categoría ${category.name}?`)) {
-        router.delete(`/admin/categorias/${category.id}`, { preserveScroll: true });
+        router.delete(`/admin/categories/${category.id}`, { preserveScroll: true });
     }
 }
 </script>

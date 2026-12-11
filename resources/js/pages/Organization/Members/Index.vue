@@ -28,11 +28,11 @@ const statusLabels: Record<string, string> = {
 };
 
 function filter() {
-    router.get('/empresa/beneficiarios', { buscar: search.value, estado: status.value }, { preserveState: true });
+    router.get('/organization/members', { buscar: search.value, estado: status.value }, { preserveState: true });
 }
 
 function act(id: number, action: string) {
-    router.post(`/empresa/beneficiarios/${id}/${action}`);
+    router.post(`/organization/members/${id}/${action}`);
 }
 </script>
 
@@ -44,13 +44,13 @@ function act(id: number, action: string) {
                     <h1 class="text-2xl font-bold text-green-800">Beneficiarios</h1>
                     <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
                 </div>
-                <a href="/empresa/invitaciones/crear" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">
+                <a href="/organization/invitations/create" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">
                     Invitar beneficiario
                 </a>
-                <a href="/empresa/beneficiarios/importar" class="rounded border border-green-800 px-4 py-2 text-green-800 hover:bg-green-50">
+                <a href="/organization/members/import" class="rounded border border-green-800 px-4 py-2 text-green-800 hover:bg-green-50">
                     Importar
                 </a>
-                <a href="/empresa/beneficiarios/exportar" class="rounded border px-4 py-2 text-gray-700 hover:border-green-700">
+                <a href="/organization/members/export" class="rounded border px-4 py-2 text-gray-700 hover:border-green-700">
                     Exportar CSV
                 </a>
             </div>

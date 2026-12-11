@@ -28,7 +28,7 @@ const statusLabels: Record<string, string> = {
 };
 
 function suspend(id: number) {
-    router.post(`/comercio/beneficios/${id}/suspender`);
+    router.post(`/merchant/benefits/${id}/suspend`);
 }
 </script>
 
@@ -41,12 +41,12 @@ function suspend(id: number) {
                     <p class="text-sm text-gray-600">{{ merchant.name }}</p>
                 </div>
                 <div class="flex gap-2 text-sm">
-                    <Link href="/comercio" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Inicio</Link>
-                    <Link href="/comercio/beneficios/crear" class="rounded bg-green-800 px-3 py-2 text-white hover:bg-green-700">Nuevo beneficio</Link>
+                    <Link href="/merchant" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Inicio</Link>
+                    <Link href="/merchant/benefits/create" class="rounded bg-green-800 px-3 py-2 text-white hover:bg-green-700">Nuevo beneficio</Link>
                 </div>
             </div>
 
-            <form method="get" action="/comercio/beneficios" class="flex gap-2 rounded-lg bg-white p-4 shadow">
+            <form method="get" action="/merchant/benefits" class="flex gap-2 rounded-lg bg-white p-4 shadow">
                 <select name="estado" class="rounded border-gray-300 text-sm" :value="filter">
                     <option value="">Todos los estados</option>
                     <option value="pending_approval">En revisión</option>
@@ -71,7 +71,7 @@ function suspend(id: number) {
                             <td class="px-4 py-3">{{ statusLabels[benefit.status] || benefit.status }}</td>
                             <td class="px-4 py-3 text-gray-600">{{ benefit.starts_at.slice(0, 10) }} al {{ benefit.ends_at.slice(0, 10) }}</td>
                             <td class="px-4 py-3 text-right">
-                                <Link :href="`/comercio/beneficios/${benefit.id}/editar`" class="mr-3 text-green-800 hover:underline">Editar</Link>
+                                <Link :href="`/merchant/benefits/${benefit.id}/edit`" class="mr-3 text-green-800 hover:underline">Editar</Link>
                                 <button v-if="benefit.status === 'published'" type="button" class="text-amber-700 hover:underline" @click="suspend(benefit.id)">Suspender</button>
                             </td>
                         </tr>

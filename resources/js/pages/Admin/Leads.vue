@@ -27,11 +27,11 @@ const reason = ref('');
 const statusLabels: Record<string, string> = { new: 'Nueva', approved: 'Aprobada', rejected: 'Rechazada' };
 
 function approve(id: number) {
-    router.post(`/admin/solicitudes/${id}/aprobar`);
+    router.post(`/admin/leads/${id}/approve`);
 }
 
 function reject(id: number) {
-    router.post(`/admin/solicitudes/${id}/rechazar`, { reason: reason.value }, {
+    router.post(`/admin/leads/${id}/reject`, { reason: reason.value }, {
         onSuccess: () => {
             rejecting.value = null;
             reason.value = '';
@@ -45,7 +45,7 @@ function reject(id: number) {
         <div class="mx-auto max-w-6xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Solicitudes comerciales</h1>
-                <a href="/admin/contenido" class="text-sm text-green-800 hover:underline">Contenido público</a>
+                <a href="/admin/content" class="text-sm text-green-800 hover:underline">Contenido público</a>
             </div>
 
             <div class="overflow-hidden rounded-lg bg-white shadow">

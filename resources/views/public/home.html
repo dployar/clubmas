@@ -136,7 +136,7 @@
             <a href="#como-funciona">Cómo funciona</a>
         </nav>
         <div class="header-actions">
-            <a href="/ingresar" class="login-link">Ingresar</a>
+            <a href="/login" class="login-link">Ingresar</a>
             <a href="#solicitud" class="btn btn-dark btn-small">Pedir demo</a>
         </div>
     </header>
@@ -256,7 +256,7 @@
                 <div class="pills">
                     {{if .Categories}}
                         {{range .Categories}}
-                        <a class="pill" href="/app/beneficios?categoria={{.Category.ID}}">{{.Category.Name}}</a>
+                        <a class="pill" href="/app/benefits?categoria={{.Category.ID}}">{{.Category.Name}}</a>
                         {{end}}
                     {{else}}
                         <span class="pill">Próximamente</span>
@@ -270,14 +270,14 @@
                         <h3>{{.Title}}</h3>
                         <p>{{.Description}}</p>
                     </div>
-                    <a href="/beneficios/{{.ID}}" class="btn">Ver beneficio</a>
+                    <a href="/benefits/{{.ID}}" class="btn">Ver beneficio</a>
                 </article>
                 {{end}}
 
                 <div id="aliados">
                     <div class="allies">
                         {{range .Merchants}}
-                        <a href="/comercios/{{.ID}}" class="ally">{{.Name}}</a>
+                        <a href="/merchants/{{.ID}}" class="ally">{{.Name}}</a>
                         {{end}}
                     </div>
                 </div>
@@ -307,7 +307,7 @@
                 </ul>
                 {{end}}
 
-                <form method="POST" action="/solicitud" class="lead-form">
+                <form method="POST" action="/demo-request" class="lead-form">
                     {{csrfField}}
 
                     <label class="field">

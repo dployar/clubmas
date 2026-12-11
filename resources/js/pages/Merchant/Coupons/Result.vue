@@ -24,7 +24,7 @@ function confirm() {
     if (!props.result.branch) {
         return;
     }
-    router.post('/comercio/cupones/canjear', {
+    router.post('/merchant/coupons/redeem', {
         code: props.result.code,
         branch_id: props.result.branch.id,
     });
@@ -34,7 +34,7 @@ function confirm() {
 <template>
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-2xl space-y-4">
-            <Link href="/comercio/cupones" class="text-sm text-green-800 hover:underline">← Validar otro cupón</Link>
+            <Link href="/merchant/coupons" class="text-sm text-green-800 hover:underline">← Validar otro cupón</Link>
 
             <section v-if="redeemed" class="rounded-lg bg-green-50 p-6 text-green-900">
                 <h1 class="text-xl font-bold">Canje confirmado</h1>

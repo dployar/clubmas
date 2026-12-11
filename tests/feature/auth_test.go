@@ -11,14 +11,14 @@ import (
 func TestGuestsAreRedirectedToLogin(t *testing.T) {
 	client := tests.New(t)
 
-	client.Get("/app/perfil").AssertRedirect("/ingresar")
+	client.Get("/app/profile").AssertRedirect("/login")
 }
 
 func TestUsersCanLogInWithValidCredentials(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.Post("/ingresar", url.Values{
+	client.Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"password"},
 	}).AssertRedirect("/").
@@ -29,7 +29,7 @@ func TestUsersCannotLogInWithInvalidCredentials(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.From("/ingresar").Post("/ingresar", url.Values{
+	client.From("/login").Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"incorrecta"},
 	}).AssertRedirectBackWithErrors("email").
@@ -40,7 +40,7 @@ func TestUsersCanLogOut(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Post("/salir", nil).
+	client.ActingAs(&user).Post("/logout", nil).
 		AssertRedirect("/").
 		AssertGuest()
 }

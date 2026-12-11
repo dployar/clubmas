@@ -43,10 +43,10 @@ function formatGs(amount: number): string {
                     <h1 class="text-2xl font-bold text-green-800">Informes</h1>
                     <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
                 </div>
-                <Link href="/empresa" class="text-sm text-green-800 hover:underline">Volver al panel</Link>
+                <Link href="/organization" class="text-sm text-green-800 hover:underline">Volver al panel</Link>
             </div>
 
-            <form method="get" action="/empresa/informes" class="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow">
+            <form method="get" action="/organization/reports" class="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow">
                 <label class="text-sm">
                     <span class="block font-medium text-gray-700">Desde</span>
                     <input name="desde" type="date" :value="from" class="mt-1 rounded border-gray-300" />

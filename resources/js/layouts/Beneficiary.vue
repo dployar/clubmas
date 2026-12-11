@@ -7,10 +7,10 @@ const current = computed(() => (typeof page.url === 'string' ? page.url.split('?
 
 const links = [
     { href: '/app', label: 'Inicio', icon: '⌂' },
-    { href: '/app/beneficios', label: 'Beneficios', icon: '◇' },
-    { href: '/app/cupones', label: 'Mis cupones', icon: '▣' },
-    { href: '/app/favoritos', label: 'Favoritos', icon: '♡' },
-    { href: '/app/perfil', label: 'Perfil', icon: '☺' },
+    { href: '/app/benefits', label: 'Beneficios', icon: '◇' },
+    { href: '/app/coupons', label: 'Mis cupones', icon: '▣' },
+    { href: '/app/favorites', label: 'Favoritos', icon: '♡' },
+    { href: '/app/profile', label: 'Perfil', icon: '☺' },
 ];
 
 function isActive(href: string): boolean {
