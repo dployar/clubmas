@@ -2,6 +2,11 @@
     "$schema": "https://opencode.ai/config.json",
     "mcp": {
       "servers": {
+        "context7": {
+          "type": "local",
+          "enabled": true,
+          "command": ["npx", "-y", "@upstash/context7-mcp@latest"]
+        },
         "playwright": {
           "type": "local",
           "enabled": true,
