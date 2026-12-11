@@ -4,261 +4,395 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     {{head}}
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|space-grotesk:500,700">
     {{vite "resources/css/app.css"}}
+    <style>
+        :root {
+            --ink: #101828;
+            --muted: #475467;
+            --soft: #344054;
+            --cream: #f7f5f0;
+            --coral: #ff8a6b;
+            --peach: #ffe4d6;
+            --navy: #1d2b44;
+            --mint: #9fd8cb;
+            --peach-soft: #ffb89f;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--cream); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+        h1, h2, h3, .brand { font-family: "Space Grotesk", Inter, sans-serif; }
+        a { color: inherit; text-decoration: none; }
+        .shell { max-width: 1440px; margin: 0 auto; }
+        .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 64px; max-width: 1440px; margin: 0 auto; }
+        .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+        .brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--ink); display: inline-block; position: relative; }
+        .brand-mark::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--coral); }
+        .main-nav { display: flex; gap: 26px; font-size: 15px; font-weight: 500; color: var(--soft); }
+        .header-actions { display: flex; align-items: center; gap: 18px; font-size: 15px; font-weight: 500; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 16px 28px; font-size: 16px; font-weight: 600; line-height: 1; transition: transform .15s ease, background .15s ease; }
+        .btn:hover { transform: translateY(-1px); }
+        .btn-dark { background: var(--ink); color: #fff; }
+        .btn-outline { border: 1px solid var(--ink); color: var(--ink); padding: 15px 27px; }
+        .btn-small { padding: 13px 22px; font-size: 15px; }
+        .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; padding: 48px 64px 88px; }
+        .eyebrow { display: inline-block; border-radius: 999px; background: var(--peach); padding: 8px 16px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .hero h1 { margin: 28px 0 0; max-width: 640px; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -.02em; font-weight: 700; }
+        .hero p { max-width: 520px; margin: 24px 0 0; color: var(--muted); font-size: 19px; line-height: 1.55; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 34px; }
+        .phone-wrap { display: flex; justify-content: center; }
+        .phone { width: min(100%, 564px); border-radius: 28px; background: var(--ink); color: #fff; padding: 24px; box-shadow: 0 30px 60px rgba(16, 24, 40, .18); }
+        .phone-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+        .phone-greeting { margin: 0; color: #cfd6e3; font-size: 12px; }
+        .phone-title { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
+        .points { border-radius: 999px; background: var(--coral); color: #fff; padding: 7px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        .phone-chips { display: flex; gap: 8px; margin-top: 20px; overflow: hidden; }
+        .chip { border-radius: 999px; background: #1d2b44; color: #d6deea; padding: 7px 14px; font-size: 12px; white-space: nowrap; }
+        .chip-active { background: #fff; color: var(--ink); }
+        .phone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+        .phone-benefit { border-radius: 18px; background: var(--navy); padding: 12px; }
+        .thumb { height: 88px; border-radius: 12px; }
+        .thumb-peach { background: var(--peach-soft); }
+        .thumb-mint { background: var(--mint); }
+        .phone-benefit p { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+        .phone-benefit small { display: block; margin-top: 3px; color: #b8c2d1; font-size: 11px; }
+        .phone-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; border-radius: 18px; background: var(--navy); padding: 14px 16px; font-size: 12px; }
+        .phone-footer span:last-child { color: var(--mint); }
+        .section { padding: 80px 64px; }
+        .section-white { background: #fff; }
+        .section-dark { background: var(--ink); color: #fff; }
+        .section-head { display: flex; flex-direction: column; gap: 16px; }
+        .kicker { color: var(--muted); font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .section-dark .kicker { color: #cfd6e3; }
+        h2 { margin: 0; max-width: 720px; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -.015em; }
+        .winners-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
+        .facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+        .fact { border: 1px solid #d6d3ca; border-radius: 999px; padding: 9px 15px; color: var(--muted); font-size: 13px; font-weight: 500; }
+        .feature-card { display: flex; flex-direction: column; gap: 14px; border-radius: 24px; background: var(--cream); padding: 32px; min-height: 248px; }
+        .feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--ink); color: var(--coral); }
+        .feature-card h3 { margin: 0; font-size: 22px; }
+        .feature-card p { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+        .steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 40px; }
+        .step { display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #d6d3ca; padding-top: 20px; }
+        .step-number { font-family: "Space Grotesk", sans-serif; color: var(--coral); font-size: 14px; font-weight: 700; }
+        .step h3 { margin: 0; font-size: 22px; }
+        .step p { margin: 0; color: var(--muted); line-height: 1.55; }
+        .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+        .pill { border-radius: 999px; border: 1px solid rgba(255, 255, 255, .25); padding: 10px 18px; font-size: 14px; color: #fff; }
+        .pill:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+        .featured { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-top: 34px; border-radius: 24px; background: var(--navy); padding: 28px; }
+        .featured h3 { margin: 0; font-size: 24px; }
+        .featured p { margin: 8px 0 0; color: #cfd6e3; }
+        .featured .btn { background: var(--coral); color: var(--ink); }
+        .allies { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+        .ally { border-radius: 999px; background: rgba(255,255,255,.08); padding: 8px 14px; font-size: 13px; color: #e5eaf2; }
+        .cta-section { padding: 64px; }
+        .cta-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; border-radius: 32px; background: var(--coral); padding: 48px; }
+        .cta-card h2 { color: var(--ink); max-width: 640px; }
+        .cta-card p { margin: 14px 0 0; color: #4a2a20; font-size: 17px; }
+        .lead-section { padding: 0 64px 88px; }
+        .lead-card { border-radius: 32px; background: #fff; padding: 40px; }
+        .lead-card h2 { font-size: 32px; }
+        .lead-card > p { margin: 10px 0 0; color: var(--muted); }
+        .notice { margin-top: 20px; border-radius: 14px; background: #e7f6ee; padding: 14px 18px; color: #14643b; font-size: 14px; }
+        .error-list { margin: 20px 0 0; border-radius: 14px; background: #fdecec; padding: 14px 18px 14px 34px; color: #a32020; font-size: 14px; }
+        .lead-form { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+        .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+        .field-full { grid-column: 1 / -1; }
+        .field label, .field > span { font-weight: 600; color: var(--soft); }
+        .field input, .field select, .field textarea { width: 100%; border: 1px solid #d0d5dd; border-radius: 12px; background: #fff; padding: 12px 14px; font: inherit; color: var(--ink); }
+        .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+        .field-error { color: #b42318; font-weight: 500; }
+        .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 0 64px 40px; color: var(--muted); font-size: 14px; }
+        .footer-brand { font-family: "Space Grotesk", sans-serif; color: var(--ink); font-weight: 700; }
+        .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+        @media (max-width: 1000px) {
+            .site-header { padding: 16px 24px; }
+            .main-nav { display: none; }
+            .hero { grid-template-columns: 1fr; padding: 32px 24px 56px; gap: 40px; }
+            .section { padding: 56px 24px; }
+            .winners-grid, .steps-grid { grid-template-columns: 1fr; }
+            .cta-section, .lead-section { padding-left: 24px; padding-right: 24px; }
+            .cta-card, .lead-card { padding: 28px; }
+            .lead-form { grid-template-columns: 1fr; }
+            .site-footer { padding: 0 24px 32px; }
+        }
+        @media (max-width: 560px) {
+            .header-actions .login-link { display: none; }
+            .hero h1 { font-size: 40px; }
+            .phone { padding: 18px; }
+            .phone-grid { gap: 8px; }
+            .cta-card { border-radius: 24px; }
+        }
+    </style>
 </head>
-<body class="bg-white text-gray-900 antialiased">
-    <header class="sticky top-0 z-20 border-b bg-white/95 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <a href="/" class="text-lg font-bold text-green-800">Club Más</a>
-            <nav class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
-                <a href="#inicio" class="hover:text-green-800">Inicio</a>
-                <a href="#como-funciona" class="hover:text-green-800">Cómo funciona</a>
-                <a href="#beneficios" class="hover:text-green-800">Beneficios</a>
-                <a href="#empresas" class="hover:text-green-800">Para empresas</a>
-                <a href="#comercios" class="hover:text-green-800">Comercios aliados</a>
-                <a href="/ingresar" class="rounded border px-3 py-1.5 hover:border-green-700">Iniciar sesión</a>
-                <a href="#solicitud" class="rounded bg-green-800 px-3 py-1.5 text-white hover:bg-green-700">Solicitar demo</a>
-            </nav>
+<body>
+    <header class="site-header">
+        <a href="/" class="brand"><span class="brand-mark"></span> Club Más</a>
+        <nav class="main-nav" aria-label="Navegación principal">
+            <a href="#empresas">Para empresas</a>
+            <a href="#beneficios">Para colaboradores</a>
+            <a href="#aliados">Comercios aliados</a>
+            <a href="#como-funciona">Cómo funciona</a>
+        </nav>
+        <div class="header-actions">
+            <a href="/ingresar" class="login-link">Ingresar</a>
+            <a href="#solicitud" class="btn btn-dark btn-small">Pedir demo</a>
         </div>
     </header>
 
-    <main id="inicio">
-        <section class="bg-gradient-to-b from-green-50 to-white">
-            <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:py-20">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-green-700">Beneficios corporativos</p>
-                    <h1 class="mt-3 text-4xl font-bold leading-tight text-gray-900 sm:text-5xl">Beneficios reales para tu equipo.</h1>
-                    <p class="mt-4 max-w-xl text-lg text-gray-600">
-                        Club Más conecta a tu empresa con comercios aliados para que tus colaboradores accedan a descuentos y promociones con un cupón digital.
-                    </p>
-                    <div class="mt-6 flex flex-wrap gap-3">
-                        <a href="#solicitud" class="rounded-lg bg-green-800 px-5 py-3 font-medium text-white hover:bg-green-700">Afiliá a tu empresa</a>
-                        <a href="#como-funciona" class="rounded-lg border border-green-800 px-5 py-3 font-medium text-green-800 hover:bg-green-50">Ver cómo funciona</a>
-                    </div>
+    <main>
+        <section class="hero shell">
+            <div>
+                <span class="eyebrow">Beneficios corporativos + fidelización</span>
+                <h1>El club de beneficios que tu equipo sí usa.</h1>
+                <p>
+                    Club Más conecta a tu empresa, a tus colaboradores y a una red de comercios aliados en una sola plataforma: más compromiso interno, más clientes para los comercios.
+                </p>
+                <div class="hero-actions">
+                    <a href="#solicitud" class="btn btn-dark">Afiliá a tu empresa</a>
+                    <a href="#como-funciona" class="btn btn-outline">Ver cómo funciona</a>
                 </div>
+            </div>
 
-                <div class="mx-auto w-full max-w-xs rounded-[2.5rem] border-8 border-gray-900 bg-white p-4 shadow-xl">
-                    <div class="rounded-3xl bg-green-50 p-4">
-                        <p class="text-xs text-gray-500">Hola, María</p>
-                        <p class="font-semibold text-green-900">Tus beneficios</p>
-                        <div class="mt-3 space-y-2">
-                            <div class="rounded-lg bg-white p-3 shadow-sm">
-                                <p class="text-sm font-medium">Ducha y aspirado</p>
-                                <p class="text-xs text-gray-500">SERINSMAQ LAVADERO · 10%</p>
-                            </div>
-                            <div class="rounded-lg bg-white p-3 shadow-sm">
-                                <p class="text-sm font-medium">Consulta médica</p>
-                                <p class="text-xs text-gray-500">Farmacia Norte · Gs. 20.000</p>
-                            </div>
+            <div class="phone-wrap" aria-hidden="true">
+                <div class="phone">
+                    <div class="phone-top">
+                        <div>
+                            <p class="phone-greeting">Hola, Camila</p>
+                            <p class="phone-title">Tu club</p>
                         </div>
-                        <div class="mt-3 rounded-lg bg-green-800 p-3 text-center text-xs text-white">Obtener beneficio</div>
+                        <span class="points">1.250 pts</span>
+                    </div>
+                    <div class="phone-chips">
+                        <span class="chip chip-active">Todos</span>
+                        <span class="chip">Gastronomía</span>
+                        <span class="chip">Bienestar</span>
+                        <span class="chip">Viajes</span>
+                    </div>
+                    <div class="phone-grid">
+                        <div class="phone-benefit">
+                            <div class="thumb thumb-peach"></div>
+                            <p>Cena para dos</p>
+                            <small>Restaurante aliado · 25% OFF</small>
+                        </div>
+                        <div class="phone-benefit">
+                            <div class="thumb thumb-mint"></div>
+                            <p>Pase de gimnasio</p>
+                            <small>Bienestar · 3 meses</small>
+                        </div>
+                    </div>
+                    <div class="phone-footer">
+                        <span>Meta del equipo este mes</span>
+                        <span>Reconocimientos activos</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <h2 class="text-2xl font-bold text-gray-900">¿Por qué Club Más?</h2>
-            <div class="mt-6 grid gap-4 md:grid-cols-3">
-                <article class="rounded-lg border p-5">
-                    <h3 class="font-semibold text-green-800">Beneficios concretos</h3>
-                    <p class="mt-2 text-sm text-gray-600">Descuentos y promociones reales en comercios locales para tus colaboradores y clientes.</p>
+        <section id="empresas" class="section section-white">
+            <div class="shell">
+                <div class="section-head">
+                    <span class="kicker">Un modelo, tres ganadores</span>
+                    <h2>Una plataforma que beneficia a toda la cadena.</h2>
+                </div>
+                <div class="winners-grid">
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V8l8-4 8 4v12"/><path d="M9 20v-6h6v6"/></svg>
+                        </span>
+                        <h3>Empresas</h3>
+                        <p>Retené talento y reconocé logros con un programa de beneficios con tu marca, sin armar convenios uno por uno.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15 20a5 5 0 0 1 6-4.9"/></svg>
+                        </span>
+                        <h3>Colaboradores</h3>
+                        <p>Descuentos, experiencias y puntos en una app simple, con beneficios que se sienten propios y fáciles de canjear.</p>
+                    </article>
+                    <article class="feature-card">
+                        <span class="feature-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h16l-1 11H5L4 9Z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>
+                        </span>
+                        <h3>Comercios aliados</h3>
+                        <p>Llegá a comunidades de empleados con alta recurrencia y fidelizá clientes nuevos con campañas medibles.</p>
+                    </article>
+                </div>
+                <div class="facts">
+                    <span class="fact">30 días de prueba</span>
+                    <span class="fact">Gs. 10.000 por empleado habilitado al mes</span>
+                    <span class="fact">Afiliación gratuita para comercios</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="como-funciona" class="section shell">
+            <div class="section-head">
+                <h2>Lanzá tu club en tres pasos.</h2>
+            </div>
+            <div class="steps-grid">
+                <article class="step">
+                    <span class="step-number">01</span>
+                    <h3>Configurá tu programa</h3>
+                    <p>Definí marca, segmentos y reglas de puntos o reconocimientos desde un panel de administración.</p>
                 </article>
-                <article class="rounded-lg border p-5">
-                    <h3 class="font-semibold text-green-800">Simple para tu equipo</h3>
-                    <p class="mt-2 text-sm text-gray-600">Cada persona recibe su cupón digital con QR y código alternativo.</p>
+                <article class="step">
+                    <span class="step-number">02</span>
+                    <h3>Activá a tu gente</h3>
+                    <p>Invitá a tus colaboradores y habilitá un catálogo de beneficios de comercios aliados.</p>
                 </article>
-                <article class="rounded-lg border p-5">
-                    <h3 class="font-semibold text-green-800">Medible</h3>
-                    <p class="mt-2 text-sm text-gray-600">La empresa ve sus beneficiarios habilitados y el uso de los beneficios.</p>
+                <article class="step">
+                    <span class="step-number">03</span>
+                    <h3>Medí y mejorá</h3>
+                    <p>Seguí uso, canjes y satisfacción en reportes claros para ajustar el programa.</p>
                 </article>
             </div>
         </section>
 
-        <section id="beneficios" class="bg-gray-50">
-            <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-                <h2 class="text-2xl font-bold text-gray-900">Categorías</h2>
-                <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {{range .Categories}}
-                    <a href="/app/beneficios?categoria={{.Category.ID}}" class="rounded-lg bg-white p-5 shadow-sm hover:shadow">
-                        <p class="font-semibold text-gray-900">{{.Category.Name}}</p>
-                        <p class="mt-1 text-sm text-gray-500">{{.Benefits}} beneficio(s) disponible(s)</p>
-                    </a>
+        <section id="beneficios" class="section section-dark">
+            <div class="shell">
+                <h2>Beneficios para todos los momentos.</h2>
+                <div class="pills">
+                    {{if .Categories}}
+                        {{range .Categories}}
+                        <a class="pill" href="/app/beneficios?categoria={{.Category.ID}}">{{.Category.Name}}</a>
+                        {{end}}
+                    {{else}}
+                        <span class="pill">Próximamente</span>
                     {{end}}
                 </div>
 
                 {{with .Featured}}
-                <article class="mt-10 rounded-xl bg-white p-6 shadow">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-green-700">Beneficio destacado</p>
-                    <h3 class="mt-2 text-xl font-bold text-gray-900">{{.Title}}</h3>
-                    <p class="mt-1 text-sm text-gray-600">{{.Description}}</p>
-                    <p class="mt-3 text-sm font-medium text-gray-800">{{with .Merchant}}{{.Name}}{{end}}</p>
-                    <a href="/beneficios/{{.ID}}" class="mt-4 inline-block rounded bg-green-800 px-4 py-2 text-sm text-white hover:bg-green-700">Ver beneficio</a>
+                <article class="featured">
+                    <div>
+                        <span class="kicker">Beneficio destacado</span>
+                        <h3>{{.Title}}</h3>
+                        <p>{{.Description}}</p>
+                    </div>
+                    <a href="/beneficios/{{.ID}}" class="btn">Ver beneficio</a>
                 </article>
                 {{end}}
+
+                <div id="aliados">
+                    <div class="allies">
+                        {{range .Merchants}}
+                        <a href="/comercios/{{.ID}}" class="ally">{{.Name}}</a>
+                        {{end}}
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section id="como-funciona" class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <h2 class="text-2xl font-bold text-gray-900">Cómo funciona</h2>
-            <ol class="mt-6 grid gap-4 md:grid-cols-4">
-                <li class="rounded-lg border p-5"><span class="text-sm font-bold text-green-700">1</span><p class="mt-2 font-semibold">La empresa se afilia</p><p class="text-sm text-gray-600">Configuramos el programa y los beneficiarios habilitados.</p></li>
-                <li class="rounded-lg border p-5"><span class="text-sm font-bold text-green-700">2</span><p class="mt-2 font-semibold">La persona se suma</p><p class="text-sm text-gray-600">Recibe una invitación o solicita acceso con el enlace de afiliación.</p></li>
-                <li class="rounded-lg border p-5"><span class="text-sm font-bold text-green-700">3</span><p class="mt-2 font-semibold">Explora beneficios</p><p class="text-sm text-gray-600">Busca y filtra los descuentos de los comercios aliados.</p></li>
-                <li class="rounded-lg border p-5"><span class="text-sm font-bold text-green-700">4</span><p class="mt-2 font-semibold">Obtiene su cupón</p><p class="text-sm text-gray-600">Lo presenta en el comercio con QR o código.</p></li>
-            </ol>
-        </section>
-
-        <section id="empresas" class="bg-green-800 text-white">
-            <div class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2">
+        <section class="cta-section shell">
+            <div class="cta-card">
                 <div>
-                    <h2 class="text-2xl font-bold">Para empresas</h2>
-                    <p class="mt-3 text-green-50">Ofrecé un beneficio concreto a tu equipo, sin costo inicial de implementación sujeto a condiciones comerciales aprobadas.</p>
-                    <ul class="mt-4 space-y-2 text-sm text-green-50">
-                        <li>· Prueba de 30 días para conocer la plataforma.</li>
-                        <li>· Gs. 10.000 mensuales por empleado habilitado.</li>
-                        <li>· Panel para gestionar beneficiarios, invitaciones y solicitudes.</li>
-                    </ul>
-                    <a href="#solicitud" class="mt-6 inline-block rounded bg-white px-5 py-3 font-medium text-green-800 hover:bg-green-50">Solicitar demo</a>
+                    <h2>Sumá Club Más a tu empresa.</h2>
+                    <p>Te mostramos la plataforma en una demo de 30 minutos.</p>
                 </div>
-                <div class="rounded-xl bg-green-900/40 p-6">
-                    <h3 class="font-semibold">¿Qué incluye?</h3>
-                    <p class="mt-2 text-sm text-green-50">Catálogo de beneficios, cupones digitales con QR, control de canjes y acompañamiento para la puesta en marcha.</p>
-                </div>
+                <a href="#solicitud" class="btn btn-dark">Pedir una demo</a>
             </div>
         </section>
 
-        <section id="comercios" class="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-            <h2 class="text-2xl font-bold text-gray-900">Para comercios</h2>
-            <p class="mt-3 max-w-3xl text-gray-600">Sumate a la red con afiliación gratuita, sin mensualidades y sin comisiones durante la etapa inicial.</p>
-            <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {{range .Merchants}}
-                <a href="/comercios/{{.ID}}" class="rounded-lg border p-5 hover:border-green-700">
-                    <p class="font-semibold text-gray-900">{{.Name}}</p>
-                    <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{.Description}}</p>
-                </a>
-                {{end}}
-            </div>
-        </section>
+        <section id="solicitud" class="lead-section shell">
+            <div class="lead-card">
+                <h2>Solicitar demo</h2>
+                <p>Contanos sobre tu empresa o comercio y te contactamos.</p>
 
-        <section id="solicitud" class="bg-gray-50">
-            <div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
-                <h2 class="text-2xl font-bold text-gray-900">Solicitar demo</h2>
-                <p class="mt-2 text-sm text-gray-600">Contanos sobre tu empresa o comercio y te contactamos.</p>
-
-                {{with session "status"}}
-                <p class="mt-4 rounded bg-green-100 px-4 py-3 text-sm text-green-900">{{.}}</p>
-                {{end}}
+                {{if .Status}}<p class="notice">{{.Status}}</p>{{end}}
 
                 {{with errors}}
-                <ul class="mt-4 list-disc rounded bg-red-50 px-6 py-3 text-sm text-red-700">
+                <ul class="error-list">
                     {{range .}}<li>{{.}}</li>{{end}}
                 </ul>
                 {{end}}
 
-                <form method="POST" action="/solicitud" class="mt-6 grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2">
+                <form method="POST" action="/solicitud" class="lead-form">
                     {{csrfField}}
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Tipo de solicitud</span>
-                        <select name="kind" class="mt-1 w-full rounded border-gray-300">
+                    <label class="field">
+                        <span>Tipo de solicitud</span>
+                        <select name="kind">
                             <option value="organization"{{if eq (old "kind") "organization"}} selected{{end}}>Empresa / institución</option>
                             <option value="merchant"{{if eq (old "kind") "merchant"}} selected{{end}}>Comercio</option>
                         </select>
-                        {{with error "kind"}}<span class="text-red-600">{{.}}</span>{{end}}
+                        {{with error "kind"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Nombre comercial</span>
-                        <input name="trade_name" value="{{old "trade_name"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "trade_name"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Nombre comercial</span>
+                        <input name="trade_name" value="{{old "trade_name"}}" />
+                        {{with error "trade_name"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Razón social</span>
-                        <input name="legal_name" value="{{old "legal_name"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "legal_name"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Razón social</span>
+                        <input name="legal_name" value="{{old "legal_name"}}" />
+                        {{with error "legal_name"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">RUC</span>
-                        <input name="tax_id" value="{{old "tax_id"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "tax_id"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>RUC</span>
+                        <input name="tax_id" value="{{old "tax_id"}}" />
+                        {{with error "tax_id"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Responsable de contacto</span>
-                        <input name="contact_name" value="{{old "contact_name"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "contact_name"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Responsable de contacto</span>
+                        <input name="contact_name" value="{{old "contact_name"}}" />
+                        {{with error "contact_name"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Correo electrónico</span>
-                        <input name="email" type="email" value="{{old "email"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "email"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Correo electrónico</span>
+                        <input name="email" type="email" value="{{old "email"}}" />
+                        {{with error "email"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Teléfono</span>
-                        <input name="phone" value="{{old "phone"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "phone"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Teléfono</span>
+                        <input name="phone" value="{{old "phone"}}" />
+                        {{with error "phone"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Cantidad aproximada de beneficiarios</span>
-                        <input name="approximate_beneficiaries" type="number" min="0" value="{{old "approximate_beneficiaries"}}" class="mt-1 w-full rounded border-gray-300" />
-                        {{with error "approximate_beneficiaries"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field">
+                        <span>Cantidad aproximada de beneficiarios</span>
+                        <input name="approximate_beneficiaries" type="number" min="0" value="{{old "approximate_beneficiaries"}}" />
+                        {{with error "approximate_beneficiaries"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm">
-                        <span class="font-medium text-gray-700">Tipo de programa</span>
-                        <select name="program_kind" class="mt-1 w-full rounded border-gray-300">
+                    <label class="field">
+                        <span>Tipo de programa</span>
+                        <select name="program_kind">
                             <option value="">Seleccioná una opción</option>
                             <option value="employees"{{if eq (old "program_kind") "employees"}} selected{{end}}>Empleados</option>
                             <option value="customers"{{if eq (old "program_kind") "customers"}} selected{{end}}>Clientes</option>
                             <option value="partners"{{if eq (old "program_kind") "partners"}} selected{{end}}>Socios / aliados</option>
                         </select>
-                        {{with error "program_kind"}}<span class="text-red-600">{{.}}</span>{{end}}
+                        {{with error "program_kind"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <label class="block text-sm sm:col-span-2">
-                        <span class="font-medium text-gray-700">Mensaje (opcional)</span>
-                        <textarea name="message" rows="3" class="mt-1 w-full rounded border-gray-300">{{old "message"}}</textarea>
-                        {{with error "message"}}<span class="text-red-600">{{.}}</span>{{end}}
+                    <label class="field field-full">
+                        <span>Mensaje (opcional)</span>
+                        <textarea name="message" rows="3">{{old "message"}}</textarea>
+                        {{with error "message"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
-                    <button type="submit" class="rounded bg-green-800 px-5 py-3 font-medium text-white hover:bg-green-700 sm:col-span-2">Enviar solicitud</button>
+                    <button type="submit" class="btn btn-dark field-full">Enviar solicitud</button>
                 </form>
             </div>
         </section>
     </main>
 
-    <footer class="border-t bg-white">
-        <div class="mx-auto grid max-w-6xl gap-6 px-4 py-10 text-sm text-gray-600 sm:px-6 md:grid-cols-4">
-            <div>
-                <p class="font-bold text-green-800">Club Más</p>
-                <p class="mt-2">Beneficios reales para equipos, clientes y comunidades.</p>
-            </div>
-            <div>
-                <p class="font-semibold text-gray-900">Contacto</p>
-                <p class="mt-2">{{.Settings.ContactEmail}}</p>
-                <p>{{.Settings.ContactPhone}}</p>
-            </div>
-            <div>
-                <p class="font-semibold text-gray-900">Legal</p>
-                <a href="{{.Settings.TermsURL}}" class="mt-2 block py-1 hover:underline">Términos y condiciones</a>
-                <a href="{{.Settings.PrivacyURL}}" class="block py-1 hover:underline">Política de privacidad</a>
-                <a href="{{.Settings.FAQURL}}" class="block py-1 hover:underline">Preguntas frecuentes</a>
-            </div>
-            <div>
-                <p class="font-semibold text-gray-900">Accesos</p>
-                <a href="/empresa" class="mt-2 block py-1 hover:underline">Acceso empresarial</a>
-                <a href="/comercio" class="block py-1 hover:underline">Acceso para comercios</a>
-                <div class="mt-3 flex gap-3">
-                    {{with .Settings.Instagram}}<a href="{{.}}" class="inline-block py-1 hover:underline">Instagram</a>{{end}}
-                    {{with .Settings.Facebook}}<a href="{{.}}" class="inline-block py-1 hover:underline">Facebook</a>{{end}}
-                </div>
-            </div>
+    <footer class="site-footer">
+        <span class="footer-brand">Club Más</span>
+        <span>© 2026 Club Más. Todos los derechos reservados.</span>
+        <div class="footer-links">
+            <a href="{{.Settings.PrivacyURL}}">Privacidad</a>
+            <a href="{{.Settings.TermsURL}}">Términos</a>
+            <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
+            {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}
+            {{with .Settings.Facebook}}<a href="{{.}}">Facebook</a>{{end}}
         </div>
     </footer>
 </body>

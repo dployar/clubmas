@@ -16,15 +16,16 @@ func TestLandingShowsRequiredSections(t *testing.T) {
 	response := client.Get("/").AssertOK()
 
 	for _, text := range []string{
-		"Beneficios reales para tu equipo.",
+		"El club de beneficios que tu equipo sí usa.",
 		"Afiliá a tu empresa",
 		"Ver cómo funciona",
 		"Cómo funciona",
 		"Para empresas",
-		"Para comercios",
+		"Para colaboradores",
+		"Comercios aliados",
 		"30 días",
 		"10.000",
-		"afiliación gratuita",
+		"Afiliación gratuita",
 		"Solicitar demo",
 	} {
 		response = response.AssertSee(text)
