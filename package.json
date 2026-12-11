@@ -14,17 +14,19 @@
         "check:fix": "vp check --fix"
     },
     "dependencies": {
-        "@inertiajs/vue3": "^3.8.0",
         "@inertiajs/vite": "^3.8.0",
+        "@inertiajs/vue3": "^3.8.0",
         "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-vue": "^5.2.0",
-        "vue": "^3.5.0",
-        "typescript": "^5.9.3",
         "tailwindcss": "^4.3.3",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+        "typescript": "^5.9.3",
+        "vgpu": "^0.6.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vue": "^3.5.0"
     },
     "devDependencies": {
         "@types/node": "^22.13.5",
+        "@vgpu/wgsl": "^0.6.0",
         "@vue/tsconfig": "^0.5.0",
         "concurrently": "^10.0.6",
         "laravel-vite-plugin": "^3.2.0",

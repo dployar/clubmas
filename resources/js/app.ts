@@ -1,6 +1,6 @@
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/vue3';
-import { createApp, h } from 'vue';
+import { createApp, h, type DefineComponent } from 'vue';
 
 void createInertiaApp({
     serverHead: true,
@@ -8,8 +8,12 @@ void createInertiaApp({
         color: '#1a7a3d',
     },
     resolve: (name) => {
-        const pages = import.meta.glob('../js/pages/**/*.vue', { eager: true });
-        return pages[`../js/pages/${name}.vue`];
+        const pages = import.meta.glob<{ default: DefineComponent }>('../js/pages/**/*.vue', { eager: true });
+        const page = pages[`../js/pages/${name}.vue`];
+        if (!page) {
+            throw new Error(`La página Inertia "${name}" no existe.`);
+        }
+        return page;
     },
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(App, props) })

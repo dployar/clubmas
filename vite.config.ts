@@ -1,6 +1,7 @@
 import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
+import wgsl from '@vgpu/wgsl/loader-vite';
 import laravel from 'laravel-vite-plugin';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -23,6 +24,7 @@ export default defineConfig({
         }),
         inertia(),
         vue(),
+        wgsl(),
         tailwindcss(),
     ]),
     server: {
