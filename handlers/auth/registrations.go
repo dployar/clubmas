@@ -90,6 +90,10 @@ func StoreRegistration(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if err := assignInvitedRole(r, invitation, &user); err != nil {
+		return web.Fail(err)
+	}
+
 	if err := goauth.Login(r, &user, false); err != nil {
 		return web.Fail(err)
 	}
@@ -150,5 +154,37 @@ func activateInvitedMembership(ctx context.Context, invitation *models.Invitatio
 		"activated_at":       now,
 		"suspended_at":       nil,
 		"deactivated_at":     nil,
+	})
+}
+
+// assignInvitedRole otorga el rol indicado por la invitación, como el de
+// administrador empresarial de una solicitud comercial aprobada.
+func assignInvitedRole(ctx context.Context, invitation *models.Invitation, user *models.User) error {
+	if invitation.Role == nil || *invitation.Role == "" || invitation.OrganizationID == 0 {
+		return nil
+	}
+
+	role, err := model.Query[models.Role]().WhereEq("name", *invitation.Role).First(ctx)
+	if db.IsNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+
+	exists, err := model.Query[models.UserRole]().
+		WhereEq("user_id", user.ID).
+		WhereEq("role_id", role.ID).
+		WhereEq("organization_id", invitation.OrganizationID).
+		Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+
+	organizationID := invitation.OrganizationID
+	return model.Create(ctx, &models.UserRole{
+		UserID:         user.ID,
+		RoleID:         role.ID,
+		OrganizationID: &organizationID,
 	})
 }

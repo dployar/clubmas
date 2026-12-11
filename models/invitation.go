@@ -11,6 +11,7 @@ type Invitation struct {
 	InvitedBy        int64      `json:"invited_by"`
 	ExpiresAt        time.Time  `json:"expires_at"`
 	AcceptedAt       *time.Time `json:"accepted_at"`
+	Role             *string    `json:"role"`
 	CreatedAt        time.Time  `json:"created_at"`
 	UpdatedAt        time.Time  `json:"updated_at"`
 

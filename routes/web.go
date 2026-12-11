@@ -5,6 +5,7 @@ import (
 
 	goauth "go.laravel.com/auth"
 	"go.laravel.com/config"
+	"go.laravel.com/head"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
@@ -14,12 +15,19 @@ import (
 	beneficiaryhandlers "app/handlers/beneficiary"
 	merchanthandlers "app/handlers/merchant"
 	orghandlers "app/handlers/organization"
-	"app/handlers/welcome"
+	publichandlers "app/handlers/public"
 	appmiddleware "app/middleware"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
-	route.Get("/", welcome.Show).Name("home")
+	route.Get("/", publichandlers.Home).Name("home")
+
+	route.Get("/comercios/{merchant}", publichandlers.MerchantShow).Name("public.merchants.show")
+	route.Get("/beneficios/{benefit}", publichandlers.BenefitShow).Name("public.benefits.show")
+	route.Get("/sitemap.xml", publichandlers.Sitemap).Name("public.sitemap")
+	route.Get("/robots.txt", publichandlers.Robots).Name("public.robots")
+	route.Post("/solicitud", publichandlers.LeadsStore).Name("public.leads.store").
+		Middleware(middleware.ThrottlePerMinute(6).WithBucket("commercial-leads"))
 
 	route.Get("/afiliar/{token}", orghandlers.EnrollmentShow).Name("enrollment.show")
 	route.Post("/afiliar/{token}", orghandlers.EnrollmentStore).Name("enrollment.store")
@@ -48,29 +56,32 @@ func Web(route *routing.Router, cfg *config.Config) {
 			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
 	})
 
-	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).Group(func(route *routing.Router) {
-		route.Get("/app", beneficiaryhandlers.Home).Name("beneficiary.home")
-		route.Get("/app/beneficios", beneficiaryhandlers.BenefitsIndex).Name("beneficiary.benefits.index")
-		route.Get("/app/beneficios/{benefit}", beneficiaryhandlers.BenefitsShow).Name("beneficiary.benefits.show")
-		route.Get("/app/comercios/{merchant}", beneficiaryhandlers.MerchantsShow).Name("beneficiary.merchants.show")
-		route.Get("/app/favoritos", beneficiaryhandlers.FavoritesIndex).Name("beneficiary.favorites.index")
-		route.Post("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
-		route.Delete("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
+	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
+		Group(func(route *routing.Router) {
+			route.Get("/app", beneficiaryhandlers.Home).Name("beneficiary.home")
+			route.Get("/app/beneficios", beneficiaryhandlers.BenefitsIndex).Name("beneficiary.benefits.index")
+			route.Get("/app/beneficios/{benefit}", beneficiaryhandlers.BenefitsShow).Name("beneficiary.benefits.show")
+			route.Get("/app/comercios/{merchant}", beneficiaryhandlers.MerchantsShow).Name("beneficiary.merchants.show")
+			route.Get("/app/favoritos", beneficiaryhandlers.FavoritesIndex).Name("beneficiary.favorites.index")
+			route.Post("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
+			route.Delete("/app/favoritos/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
 
-		route.Post("/app/beneficios/{benefit}/obtener", beneficiaryhandlers.CouponsIssue).Name("beneficiary.coupons.issue")
-		route.Get("/app/cupones", beneficiaryhandlers.CouponsIndex).Name("beneficiary.coupons.index")
-		route.Get("/app/cupones/{coupon}", beneficiaryhandlers.CouponsShow).Name("beneficiary.coupons.show")
-		route.Get("/app/cupones/{coupon}/qr", beneficiaryhandlers.CouponsQR).Name("beneficiary.coupons.qr")
-		route.Post("/app/cupones/{coupon}/cancelar", beneficiaryhandlers.CouponsCancel).Name("beneficiary.coupons.cancel")
+			route.Post("/app/beneficios/{benefit}/obtener", beneficiaryhandlers.CouponsIssue).Name("beneficiary.coupons.issue")
+			route.Get("/app/cupones", beneficiaryhandlers.CouponsIndex).Name("beneficiary.coupons.index")
+			route.Get("/app/cupones/{coupon}", beneficiaryhandlers.CouponsShow).Name("beneficiary.coupons.show")
+			route.Get("/app/cupones/{coupon}/qr", beneficiaryhandlers.CouponsQR).Name("beneficiary.coupons.qr")
+			route.Post("/app/cupones/{coupon}/cancelar", beneficiaryhandlers.CouponsCancel).Name("beneficiary.coupons.cancel")
 
-		route.Get("/app/perfil", authhandlers.ShowProfile)
-		route.Put("/app/perfil", authhandlers.UpdateProfileHandler)
-		route.Put("/app/perfil/contrasena", authhandlers.UpdatePasswordHandler)
-		route.Post("/app/sesiones/{session}/cerrar", authhandlers.DestroySession)
-	})
+			route.Get("/app/perfil", authhandlers.ShowProfile)
+			route.Put("/app/perfil", authhandlers.UpdateProfileHandler)
+			route.Put("/app/perfil/contrasena", authhandlers.UpdatePasswordHandler)
+			route.Post("/app/sesiones/{session}/cerrar", authhandlers.DestroySession)
+		})
 
 	organization := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
 		Prefix("/empresa").
 		Name("organization.")
 
@@ -91,6 +102,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	merchantPortal := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.MerchantMember)).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
 		Prefix("/comercio").
 		Name("merchant.")
 
@@ -101,10 +113,18 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	admin := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.Superadmin)).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
 		Prefix("/admin").
 		Name("admin.")
 
 	admin.Get("", adminhandlers.MerchantsIndex).Name("home")
+
+	admin.Get("/solicitudes", adminhandlers.LeadsIndex).Name("leads.index")
+	admin.Post("/solicitudes/{lead}/aprobar", adminhandlers.LeadsApprove).Name("leads.approve")
+	admin.Post("/solicitudes/{lead}/rechazar", adminhandlers.LeadsReject).Name("leads.reject")
+
+	admin.Get("/contenido", adminhandlers.ContentShow).Name("content")
+	admin.Put("/contenido", adminhandlers.ContentUpdate).Name("content.update")
 
 	admin.Get("/comercios", adminhandlers.MerchantsIndex).Name("merchants.index")
 	admin.Get("/comercios/crear", adminhandlers.MerchantsCreate).Name("merchants.create")

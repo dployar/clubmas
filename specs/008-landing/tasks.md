@@ -19,22 +19,22 @@ identificadores originales.
 
 ### Tests for User Story 6
 
-- [ ] T099 [P] [US6] Prueba de contenido de la landing en `tests/feature/landing_test.go`: secciones y textos obligatorios presentes en el HTML
-- [ ] T100 [P] [US6] Prueba de solicitud comercial en `tests/feature/leads_test.go`: datos válidos crean la solicitud; datos inválidos no
-- [ ] T101 [P] [US6] Prueba de SEO en `tests/feature/seo_test.go`: `/sitemap.xml`, `/robots.txt`, URL canónica y `Disallow` de paneles privados
-- [ ] T102 [P] [US6] Prueba de categorías sin beneficios en `tests/feature/landing_test.go`: se ocultan o se marcan como próximas
+- [x] T099 [P] [US6] Prueba de contenido de la landing en `tests/feature/landing_test.go`: secciones y textos obligatorios presentes en el HTML
+- [x] T100 [P] [US6] Prueba de solicitud comercial en `tests/feature/leads_test.go`: datos válidos crean la solicitud; datos inválidos no
+- [x] T101 [P] [US6] Prueba de SEO en `tests/feature/seo_test.go`: `/sitemap.xml`, `/robots.txt`, URL canónica y `Disallow` de paneles privados
+- [x] T102 [P] [US6] Prueba de categorías sin beneficios en `tests/feature/landing_test.go`: se ocultan o se marcan como próximas
 
 ### Implementation for User Story 6
 
-- [ ] T103 [US6] Crear migración y modelo de solicitudes en `models/commercial_lead.go` según data-model.md: `commercial_leads.kind`, `commercial_leads.trade_name`, `commercial_leads.email`, `commercial_leads.approximate_beneficiaries`, `commercial_leads.status`
-- [ ] T104 [US6] Crear migración y modelo de ajustes del sitio en `models/site_setting.go` según data-model.md: `site_settings.key`, `site_settings.value`
-- [ ] T105 [US6] Implementar las vistas de la landing en `resources/views/public/home.html` con HTML semántico y etiquetas de Open Graph
-- [ ] T106 [US6] Implementar metadatos por página, URL canónica, mapa del sitio y robots en `handlers/public/seo.go` y `handlers/public/landing.go`
-- [ ] T107 [US6] Implementar el formulario de solicitud con validación y límite de envíos en `handlers/public/leads.go`
-- [ ] T108 [US6] Implementar la revisión de solicitudes en `handlers/admin/leads.go`: aprobar crea la organización e invita al responsable
-- [ ] T109 [US6] Implementar la administración de contenido público en `handlers/admin/site_settings.go` y página `Admin/Content.vue` en `resources/js/pages/`
-- [ ] T110 [US6] Crear el mailable de afiliación empresarial y el de incorporación de comercio en `mails/`
-- [ ] T111 [US6] Implementar las páginas públicas de comercio y beneficio en `resources/views/public/merchant.html` y `resources/views/public/benefit.html`
+- [x] T103 [US6] Crear migración y modelo de solicitudes en `models/commercial_lead.go` según data-model.md: `commercial_leads.kind`, `commercial_leads.trade_name`, `commercial_leads.email`, `commercial_leads.approximate_beneficiaries`, `commercial_leads.status`
+- [x] T104 [US6] Crear migración y modelo de ajustes del sitio en `models/site_setting.go` según data-model.md: `site_settings.key`, `site_settings.value`
+- [x] T105 [US6] Implementar las vistas de la landing en `resources/views/public/home.html` con HTML semántico y etiquetas de Open Graph
+- [x] T106 [US6] Implementar metadatos por página, URL canónica, mapa del sitio y robots en `handlers/public/seo.go` y `handlers/public/landing.go`
+- [x] T107 [US6] Implementar el formulario de solicitud con validación y límite de envíos en `handlers/public/leads.go`
+- [x] T108 [US6] Implementar la revisión de solicitudes en `handlers/admin/leads.go`: aprobar crea la organización e invita al responsable
+- [x] T109 [US6] Implementar la administración de contenido público en `handlers/admin/site_settings.go` y página `Admin/Content.vue` en `resources/js/pages/`
+- [x] T110 [US6] Crear el mailable de afiliación empresarial y el de incorporación de comercio en `mails/`
+- [x] T111 [US6] Implementar las páginas públicas de comercio y beneficio en `resources/views/public/merchant.html` y `resources/views/public/benefit.html`
 
 **Punto de control**: Las ocho historias P1 funcionan
 

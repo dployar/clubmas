@@ -24,4 +24,7 @@ var All = []db.Migration{
 	{Name: "2026_12_08_120000_create_favorites_table", Run: createFavoritesTable},
 	{Name: "2026_12_08_130000_create_coupons_table", Run: createCouponsTable},
 	{Name: "2026_12_08_140000_create_redemptions_table", Run: createRedemptionsTable},
+	{Name: "2026_12_08_150000_create_commercial_leads_table", Run: createCommercialLeadsTable},
+	{Name: "2026_12_08_150001_create_site_settings_table", Run: createSiteSettingsTable},
+	{Name: "2026_12_08_150002_add_role_to_invitations_table", Run: addRoleToInvitationsTable},
 }

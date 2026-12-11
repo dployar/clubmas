@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>La solicitud de {{.TradeName}} fue aprobada. Ya podés crear tu cuenta de administrador y gestionar a tus beneficiarios.</p>
+{{template "mail::button" (dict "Label" "Crear mi cuenta" "URL" .URL)}}
+<p>Si no esperabas este correo, podés ignorarlo.</p>
+{{end}}

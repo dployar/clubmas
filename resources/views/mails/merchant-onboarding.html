@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>{{.MerchantName}} ya forma parte de la red de comercios de Club Más.</p>
+{{template "mail::button" (dict "Label" "Ingresar" "URL" .URL)}}
+<p>Nuestro equipo se pondrá en contacto para completar la configuración.</p>
+{{end}}
