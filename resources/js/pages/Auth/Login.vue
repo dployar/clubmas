@@ -7,6 +7,12 @@ const form = useForm({
     remember: false,
 });
 
+const highlights = [
+    'Descuentos reales en comercios de tu zona',
+    'Cupones digitales, sin instalar nada',
+    'Ahorro verificable para tu empresa',
+];
+
 function submit() {
     form.post('/login', {
         onFinish: () => form.reset('password'),
@@ -15,43 +21,63 @@ function submit() {
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md mx-auto">
-            <div class="bg-white shadow rounded-lg p-6">
-                <h1 class="text-xl font-bold text-green-800">Iniciar sesión</h1>
-                <p class="mt-1 text-sm text-gray-600">Accedé a tu cuenta de Club Más.</p>
+    <main class="cm-auth">
+        <aside class="cm-auth-aside">
+            <Link href="/" class="cm-auth-brand">
+                Club Más
+                <div class="cm-auth-brand-sub">Beneficios para equipos</div>
+            </Link>
 
-                <form class="mt-6 space-y-4" @submit.prevent="submit">
+            <div>
+                <h1 class="cm-auth-title">El club de beneficios que tu equipo sí usa.</h1>
+                <p class="cm-auth-lead">
+                    Encontrá una oferta, generá tu cupón y usalo en caja. Tu empresa se encarga del resto.
+                </p>
+
+                <ul class="cm-auth-chips" style="margin-top: 24px">
+                    <li v-for="highlight in highlights" :key="highlight" class="cm-auth-chip">{{ highlight }}</li>
+                </ul>
+            </div>
+
+            <p class="cm-auth-foot">Club Más · Paraguay</p>
+        </aside>
+
+        <section class="cm-auth-panel">
+            <div class="cm-auth-card">
+                <h2 class="cm-title-sm">Iniciar sesión</h2>
+                <p class="cm-subtitle">Accedé a tu cuenta de Club Más.</p>
+
+                <form class="cm-auth-form" @submit.prevent="submit">
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700">Correo electrónico</label>
+                        <label for="email" class="cm-label">Correo electrónico</label>
                         <input id="email" v-model="form.email" type="email" autocomplete="username" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
+                            class="cm-input" />
+                        <p v-if="form.errors.email" class="cm-auth-error">{{ form.errors.email }}</p>
                     </div>
 
                     <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
-                        <input id="password" v-model="form.password" type="password" autocomplete="current-password" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="form.errors.password" class="mt-1 text-sm text-red-600">{{ form.errors.password }}</p>
+                        <label for="password" class="cm-label">Contraseña</label>
+                        <input id="password" v-model="form.password" type="password" autocomplete="current-password"
+                            required class="cm-input" />
+                        <p v-if="form.errors.password" class="cm-auth-error">{{ form.errors.password }}</p>
                     </div>
 
-                    <label class="flex items-center gap-2 text-sm text-gray-700">
-                        <input v-model="form.remember" type="checkbox" class="rounded border-gray-300 text-green-700 focus:ring-green-700" />
+                    <label class="cm-auth-check">
+                        <input v-model="form.remember" type="checkbox"
+                            class="rounded border-gray-300 text-green-700 focus:ring-green-700" />
                         Recordarme
                     </label>
 
-                    <button type="submit" :disabled="form.processing"
-                        class="w-full bg-green-800 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded">
-                        Entrar
+                    <button type="submit" :disabled="form.processing" class="cm-btn" style="width: 100%">
+                        {{ form.processing ? 'Ingresando…' : 'Entrar' }}
                     </button>
                 </form>
 
-                <div class="mt-4 flex justify-between text-sm">
-                    <Link href="/forgot-password" class="text-green-800 hover:underline">Olvidé mi contraseña</Link>
-                    <Link href="/" class="text-gray-600 hover:underline">Volver al inicio</Link>
+                <div class="cm-auth-links">
+                    <Link href="/forgot-password" class="cm-link">Olvidé mi contraseña</Link>
+                    <Link href="/" class="cm-link" style="color: #475467; font-weight: 500">Volver al inicio</Link>
                 </div>
             </div>
-        </div>
+        </section>
     </main>
 </template>
