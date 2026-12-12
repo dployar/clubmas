@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue';
-import Status from '../../../components/Status.vue';
 import type { Benefit, CatalogFilters, Category, Merchant } from '../../../types/catalog';
 
 defineProps<{
@@ -24,51 +23,64 @@ const typeLabels: Record<string, string> = {
 
 <template>
     <BeneficiaryLayout>
-        <main class="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-            <h1 class="text-2xl font-bold text-green-800">Beneficios</h1>
+        <div class="flex flex-col gap-7 pb-24 lg:pb-0">
+            <h1 class="text-[32px] font-bold leading-tight">Beneficios</h1>
 
-            <form method="get" action="/app/benefits" class="grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-3">
-                <input name="q" :value="filters.q" type="search" placeholder="Buscar por nombre"
-                    class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                <select name="category" :value="filters.category" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                    <option value="">Todas las categorías</option>
-                    <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
-                </select>
-                <select name="merchant" :value="filters.merchant" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                    <option value="">Todos los comercios</option>
-                    <option v-for="merchant in merchants" :key="merchant.id" :value="merchant.id">{{ merchant.name }}</option>
-                </select>
-                <select name="city" :value="filters.city" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                    <option value="">Todas las ciudades</option>
-                    <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
-                </select>
-                <select name="type" :value="filters.type" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                    <option value="">Todos los tipos</option>
-                    <option v-for="(label, value) in typeLabels" :key="value" :value="value">{{ label }}</option>
-                </select>
-                <select name="availability" :value="filters.availability" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                    <option value="">Disponibles</option>
-                    <option value="con_stock">Con stock</option>
-                </select>
-                <button type="submit" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700 sm:col-span-2 lg:col-span-3">
-                    Aplicar filtros
-                </button>
+            <form method="get" action="/app/benefits"
+                class="flex flex-col gap-3.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a]">
+                <div class="grid gap-3.5 sm:grid-cols-3">
+                    <input name="q" :value="filters.q" type="search" placeholder="Buscar por nombre" class="cm-input sm:col-span-2" />
+                    <select name="category" :value="filters.category" class="cm-input">
+                        <option value="">Categoría</option>
+                        <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
+                    </select>
+                </div>
+                <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                    <select name="merchant" :value="filters.merchant" class="cm-input">
+                        <option value="">Todos los comercios</option>
+                        <option v-for="merchant in merchants" :key="merchant.id" :value="merchant.id">{{ merchant.name }}</option>
+                    </select>
+                    <select name="city" :value="filters.city" class="cm-input">
+                        <option value="">Todas las ciudades</option>
+                        <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
+                    </select>
+                    <select name="type" :value="filters.type" class="cm-input">
+                        <option value="">Todos los tipos</option>
+                        <option v-for="(label, value) in typeLabels" :key="value" :value="value">{{ label }}</option>
+                    </select>
+                    <select name="availability" :value="filters.availability" class="cm-input">
+                        <option value="">Disponibles</option>
+                        <option value="con_stock">Con stock</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="submit" class="cm-btn px-7 py-3">Aplicar filtros</button>
+                </div>
             </form>
 
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
-                    class="rounded-lg bg-white p-4 shadow hover:shadow-md">
+                    class="flex flex-col gap-2 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
                     <div class="flex items-start justify-between gap-2">
-                        <p class="text-xs uppercase tracking-wide text-green-700">{{ benefit.category?.name || 'Beneficio' }}</p>
-                        <span v-if="benefit.is_featured" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Destacado</span>
+                        <span class="text-xs font-bold uppercase tracking-[0.06em] text-[#9A3412]">
+                            {{ benefit.category?.name || 'Beneficio' }}
+                        </span>
+                        <span aria-hidden="true" class="text-lg text-[#667085]">♡</span>
                     </div>
-                    <h2 class="mt-1 font-semibold text-gray-900">{{ benefit.title }}</h2>
-                    <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{ benefit.description }}</p>
-                    <p class="mt-2 text-sm font-medium text-gray-800">{{ benefit.merchant?.name }}</p>
-                    <p class="mt-1 text-xs text-gray-500">{{ typeLabels[benefit.type] || benefit.type }}</p>
+                    <h2 class="text-[19px] font-bold leading-snug">{{ benefit.title }}</h2>
+                    <p class="line-clamp-2 text-sm text-[#475467]">{{ benefit.description }}</p>
+                    <p class="mt-1 font-semibold">{{ benefit.merchant?.name }}</p>
+                    <p class="text-[13px] text-[#475467]">{{ typeLabels[benefit.type] || benefit.type }}</p>
+                    <div class="mt-2">
+                        <span class="cm-btn cm-btn-outline cm-btn-sm">Ver beneficio</span>
+                    </div>
                 </Link>
             </div>
-            <Status v-else variant="empty" title="No encontramos beneficios" message="Probá con otros filtros o una búsqueda distinta." />
-        </main>
+            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
+                <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+                <b class="text-base">No encontramos beneficios</b>
+                <span class="text-sm text-[#475467]">Probá con otros filtros o una búsqueda distinta.</span>
+            </div>
+        </div>
     </BeneficiaryLayout>
 </template>

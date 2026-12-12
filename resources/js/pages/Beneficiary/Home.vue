@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../layouts/Beneficiary.vue';
-import Status from '../../components/Status.vue';
 import type { Benefit, Category, Membership, Merchant, BeneficiaryUser } from '../../types/catalog';
 
 defineProps<{
@@ -16,70 +15,84 @@ defineProps<{
 
 <template>
     <BeneficiaryLayout>
-        <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
-            <section class="rounded-xl bg-green-800 p-6 text-white">
-                <p class="text-sm text-green-100">Hola de nuevo</p>
-                <h1 class="text-2xl font-bold">{{ user.name }}</h1>
-                <p class="mt-2 text-sm text-green-100">
-                    Membresía {{ membership.status === 'active' ? 'activa' : membership.status }}
-                    <template v-if="membership.organization"> · {{ membership.organization.trade_name }}</template>
-                </p>
-                <form action="/app/benefits" method="get" class="mt-4 flex gap-2">
+        <div class="flex flex-col gap-7 pb-24 lg:pb-0">
+            <header class="flex flex-col gap-4 rounded-[20px] bg-[#101828] px-6 py-6 text-white sm:px-8 sm:py-7">
+                <div>
+                    <p class="text-sm text-[#CBD5E1]">Hola de nuevo</p>
+                    <h1 class="mt-0.5 text-[26px] font-bold leading-tight sm:text-[28px]">{{ user.name }}</h1>
+                    <p class="mt-1.5 text-sm font-semibold text-[#FF8A6B]">
+                        Membresía {{ membership.status === 'active' ? 'activa' : membership.status }}
+                        <template v-if="membership.organization"> · {{ membership.organization.trade_name }}</template>
+                    </p>
+                </div>
+                <form action="/app/benefits" method="get" class="flex flex-col gap-3 sm:flex-row">
                     <input name="q" type="search" placeholder="¿Qué beneficio buscás?"
-                        class="min-w-0 flex-1 rounded-lg border-0 px-4 py-2 text-gray-900 placeholder:text-gray-400" />
-                    <button type="submit" class="rounded-lg bg-white px-4 py-2 font-medium text-green-800">Buscar</button>
+                        class="min-w-0 flex-1 rounded-[10px] border-0 bg-white px-[18px] py-3.5 text-[15px] text-[#475467] placeholder:text-[#98A2B3]" />
+                    <button type="submit" class="rounded-full bg-[#FF8A6B] px-7 py-3.5 font-semibold text-[#101828]">
+                        Buscar
+                    </button>
                 </form>
-            </section>
+            </header>
 
-            <section>
-                <h2 class="mb-3 text-lg font-semibold text-gray-900">Categorías</h2>
-                <div class="flex gap-2 overflow-x-auto pb-1">
+            <section class="flex flex-col gap-3.5">
+                <h2 class="text-xl font-bold">Categorías</h2>
+                <div class="flex flex-wrap items-center gap-2.5">
                     <Link v-for="category in categories" :key="category.id" :href="`/app/benefits?category=${category.id}`"
-                        class="whitespace-nowrap rounded-full border bg-white px-4 py-2 text-sm text-gray-700 hover:border-green-700 hover:text-green-800">
+                        class="whitespace-nowrap rounded-full border-[1.5px] border-[#D0D5DD] bg-white px-[18px] py-[9px] text-sm font-medium text-[#101828] hover:border-[#101828]">
                         {{ category.name }}
                     </Link>
                 </div>
             </section>
 
-            <section>
-                <div class="mb-3 flex items-center justify-between">
-                    <h2 class="text-lg font-semibold text-gray-900">Beneficios destacados</h2>
-                    <Link href="/app/benefits" class="text-sm text-green-800 hover:underline">Ver todos</Link>
+            <section class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-bold">Beneficios destacados</h2>
+                    <Link href="/app/benefits" class="text-sm font-semibold text-[#9A3412]">Ver todos</Link>
                 </div>
                 <div v-if="featured.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Link v-for="benefit in featured" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
-                        class="rounded-lg bg-white p-4 shadow hover:shadow-md">
-                        <p class="text-xs uppercase tracking-wide text-green-700">{{ benefit.category?.name || 'Beneficio' }}</p>
-                        <h3 class="mt-1 font-semibold text-gray-900">{{ benefit.title }}</h3>
-                        <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{ benefit.description }}</p>
-                        <p class="mt-2 text-sm font-medium text-gray-800">{{ benefit.merchant?.name }}</p>
+                        class="flex flex-col gap-2 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                        <p class="text-xs font-bold uppercase tracking-[0.06em] text-[#9A3412]">
+                            {{ benefit.category?.name || 'Beneficio' }}
+                        </p>
+                        <h3 class="text-[19px] font-bold">{{ benefit.title }}</h3>
+                        <p class="line-clamp-2 text-sm text-[#475467]">{{ benefit.description }}</p>
+                        <p class="mt-1 font-semibold">{{ benefit.merchant?.name }}</p>
                     </Link>
                 </div>
-                <Status v-else variant="empty" title="Todavía no hay destacados" message="Explorá el catálogo completo." />
+                <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
+                    <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+                    <b class="text-base">Todavía no hay destacados</b>
+                    <span class="text-sm text-[#475467]">Explorá el catálogo completo.</span>
+                </div>
             </section>
 
-            <section>
-                <h2 class="mb-3 text-lg font-semibold text-gray-900">Comercios aliados</h2>
-                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <section class="flex flex-col gap-3">
+                <h2 class="text-xl font-bold">Comercios aliados</h2>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Link v-for="merchant in merchants" :key="merchant.id" :href="`/app/merchants/${merchant.id}`"
-                        class="rounded-lg bg-white p-4 shadow hover:shadow-md">
-                        <p class="font-medium text-gray-900">{{ merchant.name }}</p>
-                        <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{ merchant.description }}</p>
+                        class="flex flex-col gap-1.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                        <p class="text-[17px] font-bold">{{ merchant.name }}</p>
+                        <p class="line-clamp-2 text-sm text-[#475467]">{{ merchant.description }}</p>
                     </Link>
                 </div>
             </section>
 
-            <section>
-                <h2 class="mb-3 text-lg font-semibold text-gray-900">Nuevas promociones</h2>
+            <section class="flex flex-col gap-3">
+                <h2 class="text-xl font-bold">Nuevas promociones</h2>
                 <div v-if="latest.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Link v-for="benefit in latest" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
-                        class="rounded-lg bg-white p-4 shadow hover:shadow-md">
-                        <h3 class="font-semibold text-gray-900">{{ benefit.title }}</h3>
-                        <p class="mt-1 text-sm text-gray-600">{{ benefit.merchant?.name }}</p>
+                        class="flex flex-col gap-1.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                        <h3 class="text-[17px] font-bold">{{ benefit.title }}</h3>
+                        <p class="text-sm text-[#475467]">{{ benefit.merchant?.name }}</p>
                     </Link>
                 </div>
-                <Status v-else variant="empty" title="Sin novedades" message="Volvé pronto para ver nuevas promociones." />
+                <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
+                    <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+                    <b class="text-base">Sin novedades</b>
+                    <span class="text-sm text-[#475467]">Volvé pronto para ver nuevas promociones.</span>
+                </div>
             </section>
-        </main>
+        </div>
     </BeneficiaryLayout>
 </template>
