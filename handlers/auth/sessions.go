@@ -10,6 +10,9 @@ import (
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
+
+	"app/models"
+	"app/services/tenancy"
 )
 
 type Login struct {
@@ -54,7 +57,17 @@ func Store(r *web.Request) *web.Response {
 
 	_ = rate.Clear(r, key)
 
-	return goauth.RedirectIntendedRoute("home")
+	user := models.CurrentUser(r.Context())
+	if user == nil {
+		return goauth.RedirectIntendedRoute("home")
+	}
+
+	path, err := tenancy.DashboardPath(r.Context(), user)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return goauth.RedirectIntended(path)
 }
 
 func Destroy(r *web.Request) *web.Response {
