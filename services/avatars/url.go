@@ -17,10 +17,15 @@ type CloudinaryURLs struct {
 }
 
 // URL devuelve la URL transformada para el tamaño pedido. Nunca devuelve el
-// archivo original sin transformar.
+// archivo original sin transformar, salvo que el identificador ya sea una URL
+// absoluta (imágenes externas de demostración).
 func (c CloudinaryURLs) URL(publicID string, size Size) string {
-	if strings.TrimSpace(publicID) == "" {
+	publicID = strings.TrimSpace(publicID)
+	if publicID == "" {
 		return ""
+	}
+	if strings.HasPrefix(publicID, "https://") || strings.HasPrefix(publicID, "http://") {
+		return publicID
 	}
 
 	base := c.BaseURL
