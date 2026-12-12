@@ -1,5 +1,21 @@
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
+## Spec Kit en Codex
+
+Abrí Codex desde este repositorio y seleccioná `speckit` con `$`. También podés
+buscarla con `/skills`. La skill vive en `.agents/skills/` y usa los procedimientos
+y plantillas que ya vienen con Spec Kit en el proyecto.
+
+- `$speckit specify Crear un catálogo de beneficios para empleados` prepara una
+  nueva especificación en su worktree.
+- `$speckit clarify`, `$speckit plan` y `$speckit tasks` continúan la feature
+  indicada en el `.specify/feature.json` del worktree desde donde abriste Codex.
+- `$speckit plan para 013-piloto-corporativo-paraguay` identifica esa feature
+  explícitamente y usa su worktree si está disponible.
+
+Para encontrar el directorio de una feature existente, usá `git worktree list`.
+En modo Plan, Codex puede inspeccionar el proyecto y preparar el borrador.
+
 ## About Laravel
 
 Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
