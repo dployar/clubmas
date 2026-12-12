@@ -22,6 +22,8 @@ type ImportRow struct {
 	Line  int
 	Email string
 	Name  string
+	// Phone es el WhatsApp opcional del empleado.
+	Phone string
 }
 
 // ReadBeneficiaries lee un CSV o XLSX con las columnas email y nombre.
@@ -34,7 +36,10 @@ func ReadBeneficiaries(file *web.Upload) ([]ImportRow, []string, error) {
 		return nil, []string{"el archivo está vacío"}, nil
 	}
 
-	columns, problems := headerColumns(records[0], map[string]bool{"email": true, "nombre": true, "documento": false})
+	columns, problems := headerColumns(records[0], map[string]bool{
+		"email": true, "nombre": true, "documento": false,
+		"telefono": false, "whatsapp": false, "celular": false,
+	})
 	if len(problems) > 0 {
 		return nil, problems, nil
 	}
@@ -47,7 +52,7 @@ func ReadBeneficiaries(file *web.Upload) ([]ImportRow, []string, error) {
 			continue
 		}
 
-		rows = append(rows, ImportRow{Line: index + 2, Email: email, Name: name})
+		rows = append(rows, ImportRow{Line: index + 2, Email: email, Name: name, Phone: phoneColumn(record, columns)})
 		if len(rows) > maxImportRows {
 			return nil, []string{"el archivo supera el máximo de 5000 filas"}, nil
 		}
@@ -83,6 +88,19 @@ func ReadEmails(file *web.Upload) ([]string, error) {
 	}
 
 	return emails, nil
+}
+
+// phoneColumn devuelve el teléfono de la fila desde cualquiera de sus columnas.
+func phoneColumn(record []string, columns map[string]int) string {
+	for _, name := range []string{"telefono", "whatsapp", "celular"} {
+		if index, ok := columns[name]; ok {
+			if value := strings.TrimSpace(valueAt(record, index)); value != "" {
+				return value
+			}
+		}
+	}
+
+	return ""
 }
 
 func readTable(file *web.Upload) ([][]string, error) {

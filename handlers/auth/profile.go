@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"strings"
 	"time"
 
 	goauth "go.laravel.com/auth"
@@ -20,6 +21,7 @@ import (
 type UpdateProfile struct {
 	Name  string `json:"name"`
 	Email string `json:"email" transform:"lowercase"`
+	Phone string `json:"phone"`
 }
 
 func (f *UpdateProfile) Rules(r *web.Request) (validation.Rules, error) {
@@ -28,6 +30,7 @@ func (f *UpdateProfile) Rules(r *web.Request) (validation.Rules, error) {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(100)),
 		rule.Field(&f.Email, rule.Required, rule.Email, model.Unique[models.User]().Ignore(user)),
+		rule.Field(&f.Phone, rule.Max(30)),
 	), nil
 }
 
@@ -41,6 +44,14 @@ func (f *UpdatePassword) Rules() validation.Rules {
 		rule.Field(&f.CurrentPassword, rule.Required, goauth.CurrentPassword),
 		rule.Field(&f.Password, rule.Required, rule.Min(8), hash.Password, rule.Confirmed),
 	)
+}
+
+func optionalValue(value string) any {
+	if strings.TrimSpace(value) == "" {
+		return nil
+	}
+
+	return value
 }
 
 func ShowProfile(r *web.Request) *web.Response {
@@ -67,9 +78,10 @@ func UpdateProfileHandler(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 
 	if form.Email != user.Email {
-		if err := model.Update(r, user, db.Values{
+		if _, err := db.Table("users").WhereEq("id", user.ID).Update(r, db.Values{
 			"name":              form.Name,
 			"email":             form.Email,
+			"phone":             optionalValue(form.Phone),
 			"email_verified_at": nil,
 		}); err != nil {
 			return web.Fail(err)
@@ -84,7 +96,10 @@ func UpdateProfileHandler(r *web.Request) *web.Response {
 		return web.RedirectRoute("verification.notice")
 	}
 
-	if err := model.Update(r, user, db.Values{"name": form.Name}); err != nil {
+	if _, err := db.Table("users").WhereEq("id", user.ID).Update(r, db.Values{
+		"name":  form.Name,
+		"phone": optionalValue(form.Phone),
+	}); err != nil {
 		return web.Fail(err)
 	}
 

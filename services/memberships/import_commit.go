@@ -69,6 +69,11 @@ func ConfirmImport(ctx context.Context, organization *models.Organization, token
 		if err != nil {
 			return nil, err
 		}
+		if user != nil && row.Phone != "" && user.Phone == nil {
+			if err := model.Update(ctx, user, db.Values{"phone": row.Phone}); err != nil {
+				return nil, err
+			}
+		}
 
 		if user != nil && user.EmailVerifiedAt != nil {
 			membership := models.OrganizationMembership{

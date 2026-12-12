@@ -9,11 +9,13 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 	"go.laravel.com/web"
 
 	"app/models"
 	"app/policies"
 	"app/services/coupons"
+	pagehelpers "app/services/pagination"
 )
 
 // CouponsIssue genera un cupón para el beneficio solicitado.
@@ -62,7 +64,8 @@ func CouponsIndex(r *web.Request) *web.Response {
 	query := model.Query[models.Coupon]().
 		With("benefit").
 		WhereIn("organization_membership_id", ids).
-		OrderByDesc("generated_at")
+		OrderByDesc("generated_at").
+		OrderByDesc("id")
 
 	switch r.URL.Query().Get("status") {
 	case models.CouponGenerated:
@@ -75,10 +78,35 @@ func CouponsIndex(r *web.Request) *web.Response {
 		query = query.WhereEq("status", models.CouponCancelled)
 	}
 
-	couponList, err := query.Get(r)
+	page := pagehelpers.Page(r, 0, r.URL.Query().Get("cursor"))
+	rowPage, err := query.Select("id", "generated_at").
+		CursorPaginate[pagehelpers.CouponRow](r, page)
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	couponIDs := make([]string, 0, len(rowPage.Items()))
+	for _, row := range rowPage.Items() {
+		couponIDs = append(couponIDs, row.ID)
+	}
+
+	ordered := make([]models.Coupon, 0, len(couponIDs))
+	if len(couponIDs) > 0 {
+		loaded, err := model.Query[models.Coupon]().WhereIn("id", couponIDs).With("benefit").Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		byID := make(map[string]models.Coupon, len(loaded))
+		for _, coupon := range loaded {
+			byID[coupon.ID.String()] = coupon
+		}
+		for _, id := range couponIDs {
+			if coupon, ok := byID[id]; ok {
+				ordered = append(ordered, coupon)
+			}
+		}
+	}
+	couponList := ordered
 
 	views := make([]map[string]any, 0, len(couponList))
 	for _, coupon := range couponList {
@@ -92,9 +120,21 @@ func CouponsIndex(r *web.Request) *web.Response {
 	}
 
 	return inertia.Render("Beneficiary/Coupons/Index", inertia.Props{
-		"coupons": views,
-		"filter":  r.URL.Query().Get("status"),
+		"coupons":         views,
+		"filter":          r.URL.Query().Get("status"),
+		"next_cursor":     cursorOf(rowPage.NextCursor()),
+		"previous_cursor": cursorOf(rowPage.PreviousCursor()),
+		"per_page":        rowPage.PerPage(),
 	})
+}
+
+// cursorOf devuelve el cursor codificado o vacío cuando no hay página.
+func cursorOf(cursor pagination.Cursor) string {
+	if cursor.IsZero() {
+		return ""
+	}
+
+	return cursor.String()
 }
 
 // CouponsShow muestra el detalle de un cupón propio.
@@ -106,11 +146,64 @@ func CouponsShow(r *web.Request) *web.Response {
 
 	now := date.Now(r)
 	return inertia.Render("Beneficiary/Coupons/Show", inertia.Props{
-		"coupon": coupon,
-		"code":   coupon.Code(),
-		"status": coupon.EffectiveStatus(now),
-		"qrURL":  "/app/coupons/" + coupon.ID.String() + "/qr",
+		"coupon":     coupon,
+		"code":       coupon.Code(),
+		"status":     coupon.EffectiveStatus(now),
+		"qrURL":      "/app/coupons/" + coupon.ID.String() + "/qr",
+		"voucherURL": "/app/coupons/" + coupon.ID.String() + "/voucher.pdf",
 	})
+}
+
+// CouponsVoucher descarga el comprobante PDF tipo ticket del cupón.
+func CouponsVoucher(r *web.Request) *web.Response {
+	coupon, response := couponForUser(r)
+	if response != nil {
+		return response
+	}
+
+	now := date.Now(r)
+	status := coupon.EffectiveStatus(now)
+
+	qrContent, err := coupons.QRURL(r, coupon.ID.String())
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	organization := ""
+	if coupon.OrganizationMembership != nil && coupon.OrganizationMembership.Organization != nil {
+		organization = coupon.OrganizationMembership.Organization.TradeName
+	}
+
+	prices := coupons.PricesFor(*coupon.Benefit)
+
+	price := int64(0)
+	if prices.FinalPrice != nil {
+		price = *prices.FinalPrice
+	}
+
+	pdf, err := coupons.VoucherPDF(r, coupons.Voucher{
+		Coupon:       *coupon,
+		BenefitTitle: coupon.Benefit.Title,
+		MerchantName: coupon.Benefit.Merchant.Name,
+		Organization: organization,
+		Price:        price,
+		Savings:      prices.Savings,
+		ExpiresAt:    coupon.ExpiresAt,
+		Status:       status,
+		QRContent:    qrContent,
+		Conditions:   coupon.Benefit.Conditions,
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	response = web.Text("")
+	response.Header.Set("Content-Type", "application/pdf")
+	response.Header.Set("Content-Disposition", `attachment; filename="voucher-`+coupons.Normalize(coupon.Code())+`.pdf"`)
+	response.Header.Set("Cache-Control", "private, no-store")
+	response.Body = pdf
+
+	return response
 }
 
 // CouponsQR devuelve la imagen PNG del QR del cupón.
@@ -120,7 +213,12 @@ func CouponsQR(r *web.Request) *web.Response {
 		return response
 	}
 
-	png, err := coupons.QRPNG(coupon.Code(), 512)
+	content, err := coupons.QRURL(r, coupon.ID.String())
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	png, err := coupons.QRPNG(content, 512)
 	if err != nil {
 		return web.Fail(err)
 	}

@@ -9,6 +9,7 @@ const props = defineProps<ProfileProps>();
 const profile = useForm({
     name: props.user.name,
     email: props.user.email,
+    phone: props.user.phone ?? '',
 });
 
 const password = useForm({
@@ -61,6 +62,12 @@ defineOptions({ layout: BeneficiaryLayout });
                             <label for="email" class="cm-label">Correo electrónico</label>
                             <input id="email" v-model="profile.email" type="email" autocomplete="username" required class="cm-input" />
                             <p v-if="profile.errors.email" class="mt-1 text-sm text-[#B42318]">{{ profile.errors.email }}</p>
+                        </div>
+                        <div>
+                            <label for="phone" class="cm-label">WhatsApp (opcional)</label>
+                            <input id="phone" v-model="profile.phone" type="tel" autocomplete="tel" placeholder="+595 981 000 000" class="cm-input" />
+                            <p class="mt-1 text-xs text-[#475467]">Lo ve el comercio solo cuando valida tu cupón.</p>
+                            <p v-if="profile.errors.phone" class="mt-1 text-sm text-[#B42318]">{{ profile.errors.phone }}</p>
                         </div>
                         <div>
                             <button type="submit" :disabled="profile.processing" class="cm-btn">Guardar datos</button>

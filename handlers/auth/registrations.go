@@ -2,7 +2,6 @@ package auth
 
 import (
 	"context"
-	"net/http"
 	"strings"
 
 	goauth "go.laravel.com/auth"
@@ -40,7 +39,15 @@ func ShowRegistration(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if !ok {
-		return web.Abort(http.StatusNotFound)
+		reason := "expired"
+		if found, foundOK, findErr := findInvitation(r, r.PathValue("token")); findErr == nil && foundOK && found.AcceptedAt != nil {
+			reason = "accepted"
+		}
+
+		return inertia.Render("Auth/InvitationExpired", inertia.Props{
+			"reason": reason,
+			"token":  r.PathValue("token"),
+		})
 	}
 
 	return inertia.Render("Auth/Register", inertia.Props{
@@ -110,6 +117,23 @@ func StoreRegistration(r *web.Request) *web.Response {
 	}
 
 	return web.RedirectRoute("verification.notice")
+}
+
+// findInvitation busca una invitación por token, sin importar su estado.
+func findInvitation(r *web.Request, token string) (*models.Invitation, bool, error) {
+	if token == "" {
+		return nil, false, nil
+	}
+
+	invitation, err := model.Query[models.Invitation]().Where("token", "=", token).First(r)
+	if db.IsNotFound(err) {
+		return nil, false, nil
+	}
+	if err != nil {
+		return nil, false, err
+	}
+
+	return &invitation, true, nil
 }
 
 func findPendingInvitation(r *web.Request, token string) (*models.Invitation, bool, error) {

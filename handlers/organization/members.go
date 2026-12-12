@@ -13,6 +13,7 @@ import (
 	"app/models"
 	"app/policies"
 	"app/services/memberships"
+	pagehelpers "app/services/pagination"
 	"app/services/tenancy"
 )
 
@@ -26,7 +27,8 @@ func MembersIndex(r *web.Request) *web.Response {
 	query := model.Query[models.OrganizationMembership]().
 		WhereEq("organization_id", organization.ID).
 		With("user").
-		OrderBy("email")
+		OrderBy("email").
+		OrderBy("id")
 
 	search := strings.TrimSpace(r.URL.Query().Get("search"))
 	if search != "" {
@@ -36,18 +38,46 @@ func MembersIndex(r *web.Request) *web.Response {
 		query = query.WhereEq("status", status)
 	}
 
-	members, err := query.Get(r)
+	page := pagehelpers.Page(r, 0, r.URL.Query().Get("cursor"))
+
+	rowPage, err := query.Select("id", "email").
+		CursorPaginate[pagehelpers.IDRow](r, page)
 	if err != nil {
 		return web.Fail(err)
 	}
 
+	ids := make([]int64, 0, len(rowPage.Items()))
+	for _, row := range rowPage.Items() {
+		ids = append(ids, row.ID)
+	}
+
+	ordered := make([]models.OrganizationMembership, 0, len(ids))
+	if len(ids) > 0 {
+		loaded, err := model.Query[models.OrganizationMembership]().WhereIn("id", ids).With("user").Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		byID := make(map[int64]models.OrganizationMembership, len(loaded))
+		for _, member := range loaded {
+			byID[member.ID] = member
+		}
+		for _, id := range ids {
+			if member, ok := byID[id]; ok {
+				ordered = append(ordered, member)
+			}
+		}
+	}
+
 	return inertia.Render("Organization/Members/Index", inertia.Props{
 		"organization": organization,
-		"members":      members,
+		"members":      ordered,
 		"filters": map[string]string{
 			"search": search,
 			"status": r.URL.Query().Get("status"),
 		},
+		"next_cursor":     pagehelpers.CursorOf(rowPage.NextCursor()),
+		"previous_cursor": pagehelpers.CursorOf(rowPage.PreviousCursor()),
+		"per_page":        rowPage.PerPage(),
 	})
 }
 

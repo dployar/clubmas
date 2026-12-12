@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
+	"go.laravel.com/pagination"
 
 	"app/models"
 )
@@ -77,6 +78,61 @@ func NewFilters(values url.Values) (Filters, error) {
 // Search devuelve solo los beneficios publicados, vigentes y visibles que
 // cumplen todos los filtros indicados.
 func Search(ctx context.Context, filters Filters) ([]models.Benefit, error) {
+	query, err := Query(ctx, filters)
+	if err != nil {
+		return nil, err
+	}
+
+	return query.Get(ctx)
+}
+
+// Page devuelve una página estable del catálogo.
+func Page(ctx context.Context, filters Filters, cursor string, size int) ([]models.Benefit, *pagination.CursorPaginator[int64], error) {
+	query, err := Query(ctx, filters)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	idsQuery := query.Select("id").OrderByDesc("id")
+
+	page := pagination.Page{Size: size}
+	if parsed, parseErr := pagination.ParseCursor(cursor); parseErr == nil && !parsed.IsZero() {
+		page.Cursor = parsed
+	}
+
+	rowPage, err := idsQuery.CursorPaginate[int64](ctx, page)
+	if err != nil {
+		return nil, nil, err
+	}
+	if len(rowPage.Items()) == 0 {
+		return []models.Benefit{}, rowPage, nil
+	}
+
+	loaded, err := model.Query[models.Benefit]().
+		WhereIn("id", rowPage.Items()).
+		With("merchant", "category").
+		Get(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	byID := make(map[int64]models.Benefit, len(loaded))
+	for _, benefit := range loaded {
+		byID[benefit.ID] = benefit
+	}
+
+	ordered := make([]models.Benefit, 0, len(rowPage.Items()))
+	for _, id := range rowPage.Items() {
+		if benefit, ok := byID[id]; ok {
+			ordered = append(ordered, benefit)
+		}
+	}
+
+	return ordered, rowPage, nil
+}
+
+// Query arma la consulta del catálogo con todos los filtros aplicados.
+func Query(ctx context.Context, filters Filters) (*model.Builder[models.Benefit], error) {
 	now := date.Now(ctx)
 
 	query := model.Query[models.Benefit]().
@@ -110,10 +166,10 @@ func Search(ctx context.Context, filters Filters) ([]models.Benefit, error) {
 			return nil, err
 		}
 		if len(benefitIDs) == 0 {
-			return []models.Benefit{}, nil
+			query = query.WhereEq("id", int64(0))
+		} else {
+			query = query.WhereIn("id", benefitIDs)
 		}
-
-		query = query.WhereIn("id", benefitIDs)
 	}
 	if filters.Query != "" {
 		pattern := "%" + filters.Query + "%"
@@ -131,7 +187,7 @@ func Search(ctx context.Context, filters Filters) ([]models.Benefit, error) {
 		})
 	}
 
-	return query.Get(ctx)
+	return query, nil
 }
 
 // Visible indica si un beneficio puede mostrarse como disponible ahora.

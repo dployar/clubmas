@@ -17,6 +17,7 @@ type User struct {
 	RememberToken   *string    `json:"-"`
 	IsSuperadmin    bool       `json:"is_superadmin"`
 	AvatarPublicID  *string    `json:"avatar_public_id"`
+	Phone           *string    `json:"phone"`
 	CreatedAt       time.Time  `json:"created_at"`
 	UpdatedAt       time.Time  `json:"updated_at"`
 }

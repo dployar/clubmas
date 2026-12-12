@@ -59,15 +59,15 @@ function obtain() {
                         <dt class="text-xs uppercase text-gray-500">Tipo</dt>
                         <dd class="font-medium text-gray-900">{{ typeLabels[benefit.type] || benefit.type }}</dd>
                     </div>
-                    <div v-if="benefit.regular_price !== null">
+                    <div v-if="benefit.regular_price != null">
                         <dt class="text-xs uppercase text-gray-500">Precio habitual</dt>
                         <dd class="font-medium text-gray-900">{{ formatGuaranies(benefit.regular_price) }}</dd>
                     </div>
-                    <div v-if="benefit.preferred_price !== null">
+                    <div v-if="benefit.preferred_price != null">
                         <dt class="text-xs uppercase text-gray-500">Precio preferencial</dt>
                         <dd class="font-medium text-green-700">{{ formatGuaranies(benefit.preferred_price) }}</dd>
                     </div>
-                    <div v-if="benefit.discount_value !== null">
+                    <div v-if="benefit.discount_value != null">
                         <dt class="text-xs uppercase text-gray-500">Descuento</dt>
                         <dd class="font-medium text-gray-900">
                             {{ benefit.type === 'percentage' ? `${benefit.discount_value}%` : formatGuaranies(benefit.discount_value) }}

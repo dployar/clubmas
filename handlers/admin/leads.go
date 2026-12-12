@@ -19,6 +19,7 @@ import (
 
 	"app/mails"
 	"app/models"
+	pagehelpers "app/services/pagination"
 	"app/services/tenancy"
 )
 
@@ -39,12 +40,45 @@ type leadApproval struct {
 
 // LeadsIndex lista las solicitudes comerciales.
 func LeadsIndex(r *web.Request) *web.Response {
-	leads, err := model.Query[models.CommercialLead]().OrderByDesc("created_at").Get(r)
+	page := pagehelpers.Page(r, 0, r.URL.Query().Get("cursor"))
+
+	rowPage, err := model.Query[models.CommercialLead]().
+		Select("id", "created_at").
+		OrderByDesc("created_at").
+		OrderByDesc("id").
+		CursorPaginate[pagehelpers.IDRow](r, page)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Leads", inertia.Props{"leads": leads})
+	ids := make([]int64, 0, len(rowPage.Items()))
+	for _, row := range rowPage.Items() {
+		ids = append(ids, row.ID)
+	}
+
+	leads := []models.CommercialLead{}
+	if len(ids) > 0 {
+		loaded, err := model.Query[models.CommercialLead]().WhereIn("id", ids).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		byID := make(map[int64]models.CommercialLead, len(loaded))
+		for _, lead := range loaded {
+			byID[lead.ID] = lead
+		}
+		for _, id := range ids {
+			if lead, ok := byID[id]; ok {
+				leads = append(leads, lead)
+			}
+		}
+	}
+
+	return inertia.Render("Admin/Leads", inertia.Props{
+		"leads":           leads,
+		"next_cursor":     pagehelpers.CursorOf(rowPage.NextCursor()),
+		"previous_cursor": pagehelpers.CursorOf(rowPage.PreviousCursor()),
+		"per_page":        rowPage.PerPage(),
+	})
 }
 
 // LeadsApprove registra la empresa o comercio e invita al responsable.

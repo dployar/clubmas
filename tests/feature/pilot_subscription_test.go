@@ -165,6 +165,6 @@ func TestExpiredTrialKeepsIssuedCouponsAccessible(t *testing.T) {
 
 	beneficiary := client.ActingAs(&user)
 	beneficiary.Get("/app/coupons").AssertOK()
-	beneficiary.Get("/app/coupons/"+coupon.ID.String()).AssertOK()
+	beneficiary.Get("/app/coupons/" + coupon.ID.String()).AssertOK()
 	beneficiary.Get("/app/benefits").AssertForbidden()
 }

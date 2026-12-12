@@ -58,7 +58,11 @@ function cancel() {
                     <p class="mt-1 whitespace-pre-line text-sm text-gray-700">{{ coupon.benefit.conditions }}</p>
                 </section>
 
-                <button v-if="status === 'generated'" type="button" class="mt-6 rounded border border-red-700 px-4 py-2 text-sm text-red-700 hover:bg-red-50" @click="cancel">
+                <a :href="voucherURL" class="mt-6 block rounded bg-green-800 px-4 py-3 text-center font-medium text-white hover:bg-green-700">
+                    Descargar voucher PDF
+                </a>
+
+                <button v-if="status === 'generated'" type="button" class="mt-3 w-full rounded border border-red-700 px-4 py-2 text-sm text-red-700 hover:bg-red-50" @click="cancel">
                     Cancelar cupón
                 </button>
             </article>

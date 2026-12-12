@@ -1,21 +1,28 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import CouponScanner from '../../../components/CouponScanner.vue';
 import type { Merchant, MerchantBranch } from '../../../types/catalog';
 
-defineProps<{
+const props = defineProps<{
     merchant: Merchant;
     branches: MerchantBranch[];
 }>();
 
 const form = useForm({
     code: '',
-    branch_id: '',
+    branch_id: props.branches.length === 1 ? String(props.branches[0].id) : '',
 });
 
-function detected(code: string) {
-    form.code = code;
+function detected(raw: string) {
+    // El QR contiene una URL con el cupón; si es una ruta interna, la abrimos.
+    if (raw.startsWith('/') || raw.startsWith('http')) {
+        const path = raw.startsWith('http') ? new URL(raw).pathname : raw;
+        router.get(path);
+        return;
+    }
+
+    form.code = raw;
 }
 
 function submit() {
@@ -26,41 +33,39 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-2xl space-y-4">
-            <header class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-green-800">Validar cupón</h1>
-                    <p class="text-sm text-gray-600">{{ merchant.name }}</p>
-                </div>
-                <Link href="/merchant" class="text-sm text-green-800 hover:underline">Inicio</Link>
-            </header>
+    <div class="flex flex-col gap-6 pb-24 lg:pb-0">
+        <header class="cm-page-header">
+            <div>
+                <h1 class="cm-title">Validar cupón</h1>
+                <p class="cm-subtitle">{{ merchant.name }}</p>
+            </div>
+            <Link href="/merchant" class="cm-btn cm-btn-outline cm-btn-sm">Inicio</Link>
+        </header>
 
-            <CouponScanner @detected="detected" />
+        <CouponScanner @detected="detected" />
 
-            <form class="space-y-4 rounded-lg bg-white p-6 shadow" @submit.prevent="submit">
-                <div>
-                    <label for="code" class="block text-sm font-medium text-gray-700">Código del cupón</label>
-                    <input id="code" v-model="form.code" type="text" autocomplete="off" placeholder="ABCD-EFGH-JKLM-NPQR"
-                        class="mt-1 block w-full rounded border-gray-300 font-mono uppercase focus:border-green-700 focus:ring-green-700" />
-                    <p v-if="form.errors.code" class="mt-1 text-sm text-red-600">{{ form.errors.code }}</p>
-                </div>
+        <form class="cm-card cm-card-body flex flex-col gap-4" @submit.prevent="submit">
+            <div>
+                <label for="code" class="cm-label">Código del cupón</label>
+                <input id="code" v-model="form.code" type="text" autocomplete="off" placeholder="ABCD-EFGH-JKLM-NPQR"
+                    class="cm-input font-mono uppercase" />
+                <p v-if="form.errors.code" class="mt-1 text-sm text-[#B42318]">{{ form.errors.code }}</p>
+            </div>
 
-                <div>
-                    <label for="branch" class="block text-sm font-medium text-gray-700">Sucursal</label>
-                    <select id="branch" v-model="form.branch_id"
-                        class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
-                        <option value="" disabled>Seleccioná una sucursal</option>
-                        <option v-for="branch in branches" :key="branch.id" :value="branch.id">{{ branch.name }} · {{ branch.city }}</option>
-                    </select>
-                    <p v-if="form.errors.branch_id" class="mt-1 text-sm text-red-600">{{ form.errors.branch_id }}</p>
-                </div>
+            <div>
+                <label for="branch" class="cm-label">Sucursal</label>
+                <select id="branch" v-model="form.branch_id" class="cm-input">
+                    <option value="" disabled>Seleccioná una sucursal</option>
+                    <option v-for="branch in branches" :key="branch.id" :value="String(branch.id)">
+                        {{ branch.name }} · {{ branch.city }}
+                    </option>
+                </select>
+                <p v-if="form.errors.branch_id" class="mt-1 text-sm text-[#B42318]">{{ form.errors.branch_id }}</p>
+            </div>
 
-                <button type="submit" :disabled="form.processing"
-                    class="w-full rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700 disabled:opacity-50">
-                    Consultar cupón
-                </button>
-            </form>
-        </div>
-    </main>
+            <button type="submit" :disabled="form.processing" class="cm-btn justify-center px-6 py-3">
+                Consultar cupón
+            </button>
+        </form>
+    </div>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import jsQR from 'jsqr';
 import { onBeforeUnmount, ref } from 'vue';
 
 interface DetectedBarcode {
@@ -11,7 +12,7 @@ interface BarcodeDetectorInstance {
 
 type BarcodeDetectorConstructor = new (options?: { formats?: string[] }) => BarcodeDetectorInstance;
 
-const emit = defineEmits<{ detected: [code: string] }>();
+const emit = defineEmits<{ detected: [raw: string] }>();
 
 const video = ref<HTMLVideoElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
@@ -23,21 +24,23 @@ let frame = 0;
 
 function detectorConstructor(): BarcodeDetectorConstructor | null {
     const browser = window as unknown as { BarcodeDetector?: BarcodeDetectorConstructor };
+
     return browser.BarcodeDetector ?? null;
 }
 
 async function start() {
-    const Detector = detectorConstructor();
-    if (!Detector) {
-        message.value = 'Tu navegador no soporta lectura de QR; ingresá el código manualmente.';
-        return;
-    }
     if (!navigator.mediaDevices?.getUserMedia) {
-        message.value = 'No hay acceso a la cámara; ingresá el código manualmente.';
+        message.value = 'Este dispositivo no tiene cámara disponible. Ingresá el código manualmente.';
         return;
     }
 
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    } catch {
+        message.value = 'No pudimos abrir la cámara. Revisá los permisos o ingresá el código manualmente.';
+        return;
+    }
+
     if (video.value) {
         video.value.srcObject = stream;
         await video.value.play();
@@ -45,27 +48,40 @@ async function start() {
 
     scanning.value = true;
     message.value = '';
-    const detector = new Detector({ formats: ['qr_code'] });
+
+    const Detector = detectorConstructor();
+    const detector = Detector ? new Detector({ formats: ['qr_code'] }) : null;
 
     const tick = async () => {
         if (!scanning.value) {
             return;
         }
+
         const element = video.value;
         const surface = canvas.value;
-        const context = surface?.getContext('2d');
+        const context = surface?.getContext('2d', { willReadFrequently: true });
+
         if (element && surface && context && element.readyState === 4) {
             surface.width = element.videoWidth;
             surface.height = element.videoHeight;
             context.drawImage(element, 0, 0, surface.width, surface.height);
 
-            const codes = await detector.detect(surface);
-            if (codes.length > 0) {
-                emit('detected', codes[0].rawValue);
+            let raw = '';
+            if (detector) {
+                const codes = await detector.detect(surface);
+                raw = codes[0]?.rawValue ?? '';
+            } else {
+                const image = context.getImageData(0, 0, surface.width, surface.height);
+                raw = jsQR(image.data, surface.width, surface.height)?.data ?? '';
+            }
+
+            if (raw) {
+                emit('detected', raw);
                 stop();
                 return;
             }
         }
+
         frame = requestAnimationFrame(() => {
             void tick();
         });
@@ -89,18 +105,17 @@ defineExpose({ start, stop });
 </script>
 
 <template>
-    <div class="space-y-3 rounded-lg border bg-white p-4">
+    <section class="cm-card cm-card-body flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="font-semibold text-gray-900">Escanear QR</h2>
-            <button v-if="!scanning" type="button" class="rounded bg-green-800 px-3 py-1 text-sm text-white hover:bg-green-700" @click="start">
-                Abrir cámara
-            </button>
-            <button v-else type="button" class="rounded border px-3 py-1 text-sm text-gray-700" @click="stop">Detener</button>
+            <h2 class="cm-title-sm">Escanear QR</h2>
+            <button v-if="!scanning" type="button" class="cm-btn cm-btn-sm" @click="start">Abrir cámara</button>
+            <button v-else type="button" class="cm-btn cm-btn-sm cm-btn-outline" @click="stop">Detener</button>
         </div>
 
-        <video v-show="scanning" ref="video" class="w-full rounded bg-black" playsinline muted />
+        <video v-show="scanning" ref="video" class="w-full rounded-xl bg-black" playsinline muted />
         <canvas ref="canvas" class="hidden" />
 
-        <p v-if="message" class="text-sm text-amber-700">{{ message }}</p>
-    </div>
+        <p v-if="message" class="text-sm text-[#93370D]">{{ message }}</p>
+        <p v-else class="text-sm text-[#475467]">Apuntá la cámara al QR del empleado o ingresá el código manualmente.</p>
+    </section>
 </template>
