@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Link } from '@inertiajs/vue3';
+
 interface Props {
     status?: number;
     message?: string;
@@ -14,7 +16,7 @@ const props = defineProps<Props>();
                     {{ props.status ? 'Error ' + props.status : 'Error' }}
                 </h1>
                 <p class="mt-2 text-gray-600">{{ props.message || 'Ocurrió un error inesperado.' }}</p>
-                <Link class="mt-4 inline-block text-green-800 hover:underline" :href="route('home')">Volver al inicio</Link>
+                <Link class="mt-4 inline-block text-green-800 hover:underline" href="/">Volver al inicio</Link>
             </div>
         </div>
     </main>

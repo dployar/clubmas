@@ -29,7 +29,7 @@ function signOut(): void {
 <template>
     <div class="cm-shell">
         <aside class="cm-sidebar" style="display: none" id="beneficiary-sidebar">
-            <Link href="/app" class="cm-brand">
+            <Link href="/" class="cm-brand">
                 Club Más
                 <div class="cm-brand-sub">Beneficiario</div>
             </Link>

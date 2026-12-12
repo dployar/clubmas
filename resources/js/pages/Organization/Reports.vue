@@ -14,13 +14,22 @@ interface MonthlyStat {
     savings: number;
 }
 
+interface BenefitStat {
+    title: string;
+    count: number;
+    savings: number;
+}
+
 interface OrganizationReport {
     enabled_members: number;
     registered_members: number;
     members_with_usage: number;
     coupons_used: number;
+    repeat_users: number;
     savings: number;
+    estimated_amount: number;
     top_categories: CategoryStat[];
+    top_benefits: BenefitStat[];
     monthly: MonthlyStat[];
 }
 
@@ -64,8 +73,11 @@ defineOptions({ layout: PortalLayout });
             <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Beneficiarios habilitados</p><p class="mt-2 text-3xl font-bold">{{ report.enabled_members }}</p></article>
                 <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Registrados</p><p class="mt-2 text-3xl font-bold">{{ report.registered_members }}</p></article>
-                <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Con uso</p><p class="mt-2 text-3xl font-bold">{{ report.members_with_usage }}</p></article>
+                <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Empleados que canjearon</p><p class="mt-2 text-3xl font-bold">{{ report.members_with_usage }}</p></article>
                 <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Ahorro verificable</p><p class="mt-2 text-2xl font-bold text-green-700">{{ formatGs(report.savings) }}</p></article>
+                <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Canjes</p><p class="mt-2 text-3xl font-bold">{{ report.coupons_used }}</p></article>
+                <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Uso repetido</p><p class="mt-2 text-3xl font-bold">{{ report.repeat_users }}</p></article>
+                <article class="rounded-lg bg-white p-5 shadow"><p class="text-sm text-gray-500">Importe estimado</p><p class="mt-2 text-2xl font-bold text-green-700">{{ formatGs(report.estimated_amount) }}</p></article>
             </section>
 
             <section class="grid gap-4 lg:grid-cols-2">
@@ -80,6 +92,21 @@ defineOptions({ layout: PortalLayout });
                                 <td class="py-2">{{ formatGs(category.savings) }}</td>
                             </tr>
                             <tr v-if="report.top_categories.length === 0"><td colspan="3" class="py-4 text-center text-gray-500">Sin canjes en el período.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="rounded-lg bg-white p-6 shadow">
+                    <h2 class="text-lg font-semibold text-gray-900">Ofertas más usadas</h2>
+                    <table class="mt-3 min-w-full text-sm">
+                        <thead class="text-left text-gray-600"><tr><th class="py-2">Oferta</th><th class="py-2">Canjes</th><th class="py-2">Ahorro</th></tr></thead>
+                        <tbody class="divide-y">
+                            <tr v-for="benefit in report.top_benefits" :key="benefit.title">
+                                <td class="py-2">{{ benefit.title }}</td>
+                                <td class="py-2">{{ benefit.count }}</td>
+                                <td class="py-2">{{ formatGs(benefit.savings) }}</td>
+                            </tr>
+                            <tr v-if="report.top_benefits.length === 0"><td colspan="3" class="py-4 text-center text-gray-500">Sin canjes en el período.</td></tr>
                         </tbody>
                     </table>
                 </div>

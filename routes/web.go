@@ -62,15 +62,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
 		Group(func(route *routing.Router) {
-			route.Get("/app", beneficiaryhandlers.Home).Name("beneficiary.home")
-			route.Get("/app/benefits", beneficiaryhandlers.BenefitsIndex).Name("beneficiary.benefits.index")
-			route.Get("/app/benefits/{benefit}", beneficiaryhandlers.BenefitsShow).Name("beneficiary.benefits.show")
-			route.Get("/app/merchants/{merchant}", beneficiaryhandlers.MerchantsShow).Name("beneficiary.merchants.show")
-			route.Get("/app/favorites", beneficiaryhandlers.FavoritesIndex).Name("beneficiary.favorites.index")
-			route.Post("/app/favorites/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
-			route.Delete("/app/favorites/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
-
-			route.Post("/app/benefits/{benefit}/claim", beneficiaryhandlers.CouponsIssue).Name("beneficiary.coupons.issue")
+			// Los cupones ya emitidos y el perfil siguen accesibles aunque la
+			// suscripción de la institución esté vencida.
 			route.Get("/app/coupons", beneficiaryhandlers.CouponsIndex).Name("beneficiary.coupons.index")
 			route.Get("/app/coupons/{coupon}", beneficiaryhandlers.CouponsShow).Name("beneficiary.coupons.show")
 			route.Get("/app/coupons/{coupon}/qr", beneficiaryhandlers.CouponsQR).Name("beneficiary.coupons.qr")
@@ -80,6 +73,19 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Put("/app/profile", authhandlers.UpdateProfileHandler)
 			route.Put("/app/profile/password", authhandlers.UpdatePasswordHandler)
 			route.Post("/app/sessions/{session}/logout", authhandlers.DestroySession)
+
+			route.Middleware(web.MiddlewareFunc(appmiddleware.SubscriptionActive)).
+				Group(func(route *routing.Router) {
+					route.Get("/app", beneficiaryhandlers.Home).Name("beneficiary.home")
+					route.Get("/app/benefits", beneficiaryhandlers.BenefitsIndex).Name("beneficiary.benefits.index")
+					route.Get("/app/benefits/{benefit}", beneficiaryhandlers.BenefitsShow).Name("beneficiary.benefits.show")
+					route.Get("/app/merchants/{merchant}", beneficiaryhandlers.MerchantsShow).Name("beneficiary.merchants.show")
+					route.Get("/app/favorites", beneficiaryhandlers.FavoritesIndex).Name("beneficiary.favorites.index")
+					route.Post("/app/favorites/{benefit}", beneficiaryhandlers.FavoritesStore).Name("beneficiary.favorites.store")
+					route.Delete("/app/favorites/{benefit}", beneficiaryhandlers.FavoritesDestroy).Name("beneficiary.favorites.destroy")
+
+					route.Post("/app/benefits/{benefit}/claim", beneficiaryhandlers.CouponsIssue).Name("beneficiary.coupons.issue")
+				})
 		})
 
 	organization := route.
@@ -162,6 +168,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	admin.Get("/billing", adminhandlers.BillingIndex).Name("billing")
 	admin.Post("/billing/{record}/payments", adminhandlers.PaymentsStore).Name("payments.store")
+	admin.Post("/billing/{record}/confirm", adminhandlers.BillingConfirm).Name("billing.confirm")
 
 	admin.Get("/merchants", adminhandlers.MerchantsIndex).Name("merchants.index")
 	admin.Get("/merchants/create", adminhandlers.MerchantsCreate).Name("merchants.create")

@@ -14,6 +14,8 @@ interface Subscription {
     status: string;
     trial_ends_at: string | null;
     commercial_acceptance_at: string | null;
+    accepted_price_per_member: number | null;
+    billing_starts_on: string | null;
     cutoff_day: number;
 }
 
@@ -102,6 +104,12 @@ defineOptions({ layout: PortalLayout });
                         </span>
                         <div v-if="row.subscription?.trial_ends_at" class="cm-muted">
                             Hasta {{ new Date(row.subscription.trial_ends_at).toLocaleDateString('es-PY') }}
+                        </div>
+                        <div v-if="row.subscription?.billing_starts_on" class="cm-muted">
+                            Primer período pago: {{ new Date(row.subscription.billing_starts_on).toLocaleDateString('es-PY') }}
+                        </div>
+                        <div v-if="row.subscription?.accepted_price_per_member" class="cm-muted">
+                            Tarifa acordada: Gs. {{ row.subscription.accepted_price_per_member.toLocaleString('es-PY') }}
                         </div>
                         <div class="cm-muted" :style="{ color: row.enabled ? '#067647' : '#B42318' }">
                             {{ row.enabled ? 'Habilitada' : 'Bloqueada' }}

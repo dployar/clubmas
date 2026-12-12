@@ -70,13 +70,19 @@ func Subscription(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	paymentStatuses := make(map[int64]string, len(records))
+	for i := range records {
+		paymentStatuses[records[i].ID] = records[i].PaymentStatus()
+	}
+
 	return inertia.Render("Organization/Subscription", inertia.Props{
-		"organization": organization,
-		"subscription": subscription,
-		"status":       subscription.EffectiveStatus(now),
-		"enabled":      subscription.IsEnabled(now),
-		"price":        price,
-		"period":       period,
-		"records":      records,
+		"organization":    organization,
+		"subscription":    subscription,
+		"status":          subscription.EffectiveStatus(now),
+		"enabled":         subscription.IsEnabled(now),
+		"price":           price,
+		"period":          period,
+		"records":         records,
+		"paymentStatuses": paymentStatuses,
 	})
 }
