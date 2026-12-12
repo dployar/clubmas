@@ -193,6 +193,28 @@ func Demo(ctx context.Context) error {
 		return err
 	}
 
+	avatarSeeds := []struct {
+		table string
+		id    int64
+		url   string
+	}{
+		{"users", admin.ID, unsplashAvatar("photo-1500648767791-00dcc994a43e")},
+		{"users", orgAdmin.ID, unsplashAvatar("photo-1494790108377-be9c29b29330")},
+		{"users", beneficiary.ID, unsplashAvatar("photo-1438761681033-6461ffad8d80")},
+		{"users", merchantAdmin.ID, unsplashAvatar("photo-1519085360753-af0119f7cbe7")},
+		{"users", operator.ID, unsplashAvatar("photo-1506794778202-cad84cf45f1d")},
+		{"organizations", organization.ID, unsplashAvatar("photo-1497366216548-37526070297c")},
+		{"organizations", organizationTwo.ID, unsplashAvatar("photo-1560179707-f14e90ef3623")},
+		{"merchants", lavadero.ID, unsplashAvatar("photo-1520340356584-f9917d1eea6f")},
+		{"merchants", farmacia.ID, unsplashAvatar("photo-1587854692152-cbe660dbde88")},
+		{"merchants", cafe.ID, unsplashAvatar("photo-1509042239860-f550ce710b93")},
+	}
+	for _, seed := range avatarSeeds {
+		if err := demoAvatar(ctx, seed.table, seed.id, seed.url); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -649,6 +671,18 @@ func demoCode(name string) string {
 		return "demo"
 	}
 	return code.String()
+}
+
+// unsplashAvatar arma una URL de imagen de demostración en Unsplash.
+func unsplashAvatar(photo string) string {
+	return "https://images.unsplash.com/" + photo + "?auto=format&fit=crop&w=256&h=256&q=80"
+}
+
+// demoAvatar asigna la imagen de demostración a una entidad del seed.
+func demoAvatar(ctx context.Context, table string, id int64, imageURL string) error {
+	_, err := db.Table(table).WhereEq("id", id).Update(ctx, db.Values{"avatar_public_id": imageURL})
+
+	return err
 }
 
 func ptr[T any](value T) *T {

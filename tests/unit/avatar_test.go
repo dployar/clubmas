@@ -64,6 +64,15 @@ func TestCloudinaryURLsNeverReturnsOriginal(t *testing.T) {
 	}
 }
 
+func TestCloudinaryURLsPassThroughAbsoluteURLs(t *testing.T) {
+	builder := avatars.CloudinaryURLs{CloudName: "clubmas"}
+	external := "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=256"
+
+	if got := builder.URL(external, avatars.SizeLarge); got != external {
+		t.Fatalf("URL externa = %q, se esperaba %q sin transformar", got, external)
+	}
+}
+
 func TestTargetFolderFollowsDataModel(t *testing.T) {
 	cases := []struct {
 		target avatars.Target
