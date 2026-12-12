@@ -34,7 +34,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/enroll/{token}", orghandlers.EnrollmentShow).Name("enrollment.show")
 	route.Post("/enroll/{token}", orghandlers.EnrollmentStore).Name("enrollment.store")
 
-	route.Middleware(goauth.RedirectIfAuthenticated{}).Group(func(route *routing.Router) {
+	route.Middleware(web.MiddlewareFunc(appmiddleware.RedirectAuthenticated)).Group(func(route *routing.Router) {
 		route.Get("/login", authhandlers.Create).Name("login")
 		route.Post("/login", authhandlers.Store)
 

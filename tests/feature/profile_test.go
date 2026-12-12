@@ -53,7 +53,7 @@ func TestUsersCanChangeTheirPassword(t *testing.T) {
 	client.NewBrowser().Post("/login", url.Values{
 		"email":    {user.Email},
 		"password": {"nueva-clave-123"},
-	}).AssertRedirect("/")
+	}).AssertRedirect("/app")
 }
 
 func TestUsersCanCloseAnotherOfTheirSessions(t *testing.T) {
