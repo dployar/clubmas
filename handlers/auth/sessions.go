@@ -77,5 +77,10 @@ func Destroy(r *web.Request) *web.Response {
 
 	inertia.ClearHistory(r)
 
-	return web.Redirect("/")
+	if r.Header.Get("X-Inertia") != "" {
+		// En una visita Inertia, devolver la pantalla de acceso sin recargar la landing.
+		return inertia.Render("Auth/Login")
+	}
+
+	return web.RedirectRoute("login")
 }
