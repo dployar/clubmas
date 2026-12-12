@@ -93,7 +93,7 @@ function signOut(): void {
 <template>
     <div v-if="portal" class="cm-shell">
         <aside class="cm-sidebar">
-            <Link href="/" class="cm-brand">
+            <Link :href="portal.items[0]?.href ?? '/'" class="cm-brand">
                 Club Más
                 <div class="cm-brand-sub">{{ portal.label }}</div>
             </Link>
