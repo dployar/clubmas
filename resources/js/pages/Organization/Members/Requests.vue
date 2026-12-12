@@ -14,10 +14,10 @@ interface EnrollmentRequest {
 const props = defineProps<{
     organization: { trade_name: string };
     requests: EnrollmentRequest[];
-    filters: { estado: string };
+    filters: { status: string };
 }>();
 
-const status = ref(props.filters.estado);
+const status = ref(props.filters.status);
 const rejecting = ref<number | null>(null);
 const reason = ref('');
 
@@ -28,7 +28,7 @@ const statusLabels: Record<string, string> = {
 };
 
 function filter() {
-    router.get('/organization/enrollment-requests', { estado: status.value }, { preserveState: true });
+    router.get('/organization/enrollment-requests', { status: status.value }, { preserveState: true });
 }
 
 function approve(id: number) {

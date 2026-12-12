@@ -56,11 +56,11 @@ export interface Membership {
 
 export interface CatalogFilters {
     q: string;
-    categoria: number;
-    comercio: number;
-    ciudad: string;
-    tipo: string;
-    disponibilidad: string;
+    category: number;
+    merchant: number;
+    city: string;
+    type: string;
+    availability: string;
 }
 
 export interface BeneficiaryUser {

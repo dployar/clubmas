@@ -101,7 +101,7 @@ func BenefitsIndex(r *web.Request) *web.Response {
 	}
 
 	query := model.Query[models.Benefit]().WhereEq("merchant_id", merchant.ID).With("category").OrderByDesc("created_at")
-	if status := r.URL.Query().Get("estado"); status != "" {
+	if status := r.URL.Query().Get("status"); status != "" {
 		query = query.WhereEq("status", status)
 	}
 
@@ -113,7 +113,7 @@ func BenefitsIndex(r *web.Request) *web.Response {
 	return inertia.Render("Merchant/Benefits/Index", inertia.Props{
 		"merchant": merchant,
 		"benefits": list,
-		"filter":   r.URL.Query().Get("estado"),
+		"filter":   r.URL.Query().Get("status"),
 	})
 }
 

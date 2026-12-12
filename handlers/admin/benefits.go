@@ -14,7 +14,7 @@ import (
 
 func BenefitsIndex(r *web.Request) *web.Response {
 	query := model.Query[models.Benefit]().OrderByDesc("created_at")
-	if status := r.URL.Query().Get("estado"); status != "" {
+	if status := r.URL.Query().Get("status"); status != "" {
 		query = query.WhereEq("status", status)
 	}
 

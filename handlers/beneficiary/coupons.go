@@ -55,7 +55,7 @@ func CouponsIndex(r *web.Request) *web.Response {
 	if len(ids) == 0 {
 		return inertia.Render("Beneficiary/Coupons/Index", inertia.Props{
 			"coupons": []map[string]any{},
-			"filter":  r.URL.Query().Get("estado"),
+			"filter":  r.URL.Query().Get("status"),
 		})
 	}
 
@@ -64,7 +64,7 @@ func CouponsIndex(r *web.Request) *web.Response {
 		WhereIn("organization_membership_id", ids).
 		OrderByDesc("generated_at")
 
-	switch r.URL.Query().Get("estado") {
+	switch r.URL.Query().Get("status") {
 	case models.CouponGenerated:
 		query = query.WhereEq("status", models.CouponGenerated).Where("expires_at", ">", now)
 	case models.CouponExpired:
@@ -93,7 +93,7 @@ func CouponsIndex(r *web.Request) *web.Response {
 
 	return inertia.Render("Beneficiary/Coupons/Index", inertia.Props{
 		"coupons": views,
-		"filter":  r.URL.Query().Get("estado"),
+		"filter":  r.URL.Query().Get("status"),
 	})
 }
 

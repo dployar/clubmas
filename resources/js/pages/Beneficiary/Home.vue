@@ -34,7 +34,7 @@ defineProps<{
             <section>
                 <h2 class="mb-3 text-lg font-semibold text-gray-900">Categorías</h2>
                 <div class="flex gap-2 overflow-x-auto pb-1">
-                    <Link v-for="category in categories" :key="category.id" :href="`/app/benefits?categoria=${category.id}`"
+                    <Link v-for="category in categories" :key="category.id" :href="`/app/benefits?category=${category.id}`"
                         class="whitespace-nowrap rounded-full border bg-white px-4 py-2 text-sm text-gray-700 hover:border-green-700 hover:text-green-800">
                         {{ category.name }}
                     </Link>

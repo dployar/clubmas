@@ -30,23 +30,23 @@ const typeLabels: Record<string, string> = {
             <form method="get" action="/app/benefits" class="grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-3">
                 <input name="q" :value="filters.q" type="search" placeholder="Buscar por nombre"
                     class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                <select name="categoria" :value="filters.categoria" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                <select name="category" :value="filters.category" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
                     <option value="">Todas las categorías</option>
                     <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                 </select>
-                <select name="comercio" :value="filters.comercio" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                <select name="merchant" :value="filters.merchant" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
                     <option value="">Todos los comercios</option>
                     <option v-for="merchant in merchants" :key="merchant.id" :value="merchant.id">{{ merchant.name }}</option>
                 </select>
-                <select name="ciudad" :value="filters.ciudad" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                <select name="city" :value="filters.city" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
                     <option value="">Todas las ciudades</option>
                     <option v-for="city in cities" :key="city" :value="city">{{ city }}</option>
                 </select>
-                <select name="tipo" :value="filters.tipo" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                <select name="type" :value="filters.type" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
                     <option value="">Todos los tipos</option>
                     <option v-for="(label, value) in typeLabels" :key="value" :value="value">{{ label }}</option>
                 </select>
-                <select name="disponibilidad" :value="filters.disponibilidad" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                <select name="availability" :value="filters.availability" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
                     <option value="">Disponibles</option>
                     <option value="con_stock">Con stock</option>
                 </select>

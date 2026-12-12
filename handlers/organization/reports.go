@@ -44,12 +44,12 @@ func reportPeriod(r *web.Request) (time.Time, time.Time) {
 	from := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
 	to := now
 
-	if value := r.URL.Query().Get("desde"); value != "" {
+	if value := r.URL.Query().Get("from"); value != "" {
 		if parsed, err := time.ParseInLocation("2006-01-02", value, now.Location()); err == nil {
 			from = parsed
 		}
 	}
-	if value := r.URL.Query().Get("hasta"); value != "" {
+	if value := r.URL.Query().Get("to"); value != "" {
 		if parsed, err := time.ParseInLocation("2006-01-02", value, now.Location()); err == nil {
 			to = parsed.Add(24*time.Hour - time.Nanosecond)
 		}

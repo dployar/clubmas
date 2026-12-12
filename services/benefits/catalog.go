@@ -36,20 +36,20 @@ var allowedAvailability = map[string]bool{
 // Filters agrupa los criterios de búsqueda del catálogo.
 type Filters struct {
 	Query        string `json:"q"`
-	Category     int64  `json:"categoria"`
-	Merchant     int64  `json:"comercio"`
-	City         string `json:"ciudad"`
-	Type         string `json:"tipo"`
-	Availability string `json:"disponibilidad"`
+	Category     int64  `json:"category"`
+	Merchant     int64  `json:"merchant"`
+	City         string `json:"city"`
+	Type         string `json:"type"`
+	Availability string `json:"availability"`
 }
 
 // NewFilters valida los parámetros recibidos contra las listas permitidas.
 func NewFilters(values url.Values) (Filters, error) {
 	filters := Filters{
 		Query:        strings.TrimSpace(values.Get("q")),
-		City:         strings.TrimSpace(values.Get("ciudad")),
-		Type:         values.Get("tipo"),
-		Availability: values.Get("disponibilidad"),
+		City:         strings.TrimSpace(values.Get("city")),
+		Type:         values.Get("type"),
+		Availability: values.Get("availability"),
 	}
 
 	if !allowedTypes[filters.Type] && filters.Type != "" {
@@ -59,11 +59,11 @@ func NewFilters(values url.Values) (Filters, error) {
 		return Filters{}, ErrInvalidFilter
 	}
 
-	category, err := optionalID(values.Get("categoria"))
+	category, err := optionalID(values.Get("category"))
 	if err != nil {
 		return Filters{}, err
 	}
-	merchant, err := optionalID(values.Get("comercio"))
+	merchant, err := optionalID(values.Get("merchant"))
 	if err != nil {
 		return Filters{}, err
 	}

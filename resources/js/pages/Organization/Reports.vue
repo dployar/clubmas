@@ -49,11 +49,11 @@ function formatGs(amount: number): string {
             <form method="get" action="/organization/reports" class="flex flex-wrap items-end gap-3 rounded-lg bg-white p-4 shadow">
                 <label class="text-sm">
                     <span class="block font-medium text-gray-700">Desde</span>
-                    <input name="desde" type="date" :value="from" class="mt-1 rounded border-gray-300" />
+                    <input name="from" type="date" :value="from" class="mt-1 rounded border-gray-300" />
                 </label>
                 <label class="text-sm">
                     <span class="block font-medium text-gray-700">Hasta</span>
-                    <input name="hasta" type="date" :value="to" class="mt-1 rounded border-gray-300" />
+                    <input name="to" type="date" :value="to" class="mt-1 rounded border-gray-300" />
                 </label>
                 <button type="submit" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">Filtrar</button>
             </form>

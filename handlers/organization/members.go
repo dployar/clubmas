@@ -28,11 +28,11 @@ func MembersIndex(r *web.Request) *web.Response {
 		With("user").
 		OrderBy("email")
 
-	search := strings.TrimSpace(r.URL.Query().Get("buscar"))
+	search := strings.TrimSpace(r.URL.Query().Get("search"))
 	if search != "" {
 		query = query.WhereLike("email", "%"+search+"%", false)
 	}
-	if status := r.URL.Query().Get("estado"); status != "" {
+	if status := r.URL.Query().Get("status"); status != "" {
 		query = query.WhereEq("status", status)
 	}
 
@@ -45,8 +45,8 @@ func MembersIndex(r *web.Request) *web.Response {
 		"organization": organization,
 		"members":      members,
 		"filters": map[string]string{
-			"buscar": search,
-			"estado": r.URL.Query().Get("estado"),
+			"search": search,
+			"status": r.URL.Query().Get("status"),
 		},
 	})
 }

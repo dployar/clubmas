@@ -92,7 +92,7 @@ func EnrollmentRequests(r *web.Request) *web.Response {
 	query := model.Query[models.EnrollmentRequest]().
 		WhereEq("organization_id", organization.ID).
 		OrderByDesc("created_at")
-	if status := r.URL.Query().Get("estado"); status != "" {
+	if status := r.URL.Query().Get("status"); status != "" {
 		query = query.WhereEq("status", status)
 	}
 
@@ -104,7 +104,7 @@ func EnrollmentRequests(r *web.Request) *web.Response {
 	return inertia.Render("Organization/Members/Requests", inertia.Props{
 		"organization": organization,
 		"requests":     requests,
-		"filters":      map[string]string{"estado": r.URL.Query().Get("estado")},
+		"filters":      map[string]string{"status": r.URL.Query().Get("status")},
 	})
 }
 

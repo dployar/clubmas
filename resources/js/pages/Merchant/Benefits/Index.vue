@@ -47,7 +47,7 @@ function suspend(id: number) {
             </div>
 
             <form method="get" action="/merchant/benefits" class="flex gap-2 rounded-lg bg-white p-4 shadow">
-                <select name="estado" class="rounded border-gray-300 text-sm" :value="filter">
+                <select name="status" class="rounded border-gray-300 text-sm" :value="filter">
                     <option value="">Todos los estados</option>
                     <option value="pending_approval">En revisión</option>
                     <option value="published">Publicados</option>

@@ -13,11 +13,11 @@ interface Membership {
 const props = defineProps<{
     organization: { trade_name: string };
     members: Membership[];
-    filters: { buscar: string; estado: string };
+    filters: { search: string; status: string };
 }>();
 
-const search = ref(props.filters.buscar);
-const status = ref(props.filters.estado);
+const search = ref(props.filters.search);
+const status = ref(props.filters.status);
 
 const statusLabels: Record<string, string> = {
     pending: 'Pendiente',
@@ -28,7 +28,7 @@ const statusLabels: Record<string, string> = {
 };
 
 function filter() {
-    router.get('/organization/members', { buscar: search.value, estado: status.value }, { preserveState: true });
+    router.get('/organization/members', { search: search.value, status: status.value }, { preserveState: true });
 }
 
 function act(id: number, action: string) {
