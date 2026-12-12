@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link } from '@inertiajs/vue3';
 
 interface Subscription {
@@ -45,6 +46,8 @@ function formatGs(amount: number): string {
 function paid(record: BillingRecord): number {
     return (record.payments || []).reduce((total, payment) => total + payment.amount, 0);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

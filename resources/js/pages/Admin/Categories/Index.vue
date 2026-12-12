@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -44,6 +45,8 @@ function destroy(category: Category) {
         router.delete(`/admin/categories/${category.id}`, { preserveScroll: true });
     }
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -43,6 +44,8 @@ function reject(id: number) {
         },
     });
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

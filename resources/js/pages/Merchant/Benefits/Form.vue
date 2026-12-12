@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 interface Category {
@@ -71,6 +72,8 @@ function submit() {
     }
     form.post('/merchant/benefits');
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { useForm } from '@inertiajs/vue3';
 
 interface BenefitProgram {
@@ -28,6 +29,8 @@ const form = useForm({
 function submit() {
     form.post('/organization/invitations');
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

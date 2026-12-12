@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
 import type { ProfileProps } from '../../types/profile';
+import BeneficiaryLayout from '../../layouts/Beneficiary.vue';
 
 const props = defineProps<ProfileProps>();
 
@@ -39,6 +40,8 @@ function signOut() {
 function formatDate(value: string): string {
     return new Date(value).toLocaleString('es-PY', { timeZone: 'America/Asuncion' });
 }
+
+defineOptions({ layout: BeneficiaryLayout });
 </script>
 
 <template>

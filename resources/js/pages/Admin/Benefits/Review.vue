@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { router } from '@inertiajs/vue3';
 
 interface Benefit {
@@ -37,6 +38,8 @@ function formatGs(value: number | null): string {
     if (value === null) return '—';
     return 'Gs. ' + new Intl.NumberFormat('es-PY').format(value);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

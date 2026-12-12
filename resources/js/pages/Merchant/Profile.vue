@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 
 interface Merchant {
@@ -57,6 +58,8 @@ function onLogo(event: Event) {
     const input = event.target as HTMLInputElement;
     profile.logo = input.files?.[0] ?? null;
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

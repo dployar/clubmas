@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import CouponScanner from '../../../components/CouponScanner.vue';
 import type { Merchant, MerchantBranch } from '../../../types/catalog';
@@ -20,6 +21,8 @@ function detected(code: string) {
 function submit() {
     form.post('/merchant/coupons/validate');
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 
 interface PreviewRow {
@@ -33,6 +34,8 @@ const errorLabels: Record<string, string> = {
 function confirm() {
     router.post(`/organization/members/import/${props.preview.token}/confirm`);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

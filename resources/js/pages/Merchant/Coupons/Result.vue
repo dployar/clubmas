@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { formatAsuncionDate, formatGuaranies } from '../../../lib/format';
 import type { RedemptionResult } from '../../../types/redemption';
@@ -29,6 +30,8 @@ function confirm() {
         branch_id: props.result.branch.id,
     });
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

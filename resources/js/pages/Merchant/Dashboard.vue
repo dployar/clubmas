@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import type { Merchant } from '../../types/catalog';
 import LogoutButton from '../../components/LogoutButton.vue';
@@ -12,6 +13,8 @@ interface MerchantStats {
 }
 
 defineProps<{ merchant: Merchant; stats: MerchantStats }>();
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
