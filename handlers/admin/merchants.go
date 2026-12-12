@@ -99,28 +99,22 @@ func MerchantsShow(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	roles, err := db.Table("user_roles").WhereEq("merchant_id", merchant.ID).Get[models.UserRole](r)
+	roles, err := model.Query[models.UserRole]().WhereEq("merchant_id", merchant.ID).With("user", "role").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	assigned := make([]inertia.Props, 0, len(roles))
 	for _, userRole := range roles {
-		user, err := model.Query[models.User]().Find(r, userRole.UserID)
-		if err != nil {
-			return web.Fail(err)
-		}
-
-		role, err := model.Query[models.Role]().Find(r, userRole.RoleID)
-		if err != nil {
-			return web.Fail(err)
+		if userRole.User == nil || userRole.Role == nil {
+			continue
 		}
 
 		assigned = append(assigned, inertia.Props{
-			"user_id": user.ID,
-			"name":    user.Name,
-			"email":   user.Email,
-			"role":    role.Name,
+			"user_id": userRole.User.ID,
+			"name":    userRole.User.Name,
+			"email":   userRole.User.Email,
+			"role":    userRole.Role.Name,
 		})
 	}
 

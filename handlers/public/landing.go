@@ -156,12 +156,28 @@ func availableCategories(r *web.Request) ([]CategoryCard, error) {
 		return nil, err
 	}
 
+	type categoryCount struct {
+		CategoryID int64 `json:"category_id"`
+		Total      int   `json:"total"`
+	}
+
+	counts, err := visibleBenefits(r).
+		Select("category_id").
+		SelectRaw("count(*) as total").
+		GroupBy("category_id").
+		Get[categoryCount](r)
+	if err != nil {
+		return nil, err
+	}
+
+	benefitsByCategory := make(map[int64]int, len(counts))
+	for _, count := range counts {
+		benefitsByCategory[count.CategoryID] = count.Total
+	}
+
 	cards := make([]CategoryCard, 0, len(categories))
 	for _, category := range categories {
-		count, err := visibleBenefits(r).WhereEq("category_id", category.ID).Count(r)
-		if err != nil {
-			return nil, err
-		}
+		count := benefitsByCategory[category.ID]
 		if count == 0 {
 			continue
 		}

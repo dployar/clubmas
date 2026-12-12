@@ -32,4 +32,5 @@ var All = []db.Migration{
 	{Name: "2026_12_08_160002_create_billing_periods_table", Run: createBillingPeriodsTable},
 	{Name: "2026_12_08_160003_create_billing_records_table", Run: createBillingRecordsTable},
 	{Name: "2026_12_08_160004_create_payments_table", Run: createPaymentsTable},
+	{Name: "2026_12_12_000000_add_performance_indexes", Run: addPerformanceIndexes},
 }

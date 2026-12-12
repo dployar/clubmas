@@ -93,22 +93,19 @@ func HasRoleInOrganization(ctx context.Context, userID, organizationID int64, ro
 	userRoles, err := model.Query[models.UserRole]().
 		WhereEq("user_id", userID).
 		WhereEq("organization_id", organizationID).
+		With("role").
 		Get(ctx)
 	if err != nil {
 		return false, err
 	}
 
 	for _, userRole := range userRoles {
-		role, err := model.Query[models.Role]().Find(ctx, userRole.RoleID)
-		if db.IsNotFound(err) {
+		if userRole.Role == nil {
 			continue
-		}
-		if err != nil {
-			return false, err
 		}
 
 		for _, name := range roles {
-			if role.Name == name {
+			if userRole.Role.Name == name {
 				return true, nil
 			}
 		}
@@ -148,22 +145,19 @@ func HasRoleInMerchant(ctx context.Context, userID, merchantID int64, roles ...s
 	userRoles, err := model.Query[models.UserRole]().
 		WhereEq("user_id", userID).
 		WhereEq("merchant_id", merchantID).
+		With("role").
 		Get(ctx)
 	if err != nil {
 		return false, err
 	}
 
 	for _, userRole := range userRoles {
-		role, err := model.Query[models.Role]().Find(ctx, userRole.RoleID)
-		if db.IsNotFound(err) {
+		if userRole.Role == nil {
 			continue
-		}
-		if err != nil {
-			return false, err
 		}
 
 		for _, name := range roles {
-			if role.Name == name {
+			if userRole.Role.Name == name {
 				return true, nil
 			}
 		}

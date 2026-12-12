@@ -9,12 +9,12 @@ void createInertiaApp({
         color: '#1a7a3d',
     },
     resolve: (name) => {
-        const pages = import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue', { eager: true });
+        const pages = import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue');
         const page = pages[`./pages/${name}.vue`];
         if (!page) {
             throw new Error(`La página Inertia "${name}" no existe.`);
         }
-        return page;
+        return page().then((module) => module.default);
     },
     setup({ el, App, props, plugin }) {
         createApp({ render: () => h(FlashHost, null, { default: () => h(App, props) }) })
