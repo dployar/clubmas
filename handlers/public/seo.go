@@ -19,10 +19,10 @@ func Robots(r *web.Request) *web.Response {
 		"User-agent: *",
 		"Allow: /",
 		"Disallow: /admin",
-		"Disallow: /empresa",
-		"Disallow: /comercio",
+		"Disallow: /organization",
+		"Disallow: /merchant",
 		"Disallow: /app",
-		"Disallow: /afiliar",
+		"Disallow: /enroll",
 		"",
 		"Sitemap: " + base + "/sitemap.xml",
 		"",
@@ -53,10 +53,10 @@ func Sitemap(r *web.Request) *web.Response {
 	body.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
 	writeURL(&body, base+"/")
 	for _, merchant := range merchants {
-		writeURL(&body, fmt.Sprintf("%s/comercios/%d", base, merchant.ID))
+		writeURL(&body, fmt.Sprintf("%s/merchants/%d", base, merchant.ID))
 	}
 	for _, benefit := range benefits {
-		writeURL(&body, fmt.Sprintf("%s/beneficios/%d", base, benefit.ID))
+		writeURL(&body, fmt.Sprintf("%s/benefits/%d", base, benefit.ID))
 	}
 	body.WriteString(`</urlset>`)
 

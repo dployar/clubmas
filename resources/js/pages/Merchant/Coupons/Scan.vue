@@ -18,7 +18,7 @@ function detected(code: string) {
 }
 
 function submit() {
-    form.post('/comercio/cupones/validar');
+    form.post('/merchant/coupons/validate');
 }
 </script>
 
@@ -30,7 +30,7 @@ function submit() {
                     <h1 class="text-2xl font-bold text-green-800">Validar cupón</h1>
                     <p class="text-sm text-gray-600">{{ merchant.name }}</p>
                 </div>
-                <Link href="/comercio" class="text-sm text-green-800 hover:underline">Inicio</Link>
+                <Link href="/merchant" class="text-sm text-green-800 hover:underline">Inicio</Link>
             </header>
 
             <CouponScanner @detected="detected" />

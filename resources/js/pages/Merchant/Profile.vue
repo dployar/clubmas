@@ -40,17 +40,17 @@ const roleLabels: Record<string, string> = {
 };
 
 function saveProfile() {
-    profile.put('/comercio/perfil', { forceFormData: true });
+    profile.put('/merchant/profile', { forceFormData: true });
 }
 
 function addOperator() {
-    operator.post('/comercio/operadores', {
+    operator.post('/merchant/operators', {
         onSuccess: () => operator.reset('email'),
     });
 }
 
 function removeOperator(id: number) {
-    router.delete(`/comercio/operadores/${id}`);
+    router.delete(`/merchant/operators/${id}`);
 }
 
 function onLogo(event: Event) {
@@ -65,8 +65,8 @@ function onLogo(event: Event) {
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Perfil del comercio</h1>
                 <div class="flex gap-3 text-sm">
-                    <Link href="/comercio" class="text-green-800 hover:underline">Inicio</Link>
-                    <Link href="/comercio/sucursales" class="text-green-800 hover:underline">Sucursales</Link>
+                    <Link href="/merchant" class="text-green-800 hover:underline">Inicio</Link>
+                    <Link href="/merchant/branches" class="text-green-800 hover:underline">Sucursales</Link>
                 </div>
             </div>
 

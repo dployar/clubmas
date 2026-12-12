@@ -27,8 +27,8 @@ func TestIssueCouponCreates48HourExpiry(t *testing.T) {
 	benefit := createBenefit(t, client, merchant, category, "Beneficio con cupón", models.BenefitPercentage, models.BenefitPublished, now.Add(-time.Hour), now.Add(time.Hour))
 
 	client.ActingAs(&user).
-		Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).
-		AssertRedirectContains("/app/cupones/")
+		Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
+		AssertRedirectContains("/app/coupons/")
 
 	coupon, err := model.Query[models.Coupon]().WhereEq("benefit_id", benefit.ID).First(client.Context())
 	if err != nil {
@@ -61,7 +61,7 @@ func TestIssueCouponRejections(t *testing.T) {
 		benefit := createBenefit(t, client, merchant, category, "Beneficio", models.BenefitPercentage, models.BenefitPublished, now.Add(-time.Hour), now.Add(time.Hour))
 
 		client.ActingAs(&user).
-			Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).
+			Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
 			AssertForbidden()
 
 		assertCouponCount(t, client, benefit.ID, 0)
@@ -81,7 +81,7 @@ func TestIssueCouponRejections(t *testing.T) {
 		}
 
 		client.ActingAs(&user).
-			Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).
+			Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
 			AssertInvalid("benefit")
 
 		assertCouponCount(t, client, benefit.ID, 0)
@@ -105,7 +105,7 @@ func TestIssueCouponRejections(t *testing.T) {
 		}
 
 		client.ActingAs(&user).
-			Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).
+			Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
 			AssertInvalid("benefit")
 
 		assertCouponCount(t, client, benefit.ID, 0)
@@ -125,8 +125,8 @@ func TestIssueCouponRejections(t *testing.T) {
 		}
 
 		beneficiary := client.ActingAs(&user)
-		beneficiary.Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).AssertRedirectContains("/app/cupones/")
-		beneficiary.Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).AssertInvalid("benefit")
+		beneficiary.Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).AssertRedirectContains("/app/coupons/")
+		beneficiary.Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).AssertInvalid("benefit")
 
 		assertCouponCount(t, client, benefit.ID, 1)
 	})

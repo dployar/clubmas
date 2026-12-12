@@ -42,14 +42,14 @@ const userForm = useForm({
 });
 
 function addBranch() {
-    branchForm.post(`/admin/comercios/${props.merchant.id}/sucursales`, {
+    branchForm.post(`/admin/merchants/${props.merchant.id}/branches`, {
         preserveScroll: true,
         onSuccess: () => branchForm.reset(),
     });
 }
 
 function assignUser() {
-    userForm.post(`/admin/comercios/${props.merchant.id}/usuarios`, {
+    userForm.post(`/admin/merchants/${props.merchant.id}/users`, {
         preserveScroll: true,
         onSuccess: () => userForm.reset('email'),
     });
@@ -57,13 +57,13 @@ function assignUser() {
 
 function removeBranch(branch: Branch) {
     if (confirm(`¿Eliminar la sucursal ${branch.name}?`)) {
-        router.delete(`/admin/comercios/${props.merchant.id}/sucursales/${branch.id}`, { preserveScroll: true });
+        router.delete(`/admin/merchants/${props.merchant.id}/branches/${branch.id}`, { preserveScroll: true });
     }
 }
 
 function removeUser(user: AssignedUser) {
     if (confirm(`¿Quitar el acceso de ${user.name}?`)) {
-        router.delete(`/admin/comercios/${props.merchant.id}/usuarios/${user.user_id}`, { preserveScroll: true });
+        router.delete(`/admin/merchants/${props.merchant.id}/users/${user.user_id}`, { preserveScroll: true });
     }
 }
 </script>
@@ -77,8 +77,8 @@ function removeUser(user: AssignedUser) {
                     <p class="text-sm text-gray-500">{{ merchant.slug }} · {{ merchant.status === 'active' ? 'Activo' : 'Inactivo' }}</p>
                 </div>
                 <div class="flex gap-3 text-sm">
-                    <Link :href="`/admin/comercios/${merchant.id}/editar`" class="text-green-800 hover:underline">Editar</Link>
-                    <Link href="/admin/comercios" class="text-gray-600 hover:underline">Volver</Link>
+                    <Link :href="`/admin/merchants/${merchant.id}/edit`" class="text-green-800 hover:underline">Editar</Link>
+                    <Link href="/admin/merchants" class="text-gray-600 hover:underline">Volver</Link>
                 </div>
             </div>
 

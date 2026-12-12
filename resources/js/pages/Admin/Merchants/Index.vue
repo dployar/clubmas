@@ -19,7 +19,7 @@ defineProps<{
         <div class="max-w-5xl mx-auto space-y-4">
             <div class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold text-green-800">Comercios</h1>
-                <Link href="/admin/comercios/crear" class="bg-green-800 hover:bg-green-700 text-white px-4 py-2 rounded">
+                <Link href="/admin/merchants/create" class="bg-green-800 hover:bg-green-700 text-white px-4 py-2 rounded">
                     Nuevo comercio
                 </Link>
             </div>
@@ -37,7 +37,7 @@ defineProps<{
                     <tbody class="divide-y divide-gray-100">
                         <tr v-for="merchant in merchants" :key="merchant.id">
                             <td class="px-4 py-3">
-                                <Link :href="`/admin/comercios/${merchant.id}`" class="text-green-800 hover:underline">
+                                <Link :href="`/admin/merchants/${merchant.id}`" class="text-green-800 hover:underline">
                                     {{ merchant.name }}
                                 </Link>
                             </td>

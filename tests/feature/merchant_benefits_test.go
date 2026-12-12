@@ -22,8 +22,8 @@ func TestMerchantCreatedBenefitNeedsApproval(t *testing.T) {
 	branch := createBranch(t, client, merchant, "Asunción")
 
 	form := merchantBenefitForm(category.ID, branch.ID)
-	client.ActingAs(&admin).Post("/comercio/beneficios", form).
-		AssertRedirect("/comercio/beneficios")
+	client.ActingAs(&admin).Post("/merchant/benefits", form).
+		AssertRedirect("/merchant/benefits")
 
 	benefit, err := model.Query[models.Benefit]().
 		WhereEq("merchant_id", merchant.ID).
@@ -54,8 +54,8 @@ func TestEditingApprovedMerchantBenefitReturnsToReview(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&admin).Put(fmt.Sprintf("/comercio/beneficios/%d", benefit.ID), merchantBenefitForm(category.ID, branch.ID)).
-		AssertRedirect("/comercio/beneficios")
+	client.ActingAs(&admin).Put(fmt.Sprintf("/merchant/benefits/%d", benefit.ID), merchantBenefitForm(category.ID, branch.ID)).
+		AssertRedirect("/merchant/benefits")
 
 	fresh, err := model.Fresh(client.Context(), &benefit)
 	if err != nil {
@@ -81,7 +81,7 @@ func TestMerchantCannotEditAnotherMerchantsBenefit(t *testing.T) {
 	benefitB := createBenefit(t, client, merchantB, category, "Beneficio de B", models.BenefitPercentage, models.BenefitPublished, now.Add(-time.Hour), now.Add(time.Hour))
 
 	client.ActingAs(&adminA).
-		Put(fmt.Sprintf("/comercio/beneficios/%d", benefitB.ID), merchantBenefitForm(category.ID, branchB.ID)).
+		Put(fmt.Sprintf("/merchant/benefits/%d", benefitB.ID), merchantBenefitForm(category.ID, branchB.ID)).
 		AssertNotFound()
 
 	fresh, err := model.Fresh(client.Context(), &benefitB)

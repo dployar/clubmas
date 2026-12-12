@@ -46,12 +46,12 @@ func TestSuperadminRegistersManualPayment(t *testing.T) {
 	}
 
 	client.ActingAs(&admin).
-		Post(fmt.Sprintf("/admin/facturacion/%d/pagos", record.ID), url.Values{
+		Post(fmt.Sprintf("/admin/billing/%d/payments", record.ID), url.Values{
 			"amount":       {"100000"},
 			"paid_on":      {"2026-12-05"},
 			"method":       {models.PaymentTransfer},
 			"receipt_path": {"comprobantes/pago-1.pdf"},
-		}).AssertRedirect("/admin/facturacion")
+		}).AssertRedirect("/admin/billing")
 
 	payment, err := model.Query[models.Payment]().WhereEq("billing_record_id", record.ID).First(client.Context())
 	if err != nil {
@@ -64,5 +64,5 @@ func TestSuperadminRegistersManualPayment(t *testing.T) {
 		t.Fatal("el pago debe guardar el comprobante")
 	}
 
-	client.ActingAs(&admin).Get("/admin/facturacion").AssertOK().AssertInertia("Admin/Billing/Index")
+	client.ActingAs(&admin).Get("/admin/billing").AssertOK().AssertInertia("Admin/Billing/Index")
 }

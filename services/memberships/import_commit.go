@@ -176,7 +176,7 @@ func BulkDeactivate(ctx context.Context, organization *models.Organization, emai
 
 func importInvitationLink(ctx context.Context, organization *models.Organization, program *models.BenefitProgram, row PreviewRow, actor *models.User, user *models.User) (string, mail.Address, error) {
 	if user != nil {
-		return config.From(ctx).App.URL + "/ingresar", mail.Address{Name: user.Name, Email: user.Email}, nil
+		return config.From(ctx).App.URL + "/login", mail.Address{Name: user.Name, Email: user.Email}, nil
 	}
 
 	invitation := models.Invitation{

@@ -29,11 +29,11 @@ const cards = [
 ] as const;
 
 const links = [
-    { href: '/admin/comercios', label: 'Comercios' },
-    { href: '/admin/suscripciones', label: 'Suscripciones' },
-    { href: '/admin/facturacion', label: 'Facturación' },
-    { href: '/admin/solicitudes', label: 'Solicitudes comerciales' },
-    { href: '/admin/contenido', label: 'Contenido público' },
+    { href: '/admin/merchants', label: 'Comercios' },
+    { href: '/admin/subscriptions', label: 'Suscripciones' },
+    { href: '/admin/billing', label: 'Facturación' },
+    { href: '/admin/leads', label: 'Solicitudes comerciales' },
+    { href: '/admin/content', label: 'Contenido público' },
 ];
 </script>
 

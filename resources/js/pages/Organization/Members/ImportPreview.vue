@@ -31,7 +31,7 @@ const errorLabels: Record<string, string> = {
 };
 
 function confirm() {
-    router.post(`/empresa/beneficiarios/importar/${props.preview.token}/confirmar`);
+    router.post(`/organization/members/import/${props.preview.token}/confirm`);
 }
 </script>
 
@@ -43,7 +43,7 @@ function confirm() {
                     <h1 class="text-2xl font-bold text-green-800">Vista previa de importación</h1>
                     <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
                 </div>
-                <Link href="/empresa/beneficiarios/importar" class="text-sm text-green-800 hover:underline">Subir otro archivo</Link>
+                <Link href="/organization/members/import" class="text-sm text-green-800 hover:underline">Subir otro archivo</Link>
             </div>
 
             <section v-if="preview.file_errors?.length" class="rounded-lg bg-red-50 p-6 text-red-800">

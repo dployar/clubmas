@@ -43,7 +43,7 @@ defineProps<{ merchant: Merchant; stats: MerchantStats }>();
                 </table>
             </section>
 
-            <Link href="/comercio/cupones" class="block rounded-lg bg-white p-6 shadow hover:shadow-md">
+            <Link href="/merchant/coupons" class="block rounded-lg bg-white p-6 shadow hover:shadow-md">
                 <h2 class="text-lg font-semibold text-gray-900">Validar cupones</h2>
                 <p class="mt-1 text-sm text-gray-600">Escaneá el QR o ingresá el código alfanumérico para consultar y confirmar un canje.</p>
             </Link>

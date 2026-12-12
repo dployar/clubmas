@@ -14,7 +14,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post('/restablecer-contrasena', {
+    form.post('/reset-password', {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 }
@@ -58,7 +58,7 @@ function submit() {
                     </button>
                 </form>
 
-                <Link href="/ingresar" class="mt-4 inline-block text-sm text-green-800 hover:underline">
+                <Link href="/login" class="mt-4 inline-block text-sm text-green-800 hover:underline">
                     Volver al acceso
                 </Link>
             </div>

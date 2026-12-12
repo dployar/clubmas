@@ -46,8 +46,8 @@ func TestPendingBenefitsAreNotAvailableUntilApproved(t *testing.T) {
 		t.Fatal("un beneficio pendiente no debe estar disponible")
 	}
 
-	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/beneficios/%d/aprobar", benefit.ID), nil).
-		AssertRedirect(fmt.Sprintf("/admin/beneficios/%d", benefit.ID))
+	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/benefits/%d/approve", benefit.ID), nil).
+		AssertRedirect(fmt.Sprintf("/admin/benefits/%d", benefit.ID))
 
 	fresh, err := model.Fresh(client.Context(), &benefit)
 	if err != nil {
@@ -66,8 +66,8 @@ func TestPendingBenefitsAreNotAvailableUntilApproved(t *testing.T) {
 		t.Fatal("el beneficio aprobado debe estar disponible")
 	}
 
-	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/beneficios/%d/suspender", benefit.ID), nil).
-		AssertRedirect(fmt.Sprintf("/admin/beneficios/%d", benefit.ID))
+	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/benefits/%d/suspend", benefit.ID), nil).
+		AssertRedirect(fmt.Sprintf("/admin/benefits/%d", benefit.ID))
 
 	suspended, err := model.Fresh(client.Context(), &benefit)
 	if err != nil {

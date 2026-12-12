@@ -16,24 +16,24 @@ const password = useForm({
 });
 
 function saveProfile() {
-    profile.put('/app/perfil', {
+    profile.put('/app/profile', {
         preserveScroll: true,
     });
 }
 
 function savePassword() {
-    password.put('/app/perfil/contrasena', {
+    password.put('/app/profile/password', {
         preserveScroll: true,
         onFinish: () => password.reset(),
     });
 }
 
 function closeSession(id: string) {
-    router.post(`/app/sesiones/${id}/cerrar`, {}, { preserveScroll: true });
+    router.post(`/app/sessions/${id}/logout`, {}, { preserveScroll: true });
 }
 
 function signOut() {
-    router.post('/salir');
+    router.post('/logout');
 }
 
 function formatDate(value: string): string {

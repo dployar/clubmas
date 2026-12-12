@@ -9,11 +9,11 @@ const form = useForm({});
 const logout = useForm({});
 
 function resend() {
-    form.post('/reenviar-verificacion');
+    form.post('/email/verification-notification');
 }
 
 function signOut() {
-    logout.post('/salir');
+    logout.post('/logout');
 }
 </script>
 

@@ -6,7 +6,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post('/recuperar-contrasena');
+    form.post('/forgot-password');
 }
 </script>
 
@@ -33,7 +33,7 @@ function submit() {
                     </button>
                 </form>
 
-                <Link href="/ingresar" class="mt-4 inline-block text-sm text-green-800 hover:underline">
+                <Link href="/login" class="mt-4 inline-block text-sm text-green-800 hover:underline">
                     Volver al acceso
                 </Link>
             </div>

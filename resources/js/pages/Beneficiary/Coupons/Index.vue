@@ -39,14 +39,14 @@ const statusClasses: Record<string, string> = {
             <h1 class="text-2xl font-bold text-green-800">Mis cupones</h1>
 
             <nav class="flex gap-2 overflow-x-auto pb-1 text-sm">
-                <Link v-for="tab in tabs" :key="tab.value" :href="`/app/cupones${tab.value ? `?estado=${tab.value}` : ''}`"
+                <Link v-for="tab in tabs" :key="tab.value" :href="`/app/coupons${tab.value ? `?estado=${tab.value}` : ''}`"
                     :class="['whitespace-nowrap rounded-full px-4 py-2', filter === tab.value ? 'bg-green-800 text-white' : 'bg-white text-gray-700 hover:bg-green-50']">
                     {{ tab.label }}
                 </Link>
             </nav>
 
             <div v-if="coupons.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Link v-for="coupon in coupons" :key="coupon.id" :href="`/app/cupones/${coupon.id}`"
+                <Link v-for="coupon in coupons" :key="coupon.id" :href="`/app/coupons/${coupon.id}`"
                     class="rounded-lg bg-white p-4 shadow hover:shadow-md">
                     <div class="flex items-start justify-between gap-2">
                         <p class="font-semibold text-gray-900">{{ coupon.benefit?.title || 'Cupón' }}</p>

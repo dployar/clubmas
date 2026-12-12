@@ -8,7 +8,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post('/ingresar', {
+    form.post('/login', {
         onFinish: () => form.reset('password'),
     });
 }
@@ -48,7 +48,7 @@ function submit() {
                 </form>
 
                 <div class="mt-4 flex justify-between text-sm">
-                    <Link href="/recuperar-contrasena" class="text-green-800 hover:underline">Olvidé mi contraseña</Link>
+                    <Link href="/forgot-password" class="text-green-800 hover:underline">Olvidé mi contraseña</Link>
                     <Link href="/" class="text-gray-600 hover:underline">Volver al inicio</Link>
                 </div>
             </div>

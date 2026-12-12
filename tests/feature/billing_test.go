@@ -37,7 +37,7 @@ func TestExpiredSubscriptionBlocksCouponIssue(t *testing.T) {
 	benefit := createBenefit(t, client, merchant, category, "Beneficio bloqueado", models.BenefitPercentage, models.BenefitPublished, now.Add(-time.Hour), now.Add(time.Hour))
 
 	client.ActingAs(&user).
-		Post(fmt.Sprintf("/app/beneficios/%d/obtener", benefit.ID), nil).
+		Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
 		AssertInvalid("benefit")
 
 	count, err := model.Query[models.Coupon]().WhereEq("benefit_id", benefit.ID).Count(client.Context())

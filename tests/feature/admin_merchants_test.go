@@ -22,24 +22,24 @@ func TestSuperadminCanCreateAMerchantWithABranchAndOperator(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&admin).Post("/admin/comercios", url.Values{
+	client.ActingAs(&admin).Post("/admin/merchants", url.Values{
 		"name":        {"Lavadero Demo"},
 		"slug":        {"lavadero-demo"},
 		"description": {"Lavadero de demostración"},
 		"status":      {"active"},
-	}).AssertRedirectContains("/admin/comercios/")
+	}).AssertRedirectContains("/admin/merchants/")
 
 	merchant, err := model.Query[models.Merchant]().WhereEq("slug", "lavadero-demo").First(client.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/comercios/%d/sucursales", merchant.ID), url.Values{
+	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/merchants/%d/branches", merchant.ID), url.Values{
 		"name":            {"Central"},
 		"address":         {"Av. Siempre 100"},
 		"city":            {"Asunción"},
 		"weekly_schedule": {`{"lunes":"08:00-18:00"}`},
-	}).AssertRedirect(fmt.Sprintf("/admin/comercios/%d", merchant.ID))
+	}).AssertRedirect(fmt.Sprintf("/admin/merchants/%d", merchant.ID))
 
 	count, err := model.Query[models.MerchantBranch]().WhereEq("merchant_id", merchant.ID).Count(client.Context())
 	if err != nil {
@@ -49,10 +49,10 @@ func TestSuperadminCanCreateAMerchantWithABranchAndOperator(t *testing.T) {
 		t.Fatalf("sucursales = %d, se esperaba 1", count)
 	}
 
-	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/comercios/%d/usuarios", merchant.ID), url.Values{
+	client.ActingAs(&admin).Post(fmt.Sprintf("/admin/merchants/%d/users", merchant.ID), url.Values{
 		"email": {operator.Email},
 		"role":  {"merchant_operator"},
-	}).AssertRedirect(fmt.Sprintf("/admin/comercios/%d", merchant.ID))
+	}).AssertRedirect(fmt.Sprintf("/admin/merchants/%d", merchant.ID))
 
 	assigned, err := model.Query[models.UserRole]().
 		WhereEq("user_id", operator.ID).
@@ -70,5 +70,5 @@ func TestNonSuperadminCannotManageMerchants(t *testing.T) {
 	client := tests.New(t)
 	user := client.Create(factories.User)
 
-	client.ActingAs(&user).Get("/admin/comercios").AssertForbidden()
+	client.ActingAs(&user).Get("/admin/merchants").AssertForbidden()
 }

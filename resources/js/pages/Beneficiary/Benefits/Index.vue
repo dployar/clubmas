@@ -27,7 +27,7 @@ const typeLabels: Record<string, string> = {
         <main class="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
             <h1 class="text-2xl font-bold text-green-800">Beneficios</h1>
 
-            <form method="get" action="/app/beneficios" class="grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-3">
+            <form method="get" action="/app/benefits" class="grid gap-3 rounded-lg bg-white p-4 shadow sm:grid-cols-2 lg:grid-cols-3">
                 <input name="q" :value="filters.q" type="search" placeholder="Buscar por nombre"
                     class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
                 <select name="categoria" :value="filters.categoria" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
@@ -56,7 +56,7 @@ const typeLabels: Record<string, string> = {
             </form>
 
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/beneficios/${benefit.id}`"
+                <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
                     class="rounded-lg bg-white p-4 shadow hover:shadow-md">
                     <div class="flex items-start justify-between gap-2">
                         <p class="text-xs uppercase tracking-wide text-green-700">{{ benefit.category?.name || 'Beneficio' }}</p>

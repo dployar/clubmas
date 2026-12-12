@@ -66,10 +66,10 @@ const form = useForm({
 
 function submit() {
     if (props.benefit) {
-        form.put(`/comercio/beneficios/${props.benefit.id}`);
+        form.put(`/merchant/benefits/${props.benefit.id}`);
         return;
     }
-    form.post('/comercio/beneficios');
+    form.post('/merchant/benefits');
 }
 </script>
 
@@ -78,7 +78,7 @@ function submit() {
         <div class="mx-auto max-w-3xl space-y-4">
             <div class="flex items-center justify-between">
                 <h1 class="text-2xl font-bold text-green-800">{{ benefit ? 'Editar beneficio' : 'Nuevo beneficio' }}</h1>
-                <Link href="/comercio/beneficios" class="text-sm text-green-800 hover:underline">Volver</Link>
+                <Link href="/merchant/benefits" class="text-sm text-green-800 hover:underline">Volver</Link>
             </div>
             <p class="rounded bg-amber-50 px-4 py-3 text-sm text-amber-800">
                 Todo beneficio creado o editado queda pendiente de aprobación de Club Más y oculto del catálogo hasta publicarse.

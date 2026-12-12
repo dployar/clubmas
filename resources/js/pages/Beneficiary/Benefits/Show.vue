@@ -21,28 +21,28 @@ const typeLabels: Record<string, string> = {
 
 function toggleFavorite() {
     if (props.isFavorite) {
-        router.delete(`/app/favoritos/${props.benefit.id}`, { preserveScroll: true });
+        router.delete(`/app/favorites/${props.benefit.id}`, { preserveScroll: true });
         return;
     }
-    router.post(`/app/favoritos/${props.benefit.id}`, {}, { preserveScroll: true });
+    router.post(`/app/favorites/${props.benefit.id}`, {}, { preserveScroll: true });
 }
 
 function obtain() {
-    router.post(`/app/beneficios/${props.benefit.id}/obtener`);
+    router.post(`/app/benefits/${props.benefit.id}/claim`);
 }
 </script>
 
 <template>
     <BeneficiaryLayout>
         <main class="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
-            <Link href="/app/beneficios" class="text-sm text-green-800 hover:underline">← Volver al catálogo</Link>
+            <Link href="/app/benefits" class="text-sm text-green-800 hover:underline">← Volver al catálogo</Link>
 
             <article class="rounded-lg bg-white p-6 shadow">
                 <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <p class="text-xs uppercase tracking-wide text-green-700">{{ benefit.category?.name || 'Beneficio' }}</p>
                         <h1 class="mt-1 text-2xl font-bold text-gray-900">{{ benefit.title }}</h1>
-                        <Link v-if="benefit.merchant" :href="`/app/comercios/${benefit.merchant.id}`" class="text-sm font-medium text-green-800 hover:underline">
+                        <Link v-if="benefit.merchant" :href="`/app/merchants/${benefit.merchant.id}`" class="text-sm font-medium text-green-800 hover:underline">
                             {{ benefit.merchant.name }}
                         </Link>
                     </div>

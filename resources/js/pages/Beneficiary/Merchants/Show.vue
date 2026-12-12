@@ -14,7 +14,7 @@ defineProps<{
 <template>
     <BeneficiaryLayout>
         <main class="mx-auto max-w-4xl space-y-4 px-4 py-6 sm:px-6">
-            <Link href="/app/beneficios" class="text-sm text-green-800 hover:underline">← Volver al catálogo</Link>
+            <Link href="/app/benefits" class="text-sm text-green-800 hover:underline">← Volver al catálogo</Link>
 
             <header class="rounded-lg bg-white p-6 shadow">
                 <div class="flex items-center gap-4">
@@ -49,7 +49,7 @@ defineProps<{
             <section class="rounded-lg bg-white p-6 shadow">
                 <h2 class="text-lg font-semibold text-gray-900">Beneficios disponibles</h2>
                 <div v-if="benefits.length" class="mt-3 grid gap-3 sm:grid-cols-2">
-                    <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/beneficios/${benefit.id}`"
+                    <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
                         class="rounded border p-4 hover:border-green-700">
                         <p class="font-medium text-gray-900">{{ benefit.title }}</p>
                         <p class="mt-1 line-clamp-2 text-sm text-gray-600">{{ benefit.description }}</p>

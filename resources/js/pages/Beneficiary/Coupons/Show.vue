@@ -14,14 +14,14 @@ const statusLabels: Record<string, string> = {
 };
 
 function cancel() {
-    router.post(`/app/cupones/${props.coupon.id}/cancelar`);
+    router.post(`/app/coupons/${props.coupon.id}/cancel`);
 }
 </script>
 
 <template>
     <BeneficiaryLayout>
         <main class="mx-auto max-w-2xl space-y-4 px-4 py-6 sm:px-6">
-            <Link href="/app/cupones" class="text-sm text-green-800 hover:underline">← Volver a Mis cupones</Link>
+            <Link href="/app/coupons" class="text-sm text-green-800 hover:underline">← Volver a Mis cupones</Link>
 
             <article class="rounded-lg bg-white p-6 shadow">
                 <div class="flex items-start justify-between gap-3">

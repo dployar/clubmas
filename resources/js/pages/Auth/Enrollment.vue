@@ -13,7 +13,7 @@ const form = useForm({
 });
 
 function submit() {
-    form.post(`/afiliar/${props.token}`);
+    form.post(`/enroll/${props.token}`);
 }
 </script>
 

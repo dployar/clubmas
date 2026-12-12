@@ -12,11 +12,11 @@ function onFile(event: Event, form: typeof upload) {
 }
 
 function submitImport() {
-    upload.post('/empresa/beneficiarios/importar', { forceFormData: true });
+    upload.post('/organization/members/import', { forceFormData: true });
 }
 
 function submitDeactivate() {
-    deactivate.post('/empresa/beneficiarios/baja-masiva', { forceFormData: true });
+    deactivate.post('/organization/members/bulk-deactivate', { forceFormData: true });
 }
 </script>
 
@@ -28,7 +28,7 @@ function submitDeactivate() {
                     <h1 class="text-2xl font-bold text-green-800">Importar beneficiarios</h1>
                     <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
                 </div>
-                <Link href="/empresa/beneficiarios" class="text-sm text-green-800 hover:underline">Volver</Link>
+                <Link href="/organization/members" class="text-sm text-green-800 hover:underline">Volver</Link>
             </div>
 
             <form class="space-y-4 rounded-lg bg-white p-6 shadow" @submit.prevent="submitImport">

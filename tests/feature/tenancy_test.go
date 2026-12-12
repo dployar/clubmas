@@ -28,7 +28,7 @@ func TestOrganizationAdminCannotManageAnotherInstitution(t *testing.T) {
 	}
 
 	client.ActingAs(&adminA).
-		Post(fmt.Sprintf("/empresa/beneficiarios/%d/suspender", membershipB.ID), nil).
+		Post(fmt.Sprintf("/organization/members/%d/suspend", membershipB.ID), nil).
 		AssertNotFound()
 
 	fresh, err := model.Fresh(client.Context(), &membershipB)

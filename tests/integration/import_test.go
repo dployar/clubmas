@@ -42,7 +42,7 @@ func TestCSVImportPreviewReportsRowErrors(t *testing.T) {
 		"existente@example.com,Existente",
 	}, "\n")
 
-	client.ActingAs(&admin).Upload("/empresa/beneficiarios/importar", nil, webtest.File{
+	client.ActingAs(&admin).Upload("/organization/members/import", nil, webtest.File{
 		Field:   "file",
 		Name:    "beneficiarios.csv",
 		Content: []byte(content),
@@ -75,7 +75,7 @@ func TestExcelImportPreview(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.ActingAs(&admin).Upload("/empresa/beneficiarios/importar", nil, webtest.File{
+	client.ActingAs(&admin).Upload("/organization/members/import", nil, webtest.File{
 		Field:   "file",
 		Name:    "beneficiarios.xlsx",
 		Content: buffer.Bytes(),

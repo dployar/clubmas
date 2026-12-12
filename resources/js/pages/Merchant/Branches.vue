@@ -35,17 +35,17 @@ const edits = reactive<Record<number, { name: string; address: string; city: str
 );
 
 function createBranch() {
-    form.post('/comercio/sucursales', {
+    form.post('/merchant/branches', {
         onSuccess: () => form.reset(),
     });
 }
 
 function updateBranch(id: number) {
-    router.put(`/comercio/sucursales/${id}`, edits[id]);
+    router.put(`/merchant/branches/${id}`, edits[id]);
 }
 
 function removeBranch(id: number) {
-    router.delete(`/comercio/sucursales/${id}`);
+    router.delete(`/merchant/branches/${id}`);
 }
 </script>
 
@@ -57,7 +57,7 @@ function removeBranch(id: number) {
                     <h1 class="text-2xl font-bold text-green-800">Sucursales</h1>
                     <p class="text-sm text-gray-600">{{ merchant.name }}</p>
                 </div>
-                <Link href="/comercio/perfil" class="text-sm text-green-800 hover:underline">Volver al perfil</Link>
+                <Link href="/merchant/profile" class="text-sm text-green-800 hover:underline">Volver al perfil</Link>
             </div>
 
             <section class="space-y-3">

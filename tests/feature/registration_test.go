@@ -16,7 +16,7 @@ import (
 func TestRegistrationRequiresAValidInvitation(t *testing.T) {
 	client := tests.New(t)
 
-	client.From("/registro/token-invalido").Post("/registro", url.Values{
+	client.From("/register/token-invalido").Post("/register", url.Values{
 		"token":                 {"token-invalido"},
 		"name":                  {"Ana"},
 		"email":                 {"ana@example.com"},
@@ -42,13 +42,13 @@ func TestUsersCanRegisterWithAnInvitation(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.From("/registro/token-valido").Post("/registro", url.Values{
+	client.From("/register/token-valido").Post("/register", url.Values{
 		"token":                 {"token-valido"},
 		"name":                  {"Nueva Persona"},
 		"email":                 {"nueva@example.com"},
 		"password":              {"secreto123"},
 		"password_confirmation": {"secreto123"},
-	}).AssertRedirect("/verificar-correo").
+	}).AssertRedirect("/verify-email").
 		AssertAuthenticated()
 }
 
@@ -68,7 +68,7 @@ func TestExpiredInvitationsCannotBeUsed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	client.From("/registro/token-vencido").Post("/registro", url.Values{
+	client.From("/register/token-vencido").Post("/register", url.Values{
 		"token":                 {"token-vencido"},
 		"name":                  {"Tarde"},
 		"email":                 {"tarde@example.com"},

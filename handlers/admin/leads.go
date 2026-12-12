@@ -164,7 +164,7 @@ func LeadsApprove(r *web.Request) *web.Response {
 		if err := mail.To(recipient).Queue(r, mails.MerchantOnboarding{
 			Name:         approval.Lead.ContactName,
 			MerchantName: approval.Merchant.Name,
-			URL:          "/ingresar",
+			URL:          "/login",
 		}); err != nil {
 			return web.Fail(err)
 		}
