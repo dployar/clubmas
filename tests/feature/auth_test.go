@@ -113,3 +113,9 @@ func TestUsersCanLogOut(t *testing.T) {
 		AssertRedirect("/").
 		AssertGuest()
 }
+
+func TestBrandLinkOpensThePublicLanding(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/").AssertOK()
+}
