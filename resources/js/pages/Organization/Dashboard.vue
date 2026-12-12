@@ -2,6 +2,9 @@
 import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import LogoutButton from '../../components/LogoutButton.vue';
+import Avatar from '../../components/Avatar.vue';
+import AvatarField from '../../components/AvatarField.vue';
+import type { AvatarProps } from '../../types/avatar';
 
 interface Organization {
     id: number;
@@ -21,6 +24,7 @@ defineProps<{
     subscription: { id: number; status: string };
     subscriptionStatus: string;
     nextBillingDate: string;
+    avatar: AvatarProps | null;
 }>();
 
 const statusLabel: Record<string, string> = {
@@ -36,10 +40,14 @@ defineOptions({ layout: PortalLayout });
 <template>
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl mx-auto space-y-6">
+            <AvatarField :avatar="avatar" upload-url="/organization/avatar" label="Imagen de la organización" />
             <header class="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div class="flex items-center gap-3">
+                    <Avatar :avatar="avatar" size="md" decorative />
+                    <div>
                     <h1 class="text-2xl font-bold text-green-800">{{ organization.trade_name }}</h1>
                     <p class="text-sm text-gray-600">Panel de la institución · {{ statusLabel[organization.status] || organization.status }}</p>
+                    </div>
                 </div>
                 <nav class="flex flex-wrap gap-2 text-sm">
                     <Link href="/organization/members" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Beneficiarios</Link>

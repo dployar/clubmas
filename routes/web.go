@@ -71,6 +71,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 			route.Get("/app/profile", authhandlers.ShowProfile)
 			route.Put("/app/profile", authhandlers.UpdateProfileHandler)
+			route.Post("/app/profile/avatar", authhandlers.AvatarStore)
+			route.Delete("/app/profile/avatar", authhandlers.AvatarDestroy)
 			route.Put("/app/profile/password", authhandlers.UpdatePasswordHandler)
 			route.Post("/app/sessions/{session}/logout", authhandlers.DestroySession)
 
@@ -117,6 +119,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Get("/subscription", orghandlers.Subscription).Name("subscription")
 	organization.Get("/reports", orghandlers.Reports).Name("reports")
 
+	organization.Post("/avatar", orghandlers.AvatarStore).Name("avatar.store")
+	organization.Delete("/avatar", orghandlers.AvatarDestroy).Name("avatar.destroy")
+
 	merchantPortal := route.
 		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.MerchantMember)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
@@ -137,6 +142,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	merchantPortal.Get("/profile", merchanthandlers.ProfileShow).Name("profile")
 	merchantPortal.Put("/profile", merchanthandlers.ProfileUpdate).Name("profile.update")
+	merchantPortal.Post("/avatar", merchanthandlers.AvatarStore).Name("avatar.store")
+	merchantPortal.Delete("/avatar", merchanthandlers.AvatarDestroy).Name("avatar.destroy")
 	merchantPortal.Get("/branches", merchanthandlers.BranchesIndex).Name("branches.index")
 	merchantPortal.Post("/branches", merchanthandlers.BranchesStore).Name("branches.store")
 	merchantPortal.Put("/branches/{branch}", merchanthandlers.BranchesUpdate).Name("branches.update")
@@ -180,6 +187,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Post("/merchants/{merchant}/branches", adminhandlers.BranchesStore).Name("branches.store")
 	admin.Put("/merchants/{merchant}/branches/{branch}", adminhandlers.BranchesUpdate).Name("branches.update")
 	admin.Delete("/merchants/{merchant}/branches/{branch}", adminhandlers.BranchesDestroy).Name("branches.destroy")
+
+	admin.Post("/organizations/{organization}/avatar", adminhandlers.OrganizationAvatarStore).Name("organizations.avatar.store")
+	admin.Delete("/organizations/{organization}/avatar", adminhandlers.OrganizationAvatarDestroy).Name("organizations.avatar.destroy")
+	admin.Post("/merchants/{merchant}/avatar", adminhandlers.MerchantAvatarStore).Name("merchants.avatar.store")
+	admin.Delete("/merchants/{merchant}/avatar", adminhandlers.MerchantAvatarDestroy).Name("merchants.avatar.destroy")
 
 	admin.Post("/merchants/{merchant}/users", adminhandlers.MerchantUsersStore).Name("merchant-users.store")
 	admin.Delete("/merchants/{merchant}/users/{user}", adminhandlers.MerchantUsersDestroy).Name("merchant-users.destroy")

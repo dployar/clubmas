@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import Avatar from '../components/Avatar.vue';
+import type { AvatarProps } from '../types/avatar';
 
 const page = usePage();
 const current = computed(() => (typeof page.url === 'string' ? page.url.split('?')[0] : ''));
 const user = computed(() => (page.props.auth as { user?: { email: string } } | undefined)?.user);
+const avatar = computed(
+    () => (page.props.auth as { avatar?: AvatarProps } | undefined)?.avatar ?? null,
+);
 
 const links = [
     { href: '/app', label: 'Inicio', icon: '⌂' },
@@ -40,7 +45,10 @@ function signOut(): void {
                 </Link>
             </nav>
             <div class="cm-sidebar-footer">
-                <span v-if="user" class="cm-user-email">{{ user.email }}</span>
+                <div v-if="user" class="flex items-center gap-2">
+                    <Avatar :avatar="avatar" size="sm" decorative />
+                    <span class="cm-user-email">{{ user.email }}</span>
+                </div>
                 <button type="button" class="cm-nav-item" @click="signOut">Cerrar sesión</button>
             </div>
         </aside>

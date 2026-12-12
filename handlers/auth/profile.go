@@ -13,6 +13,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
+	"app/services/avatars"
 )
 
 type UpdateProfile struct {
@@ -52,6 +54,7 @@ func ShowProfile(r *web.Request) *web.Response {
 	return inertia.Render("Beneficiary/Profile", inertia.Props{
 		"user":     user,
 		"sessions": sessions,
+		"avatar":   services.From(r).Avatars().Build(avatars.Target{Kind: avatars.KindUser, ID: user.ID, Name: user.Name}, avatars.PublicIDOf(user.AvatarPublicID)),
 	})
 }
 

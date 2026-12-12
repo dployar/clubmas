@@ -2,6 +2,7 @@
 import { router, useForm } from '@inertiajs/vue3';
 import type { ProfileProps } from '../../types/profile';
 import BeneficiaryLayout from '../../layouts/Beneficiary.vue';
+import AvatarField from '../../components/AvatarField.vue';
 
 const props = defineProps<ProfileProps>();
 
@@ -9,6 +10,7 @@ const profile = useForm({
     name: props.user.name,
     email: props.user.email,
 });
+
 
 const password = useForm({
     current_password: '',
@@ -51,6 +53,8 @@ defineOptions({ layout: BeneficiaryLayout });
                 <h1 class="text-2xl font-bold text-green-800">Mi perfil</h1>
                 <button type="button" class="text-sm text-gray-600 hover:underline" @click="signOut">Cerrar sesión</button>
             </div>
+
+            <AvatarField :avatar="props.avatar" upload-url="/app/profile/avatar" label="Foto de perfil" />
 
             <section class="bg-white shadow rounded-lg p-6">
                 <h2 class="text-lg font-semibold text-gray-900">Datos personales</h2>

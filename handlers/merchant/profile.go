@@ -14,6 +14,8 @@ import (
 
 	"app/models"
 	"app/policies"
+	"app/services"
+	"app/services/avatars"
 	"app/services/merchants"
 	"app/services/tenancy"
 )
@@ -78,6 +80,11 @@ func ProfileShow(r *web.Request) *web.Response {
 	return renderWithCapabilities(r, "Merchant/Profile", merchant, inertia.Props{
 		"merchant":  merchant,
 		"operators": operators,
+		"avatar": services.From(r).Avatars().Build(avatars.Target{
+			Kind: avatars.KindMerchant,
+			ID:   merchant.ID,
+			Name: merchant.Name,
+		}, avatars.PublicIDOf(merchant.AvatarPublicID)),
 	})
 }
 
