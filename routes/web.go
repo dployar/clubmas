@@ -44,6 +44,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/reset-password/{token}", authhandlers.ShowResetPassword).Name("password.reset")
 		route.Post("/reset-password", authhandlers.ResetPassword)
 
+		route.Get("/register", authhandlers.ShowRegister).Name("register")
 		route.Get("/register/{token}", authhandlers.ShowRegistration).Name("register.invitation")
 		route.Post("/register", authhandlers.StoreRegistration).Name("register.store")
 	})

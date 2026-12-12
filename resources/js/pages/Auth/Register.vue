@@ -25,6 +25,18 @@ function submit() {
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-md mx-auto">
             <div class="bg-white shadow rounded-lg p-6">
+                <div v-if="!token">
+                    <h1 class="text-xl font-bold text-green-800">Registro por invitación</h1>
+                    <p class="mt-1 text-sm text-gray-600">
+                        El registro en Club Más es solo por invitación. Revisá el enlace de tu correo de invitación o
+                        iniciá sesión si ya tenés cuenta.
+                    </p>
+                    <Link href="/login" class="mt-6 inline-block rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">
+                        Ir a iniciar sesión
+                    </Link>
+                </div>
+
+                <template v-else>
                 <h1 class="text-xl font-bold text-green-800">Crear cuenta</h1>
                 <p class="mt-1 text-sm text-gray-600">Fuiste invitado a Club Más. Completá tus datos para empezar.</p>
 
@@ -71,6 +83,7 @@ function submit() {
                 <Link href="/login" class="mt-4 inline-block text-sm text-green-800 hover:underline">
                     Ya tengo cuenta
                 </Link>
+                </template>
             </div>
         </div>
     </main>

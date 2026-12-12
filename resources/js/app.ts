@@ -9,8 +9,8 @@ void createInertiaApp({
         color: '#1a7a3d',
     },
     resolve: (name) => {
-        const pages = import.meta.glob<{ default: DefineComponent }>('../js/pages/**/*.vue', { eager: true });
-        const page = pages[`../js/pages/${name}.vue`];
+        const pages = import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue', { eager: true });
+        const page = pages[`./pages/${name}.vue`];
         if (!page) {
             throw new Error(`La página Inertia "${name}" no existe.`);
         }

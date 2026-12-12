@@ -49,6 +49,13 @@ func ShowRegistration(r *web.Request) *web.Response {
 	})
 }
 
+func ShowRegister(r *web.Request) *web.Response {
+	return inertia.Render("Auth/Register", inertia.Props{
+		"token": "",
+		"email": "",
+	})
+}
+
 func StoreRegistration(r *web.Request) *web.Response {
 	form, err := r.Validate[Register]()
 	if err != nil {

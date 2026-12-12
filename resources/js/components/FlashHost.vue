@@ -3,7 +3,10 @@ import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
 const page = usePage();
-const status = computed(() => (typeof page.props.status === 'string' ? page.props.status : ''));
+const status = computed(() => {
+    const value = (page.props as Record<string, unknown> | undefined)?.status;
+    return typeof value === 'string' ? value : '';
+});
 </script>
 
 <template>
