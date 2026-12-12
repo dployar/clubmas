@@ -3,8 +3,9 @@ package models
 import "time"
 
 const (
-	BillingPeriodOpen   = "open"
-	BillingPeriodClosed = "closed"
+	BillingPeriodOpen          = "open"
+	BillingPeriodPendingReview = "pending_review"
+	BillingPeriodClosed        = "closed"
 )
 
 type BillingPeriod struct {

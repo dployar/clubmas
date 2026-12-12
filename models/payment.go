@@ -14,6 +14,7 @@ type Payment struct {
 	Amount          int64     `json:"amount"`
 	PaidOn          time.Time `json:"paid_on"`
 	Method          string    `json:"method"`
+	Reference       *string   `json:"reference"`
 	ReceiptPath     *string   `json:"receipt_path"`
 	RegisteredBy    int64     `json:"registered_by"`
 	CreatedAt       time.Time `json:"created_at"`

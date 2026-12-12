@@ -11,9 +11,9 @@ import (
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	"go.laravel.com/schema"
 
 	"app/models"
+	"app/services/access"
 )
 
 var (
@@ -41,25 +41,25 @@ func Issue(ctx context.Context, benefit *models.Benefit, user *models.User) (*mo
 	var issued *models.Coupon
 
 	err := db.Transaction(ctx, func(ctx context.Context) error {
-		membership, err := model.Query[models.OrganizationMembership]().
+		memberships, err := model.Query[models.OrganizationMembership]().
 			WhereEq("email", user.Email).
 			WhereEq("status", models.MembershipActive).
 			OrderBy("id").
 			LockForUpdate().
-			First(ctx)
-		if db.IsNotFound(err) {
-			return ErrMembershipInactive
-		}
+			Get(ctx)
 		if err != nil {
 			return err
+		}
+		if len(memberships) == 0 {
+			return ErrMembershipInactive
 		}
 
 		now := date.Now(ctx)
-		enabled, err := subscriptionEnabled(ctx, membership.OrganizationID, now)
+		membership, err := access.PickEnabled(ctx, memberships, now)
 		if err != nil {
 			return err
 		}
-		if !enabled {
+		if membership == nil {
 			return ErrSubscriptionInactive
 		}
 
@@ -178,35 +178,6 @@ func newCoupon(ctx context.Context, membershipID, benefitID int64, validHours in
 	}
 
 	return nil, errors.New("no se pudo generar un código único")
-}
-
-func subscriptionEnabled(ctx context.Context, organizationID int64, now time.Time) (bool, error) {
-	hasTable, err := schema.HasTable(ctx, "subscriptions")
-	if err != nil || !hasTable {
-		return true, err
-	}
-
-	subscription, err := db.Table("subscriptions").
-		WhereEq("organization_id", organizationID).
-		First[struct {
-		Status                 string     `db:"status"`
-		TrialEndsAt            *time.Time `db:"trial_ends_at"`
-		CommercialAcceptanceAt *time.Time `db:"commercial_acceptance_at"`
-	}](ctx)
-	if db.IsNotFound(err) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-
-	if subscription.Status == "trialing" &&
-		subscription.TrialEndsAt != nil && subscription.TrialEndsAt.Before(now) &&
-		subscription.CommercialAcceptanceAt == nil {
-		return false, nil
-	}
-
-	return subscription.Status == "trialing" || subscription.Status == "active", nil
 }
 
 func startOfLocalDay(now time.Time) (time.Time, error) {

@@ -64,22 +64,69 @@ func EnableTrial(ctx context.Context, subscription *models.Subscription, actor *
 	return audit(ctx, actor, "subscription.trial_started", subscription.ID, ip)
 }
 
-// AcceptCommercial registra la aceptación comercial y activa la suscripción.
+// AcceptCommercial registra la aceptación comercial, la tarifa acordada y el
+// inicio del primer período pago.
 func AcceptCommercial(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
 	if !subscription.CanTransitionTo(models.SubscriptionActive) {
 		return ErrInvalidTransition
 	}
 
 	now := date.Now(ctx)
+
+	kind := ""
+	program, err := model.Query[models.BenefitProgram]().
+		WhereEq("organization_id", subscription.OrganizationID).
+		OrderBy("id").
+		First(ctx)
+	if err == nil {
+		kind = program.Kind
+	} else if !db.IsNotFound(err) {
+		return err
+	}
+
+	price, err := PricePerMember(ctx, subscription.OrganizationID, kind, now)
+	if err != nil {
+		return err
+	}
+
+	billingStart := FirstBillingStart(subscription.CutoffDay, subscription.TrialEndsAt, now)
+
 	if err := model.Update(ctx, subscription, db.Values{
-		"status":                   models.SubscriptionActive,
-		"commercial_acceptance_at": now,
-		"accepted_by":              actor.ID,
+		"status":                    models.SubscriptionActive,
+		"commercial_acceptance_at":  now,
+		"accepted_by":               actor.ID,
+		"accepted_price_per_member": price,
+		"billing_starts_on":         billingStart,
 	}); err != nil {
 		return err
 	}
 
 	return audit(ctx, actor, "subscription.commercial_accepted", subscription.ID, ip)
+}
+
+// FirstBillingStart devuelve el primer día de corte que inicia el primer período
+// pago. Si la aceptación es temprana, es el primer corte igual o posterior al fin
+// de la prueba; si es tardía, el siguiente corte estrictamente posterior a la
+// aceptación. No hay prorrateo ni cobro retroactivo.
+func FirstBillingStart(cutoffDay int, trialEndsAt *time.Time, acceptedAt time.Time) time.Time {
+	reference := acceptedAt
+	late := true
+	if trialEndsAt != nil && !acceptedAt.After(*trialEndsAt) {
+		reference = *trialEndsAt
+		late = false
+	}
+
+	start, _ := periodWindow(cutoffDay, reference)
+
+	if late {
+		if !start.After(reference) {
+			start = start.AddDate(0, 1, 0)
+		}
+	} else if start.Before(reference) {
+		start = start.AddDate(0, 1, 0)
+	}
+
+	return start
 }
 
 // Suspend bloquea temporalmente una suscripción.
