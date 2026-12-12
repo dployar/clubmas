@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 
@@ -47,6 +48,8 @@ function updateBranch(id: number) {
 function removeBranch(id: number) {
     router.delete(`/merchant/branches/${id}`);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

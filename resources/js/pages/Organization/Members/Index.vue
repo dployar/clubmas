@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
@@ -34,6 +35,8 @@ function filter() {
 function act(id: number, action: string) {
     router.post(`/organization/members/${id}/${action}`);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

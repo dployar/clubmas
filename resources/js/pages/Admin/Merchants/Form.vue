@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 interface Merchant {
@@ -32,6 +33,8 @@ function submit() {
         form.post('/admin/merchants', { forceFormData: true });
     }
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

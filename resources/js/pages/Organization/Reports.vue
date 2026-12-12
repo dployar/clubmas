@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link } from '@inertiajs/vue3';
 
 interface CategoryStat {
@@ -33,6 +34,8 @@ defineProps<{
 function formatGs(amount: number): string {
     return `Gs. ${amount.toLocaleString('es-PY')}`;
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

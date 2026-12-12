@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 
 interface Branch {
@@ -66,6 +67,8 @@ function removeUser(user: AssignedUser) {
         router.delete(`/admin/merchants/${props.merchant.id}/users/${user.user_id}`, { preserveScroll: true });
     }
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

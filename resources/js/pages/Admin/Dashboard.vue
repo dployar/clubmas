@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import LogoutButton from '../../components/LogoutButton.vue';
+import PortalLayout from '../../layouts/PortalLayout.vue';
 
 interface PlatformMetrics {
     affiliated_organizations: number;
@@ -29,51 +28,56 @@ const cards = [
     { key: 'coupons_used', label: 'Cupones utilizados' },
 ] as const;
 
-const links = [
+const quickLinks = [
     { href: '/admin/merchants', label: 'Comercios' },
     { href: '/admin/subscriptions', label: 'Suscripciones' },
     { href: '/admin/billing', label: 'Facturación' },
     { href: '/admin/leads', label: 'Solicitudes comerciales' },
     { href: '/admin/content', label: 'Contenido público' },
 ];
+
+function exportReport(): void {
+    window.print();
+}
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-6xl space-y-6">
-            <header class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl font-bold text-green-800">Administración general</h1>
-                <LogoutButton />
-            </header>
-
-            <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <article v-for="card in cards" :key="card.key" class="rounded-lg bg-white p-5 shadow">
-                    <p class="text-sm text-gray-500">{{ card.label }}</p>
-                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ metrics[card.key] }}</p>
-                </article>
-                <article class="rounded-lg bg-white p-5 shadow">
-                    <p class="text-sm text-gray-500">Ingresos recurrentes mensuales</p>
-                    <p class="mt-2 text-2xl font-bold text-green-700">Gs. {{ metrics.monthly_recurring_revenue.toLocaleString('es-PY') }}</p>
-                </article>
-                <article class="rounded-lg bg-white p-5 shadow">
-                    <p class="text-sm text-gray-500">Conversión de pruebas</p>
-                    <p class="mt-2 text-3xl font-bold text-gray-900">{{ metrics.trial_conversion.toFixed(1) }}%</p>
-                </article>
-                <article class="rounded-lg bg-white p-5 shadow">
-                    <p class="text-sm text-gray-500">Cancelaciones empresariales</p>
-                    <p class="mt-2 text-3xl font-bold text-red-700">{{ metrics.organization_cancellations }}</p>
-                </article>
-            </section>
-
-            <section class="rounded-lg bg-white p-6 shadow">
-                <h2 class="text-lg font-semibold text-gray-900">Gestión</h2>
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <Link v-for="link in links" :key="link.href" :href="link.href"
-                        class="rounded border px-4 py-2 text-sm text-gray-700 hover:border-green-700 hover:text-green-800">
-                        {{ link.label }}
-                    </Link>
-                </div>
-            </section>
+    <header class="cm-page-header">
+        <div>
+            <h1 class="cm-title">Administración general</h1>
+            <p class="cm-subtitle">Estado de la plataforma, empresas y comercios</p>
         </div>
-    </main>
+        <button type="button" class="cm-btn" @click="exportReport">Exportar reporte</button>
+    </header>
+
+    <section class="cm-grid" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))">
+        <article v-for="card in cards" :key="card.key" class="cm-stat">
+            <span class="cm-stat-label">{{ card.label }}</span>
+            <span class="cm-stat-value">{{ metrics[card.key] }}</span>
+        </article>
+    </section>
+
+    <section class="cm-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+        <article class="cm-stat">
+            <span class="cm-stat-label">Ingresos recurrentes mensuales</span>
+            <span class="cm-stat-value" style="color: #067647; font-size: 28px">Gs. {{ metrics.monthly_recurring_revenue.toLocaleString('es-PY') }}</span>
+        </article>
+        <article class="cm-stat">
+            <span class="cm-stat-label">Conversión de pruebas</span>
+            <span class="cm-stat-value">{{ metrics.trial_conversion.toFixed(1) }}%</span>
+        </article>
+        <article class="cm-stat">
+            <span class="cm-stat-label">Cancelaciones empresariales</span>
+            <span class="cm-stat-value" style="color: #b42318">{{ metrics.organization_cancellations }}</span>
+        </article>
+    </section>
+
+    <section class="cm-card cm-card-body" style="display: flex; flex-direction: column; gap: 14px">
+        <h2 class="cm-title-sm">Accesos rápidos</h2>
+        <div class="cm-toolbar">
+            <a v-for="link in quickLinks" :key="link.href" :href="link.href" class="cm-btn cm-btn-outline">{{ link.label }}</a>
+        </div>
+    </section>
 </template>

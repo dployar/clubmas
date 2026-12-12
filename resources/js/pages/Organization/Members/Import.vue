@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 defineProps<{ organization: { trade_name: string } }>();
@@ -18,6 +19,8 @@ function submitImport() {
 function submitDeactivate() {
     deactivate.post('/organization/members/bulk-deactivate', { forceFormData: true });
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 
 interface Payment {
     id: number;
@@ -37,7 +38,7 @@ function paid(record: BillingRecord): number {
     return record.payments.reduce((total, payment) => total + payment.amount, 0);
 }
 
-function registerPayment(recordID: number) {
+function registerPayment(recordID: number): void {
     router.post(`/admin/billing/${recordID}/payments`, {
         amount: amounts[recordID] || 0,
         paid_on: paidOn[recordID] || '',
@@ -49,65 +50,67 @@ function registerPayment(recordID: number) {
 function formatGs(amount: number): string {
     return `Gs. ${amount.toLocaleString('es-PY')}`;
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-6xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl font-bold text-green-800">Facturación interna</h1>
-                <a href="/admin/subscriptions" class="text-sm text-green-800 hover:underline">Suscripciones</a>
-            </div>
-            <p class="rounded bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                Estos registros son internos de Club Más y no constituyen facturas tributarias válidas.
-            </p>
-
-            <div v-for="record in props.records" :key="record.id" class="rounded-lg bg-white p-5 shadow">
-                <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                        <p class="font-semibold text-gray-900">{{ record.billing_period?.subscription?.organization?.trade_name || 'Institución' }}</p>
-                        <p class="text-sm text-gray-500">
-                            Período {{ record.billing_period?.starts_on?.slice(0, 10) }} al {{ record.billing_period?.ends_on?.slice(0, 10) }}
-                        </p>
-                    </div>
-                    <div class="text-right text-sm">
-                        <p class="font-medium">{{ formatGs(record.amount) }}</p>
-                        <p :class="paid(record) >= record.amount ? 'text-green-700' : 'text-amber-600'">
-                            {{ paid(record) >= record.amount ? 'Pagado' : 'Pendiente' }} · {{ formatGs(paid(record)) }}
-                        </p>
-                    </div>
-                </div>
-
-                <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-3">
-                    <div><dt class="text-gray-500">Miembros facturables</dt><dd>{{ record.billable_members }}</dd></div>
-                    <div><dt class="text-gray-500">Tarifa aplicada</dt><dd>{{ formatGs(record.price_per_member) }}</dd></div>
-                    <div><dt class="text-gray-500">Tipo</dt><dd>{{ record.is_internal ? 'Registro interno' : 'Externo' }}</dd></div>
-                </dl>
-
-                <div v-if="record.payments.length" class="mt-3 border-t pt-3 text-sm">
-                    <p class="font-medium text-gray-700">Pagos</p>
-                    <ul class="mt-1 space-y-1 text-gray-600">
-                        <li v-for="payment in record.payments" :key="payment.id">
-                            {{ payment.paid_on.slice(0, 10) }} · {{ formatGs(payment.amount) }} · {{ payment.method }}
-                            <span v-if="payment.receipt_path"> · {{ payment.receipt_path }}</span>
-                        </li>
-                    </ul>
-                </div>
-
-                <form class="mt-3 flex flex-wrap gap-2 border-t pt-3" @submit.prevent="registerPayment(record.id)">
-                    <input v-model.number="amounts[record.id]" type="number" min="1" placeholder="Importe" class="w-28 rounded border-gray-300 text-sm" />
-                    <input v-model="paidOn[record.id]" type="date" class="rounded border-gray-300 text-sm" />
-                    <select v-model="methods[record.id]" class="rounded border-gray-300 text-sm">
-                        <option value="transfer">Transferencia</option>
-                        <option value="cash">Efectivo</option>
-                        <option value="other">Otro</option>
-                    </select>
-                    <input v-model="receipts[record.id]" type="text" placeholder="Comprobante" class="w-40 rounded border-gray-300 text-sm" />
-                    <button type="submit" class="rounded bg-green-800 px-4 py-1 text-white">Registrar pago</button>
-                </form>
-            </div>
-
-            <p v-if="props.records.length === 0" class="rounded-lg bg-white p-8 text-center text-gray-500 shadow">No hay registros de facturación.</p>
+    <header class="cm-page-header">
+        <div>
+            <h1 class="cm-title">Facturación interna</h1>
+            <p class="cm-subtitle">Seguimiento de cobros por institución</p>
         </div>
-    </main>
+        <a href="/admin/subscriptions" class="cm-btn cm-btn-outline">Suscripciones</a>
+    </header>
+
+    <p class="cm-alert-warning">
+        Estos registros son internos de Club Más y no constituyen facturas tributarias válidas.
+    </p>
+
+    <article v-for="record in props.records" :key="record.id" class="cm-card" style="padding: 26px 28px; display: flex; flex-direction: column; gap: 22px">
+        <div class="cm-page-header" style="align-items: flex-start">
+            <div>
+                <h2 class="cm-title-sm">{{ record.billing_period?.subscription?.organization?.trade_name || 'Institución' }}</h2>
+                <div class="cm-muted">Período {{ record.billing_period?.starts_on?.slice(0, 10) }} al {{ record.billing_period?.ends_on?.slice(0, 10) }}</div>
+            </div>
+            <div style="text-align: right">
+                <h2 class="cm-title-sm">{{ formatGs(record.amount) }}</h2>
+                <div style="margin-top: 6px">
+                    <span :class="['cm-badge', paid(record) >= record.amount ? 'cm-badge-success' : 'cm-badge-warning']">
+                        {{ paid(record) >= record.amount ? 'Pagado' : 'Pendiente' }} · {{ formatGs(paid(record)) }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <dl class="cm-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 1px solid #EAECF0; padding-top: 18px">
+            <div><dt class="cm-muted">Miembros facturables</dt><dd><strong>{{ record.billable_members }}</strong></dd></div>
+            <div><dt class="cm-muted">Tarifa aplicada</dt><dd><strong>{{ formatGs(record.price_per_member) }}</strong></dd></div>
+            <div><dt class="cm-muted">Tipo</dt><dd><strong>{{ record.is_internal ? 'Registro interno' : 'Externo' }}</strong></dd></div>
+        </dl>
+
+        <div v-if="record.payments.length" style="border-top: 1px solid #EAECF0; padding-top: 18px">
+            <strong>Pagos</strong>
+            <ul style="margin-top: 8px; font-size: 15px; color: #344054">
+                <li v-for="payment in record.payments" :key="payment.id">
+                    {{ payment.paid_on.slice(0, 10) }} · {{ formatGs(payment.amount) }} · {{ payment.method }}
+                    <span v-if="payment.receipt_path"> · {{ payment.receipt_path }}</span>
+                </li>
+            </ul>
+        </div>
+
+        <form class="cm-toolbar" style="border-top: 1px solid #EAECF0; padding-top: 18px" @submit.prevent="registerPayment(record.id)">
+            <input v-model.number="amounts[record.id]" type="number" min="1" placeholder="Importe" class="cm-input" style="max-width: 160px" aria-label="Importe" />
+            <input v-model="paidOn[record.id]" type="date" class="cm-input" style="max-width: 170px" aria-label="Fecha de pago" />
+            <select v-model="methods[record.id]" class="cm-input" style="max-width: 170px" aria-label="Método">
+                <option value="transfer">Transferencia</option>
+                <option value="cash">Efectivo</option>
+                <option value="other">Otro</option>
+            </select>
+            <input v-model="receipts[record.id]" type="text" placeholder="Comprobante" class="cm-input" style="max-width: 200px" aria-label="Comprobante" />
+            <button type="submit" class="cm-btn cm-btn-success">Registrar pago</button>
+        </form>
+    </article>
+
+    <p v-if="props.records.length === 0" class="cm-card cm-empty">No hay registros de facturación.</p>
 </template>

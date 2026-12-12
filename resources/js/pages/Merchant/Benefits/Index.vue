@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { Link, router } from '@inertiajs/vue3';
 import type { Merchant } from '../../types/catalog';
 
@@ -30,6 +31,8 @@ const statusLabels: Record<string, string> = {
 function suspend(id: number) {
     router.post(`/merchant/benefits/${id}/suspend`);
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

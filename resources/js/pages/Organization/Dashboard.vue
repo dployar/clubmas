@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link } from '@inertiajs/vue3';
 import LogoutButton from '../../components/LogoutButton.vue';
 
@@ -28,6 +29,8 @@ const statusLabel: Record<string, string> = {
     suspended: 'Suspendida',
     cancelled: 'Cancelada',
 };
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>

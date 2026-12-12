@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PortalLayout from '../../../layouts/PortalLayout.vue';
 import { useForm } from '@inertiajs/vue3';
 
 interface Branch {
@@ -27,6 +28,8 @@ function submit() {
         form.post(`/admin/merchants/${props.merchant.id}/branches`);
     }
 }
+
+defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
