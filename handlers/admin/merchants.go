@@ -11,6 +11,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
+	"app/services/avatars"
 	"app/services/merchants"
 	"app/services/tenancy"
 )
@@ -122,6 +124,11 @@ func MerchantsShow(r *web.Request) *web.Response {
 		"merchant": merchant,
 		"branches": branches,
 		"users":    assigned,
+		"avatar": services.From(r).Avatars().Build(avatars.Target{
+			Kind: avatars.KindMerchant,
+			ID:   merchant.ID,
+			Name: merchant.Name,
+		}, avatars.PublicIDOf(merchant.AvatarPublicID)),
 	})
 }
 

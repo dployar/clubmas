@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
+	"app/services/avatars"
 	"app/services/benefits"
 	"app/services/site"
 )
@@ -103,7 +105,17 @@ func MerchantShow(r *web.Request) *web.Response {
 		Merchant models.Merchant
 		Branches []models.MerchantBranch
 		Benefits []models.Benefit
-	}{merchant, branches, available})
+		Avatar   avatars.Avatar
+	}{
+		merchant,
+		branches,
+		available,
+		services.From(r).Avatars().Build(avatars.Target{
+			Kind: avatars.KindMerchant,
+			ID:   merchant.ID,
+			Name: merchant.Name,
+		}, avatars.PublicIDOf(merchant.AvatarPublicID)),
+	})
 }
 
 // BenefitShow renderiza la página pública de un beneficio.

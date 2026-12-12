@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
+import Avatar from '../../components/Avatar.vue';
+import AvatarField from '../../components/AvatarField.vue';
+import type { AvatarProps } from '../../types/avatar';
 
 interface Merchant {
     id: number;
@@ -20,6 +23,7 @@ interface Operator {
 const props = defineProps<{
     merchant: Merchant;
     operators: Operator[];
+    avatar: AvatarProps | null;
 }>();
 
 const profile = useForm({
@@ -64,6 +68,7 @@ defineOptions({ layout: PortalLayout });
 
 <template>
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+            <AvatarField :avatar="props.avatar" upload-url="/merchant/avatar" label="Imagen del comercio" />
         <div class="mx-auto max-w-4xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h1 class="text-2xl font-bold text-green-800">Perfil del comercio</h1>

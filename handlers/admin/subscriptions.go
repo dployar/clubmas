@@ -10,6 +10,8 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
+	"app/services/avatars"
 	"app/services/billing"
 )
 
@@ -33,7 +35,17 @@ func SubscriptionsIndex(r *web.Request) *web.Response {
 	rows := make([]map[string]any, 0, len(organizations))
 	for _, organization := range organizations {
 		subscription, ok := byOrganization[organization.ID]
-		row := map[string]any{"organization": organization, "subscription": nil, "status": models.SubscriptionPending, "enabled": false}
+		row := map[string]any{
+			"organization": organization,
+			"subscription": nil,
+			"status":       models.SubscriptionPending,
+			"enabled":      false,
+			"avatar": services.From(r).Avatars().Build(avatars.Target{
+				Kind: avatars.KindOrganization,
+				ID:   organization.ID,
+				Name: organization.TradeName,
+			}, avatars.PublicIDOf(organization.AvatarPublicID)),
+		}
 		if ok {
 			row["subscription"] = subscription
 			row["status"] = subscription.EffectiveStatus(now)

@@ -1,3 +1,5 @@
+import type { AvatarProps } from './avatar';
+
 export interface ProfileUser {
     id: number;
     name: string;
@@ -17,4 +19,5 @@ export interface SessionInfo {
 export interface ProfileProps {
     user: ProfileUser;
     sessions: SessionInfo[];
+    avatar: AvatarProps | null;
 }

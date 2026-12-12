@@ -10,6 +10,8 @@ import (
 
 	"app/models"
 	"app/policies"
+	"app/services"
+	"app/services/avatars"
 	"app/services/billing"
 	"app/services/tenancy"
 )
@@ -94,7 +96,14 @@ func Dashboard(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	avatar := services.From(r).Avatars().Build(avatars.Target{
+		Kind: avatars.KindOrganization,
+		ID:   organization.ID,
+		Name: organization.TradeName,
+	}, avatars.PublicIDOf(organization.AvatarPublicID))
+
 	return inertia.Render("Organization/Dashboard", inertia.Props{
+		"avatar":             avatar,
 		"organization":       organization,
 		"members":            members,
 		"activeMembers":      activeMembers,

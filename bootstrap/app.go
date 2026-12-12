@@ -20,6 +20,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/services/avatars"
 )
 
 func Options() laravel.Options {
@@ -66,9 +67,29 @@ func Options() laravel.Options {
 }
 
 func share(r *web.Request) (inertia.Props, error) {
+	user := models.CurrentUser(r.Context())
+
+	avatar := avatars.Avatar{}
+	if user != nil {
+		avatar = services.From(r).Avatars().Build(avatars.Target{
+			Kind: avatars.KindUser,
+			ID:   user.ID,
+			Name: user.Name,
+		}, publicIDOf(user.AvatarPublicID))
+	}
+
 	return inertia.Props{
-		"name":      config.From(r).App.Name,
-		"status":    r.Session().Get("status"),
-		"auth.user": models.CurrentUser(r),
+		"name":        config.From(r).App.Name,
+		"status":      r.Session().Get("status"),
+		"auth.user":   user,
+		"auth.avatar": avatar,
 	}, nil
+}
+
+func publicIDOf(value *string) string {
+	if value == nil {
+		return ""
+	}
+
+	return *value
 }
