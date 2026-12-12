@@ -20,6 +20,11 @@ import (
 // empresa con suscripción y beneficiarios, comercios con beneficios, cupones,
 // canjes, facturación y una solicitud comercial.
 func Demo(ctx context.Context) error {
+	// En producción no se crean cuentas de demostración ni se verifican.
+	if isProduction(ctx) {
+		return nil
+	}
+
 	now := date.Now(ctx)
 
 	admin, err := demoUser(ctx, "Superadministrador", "admin@clubmas.test", true)

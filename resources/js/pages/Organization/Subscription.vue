@@ -8,6 +8,8 @@ interface Subscription {
     trial_started_at: string | null;
     trial_ends_at: string | null;
     commercial_acceptance_at: string | null;
+    accepted_price_per_member: number | null;
+    billing_starts_on: string | null;
     cutoff_day: number;
 }
 
@@ -28,6 +30,7 @@ defineProps<{
     price: number;
     period: { starts_on: string; ends_on: string; status: string } | null;
     records: BillingRecord[];
+    paymentStatuses: Record<number, string>;
 }>();
 
 const statusLabels: Record<string, string> = {
@@ -37,6 +40,12 @@ const statusLabels: Record<string, string> = {
     expired: 'Vencida',
     suspended: 'Suspendida',
     cancelled: 'Cancelada',
+};
+
+const paymentLabels: Record<string, string> = {
+    pending: 'Pendiente',
+    partial: 'Parcial',
+    paid: 'Pagado',
 };
 
 function formatGs(amount: number): string {
@@ -80,6 +89,18 @@ defineOptions({ layout: PortalLayout });
                         {{ subscription.trial_ends_at ? new Date(subscription.trial_ends_at).toLocaleDateString('es-PY') : '—' }}
                     </p>
                 </div>
+                <div>
+                    <p class="text-sm text-gray-500">Primer período pago</p>
+                    <p class="mt-1 font-semibold">
+                        {{ subscription.billing_starts_on ? new Date(subscription.billing_starts_on).toLocaleDateString('es-PY') : '—' }}
+                    </p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Tarifa acordada</p>
+                    <p class="mt-1 font-semibold">
+                        {{ subscription.accepted_price_per_member ? formatGs(subscription.accepted_price_per_member) : formatGs(price) }}
+                    </p>
+                </div>
             </section>
 
             <section class="rounded-lg bg-white p-6 shadow">
@@ -93,6 +114,7 @@ defineOptions({ layout: PortalLayout });
                             <th class="px-3 py-2">Miembros</th>
                             <th class="px-3 py-2">Tarifa</th>
                             <th class="px-3 py-2">Importe</th>
+                            <th class="px-3 py-2">Estado</th>
                             <th class="px-3 py-2">Pagos</th>
                         </tr>
                     </thead>
@@ -103,13 +125,18 @@ defineOptions({ layout: PortalLayout });
                             <td class="px-3 py-2">{{ formatGs(record.price_per_member) }}</td>
                             <td class="px-3 py-2">{{ formatGs(record.amount) }}</td>
                             <td class="px-3 py-2">
+                                <span :class="paymentStatuses[record.id] === 'paid' ? 'text-green-700' : 'text-amber-600'">
+                                    {{ paymentLabels[paymentStatuses[record.id]] || 'Pendiente' }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-2">
                                 <span :class="paid(record) >= record.amount ? 'text-green-700' : 'text-amber-600'">
                                     {{ formatGs(paid(record)) }}
                                 </span>
                             </td>
                         </tr>
                         <tr v-if="records.length === 0">
-                            <td colspan="5" class="px-3 py-6 text-center text-gray-500">Todavía no hay registros.</td>
+                            <td colspan="6" class="px-3 py-6 text-center text-gray-500">Todavía no hay registros.</td>
                         </tr>
                     </tbody>
                 </table>

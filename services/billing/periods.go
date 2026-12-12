@@ -2,6 +2,7 @@ package billing
 
 import (
 	"context"
+	"sort"
 	"time"
 
 	"go.laravel.com/date"
@@ -40,8 +41,10 @@ func OpenPeriod(ctx context.Context, subscription *models.Subscription, at time.
 	return &period, nil
 }
 
-// ClosePeriod cuenta membresías activas, copia la tarifa vigente y genera el
-// registro interno de facturación de un período.
+// ClosePeriod cierra un período pago: reconstruye las membresías activas al
+// corte, agrupa por programa, aplica la tarifa correspondiente y guarda el
+// registro interno. Si no puede reconstruir el importe, deja el período y el
+// registro pendientes de revisión.
 func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.BillingRecord, error) {
 	var record *models.BillingRecord
 
@@ -62,7 +65,7 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 		if !db.IsNotFound(err) {
 			return err
 		}
-		if period.Status == models.BillingPeriodClosed {
+		if period.Status != models.BillingPeriodOpen {
 			return nil
 		}
 
@@ -71,35 +74,49 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 			return err
 		}
 
-		billable, err := model.Query[models.OrganizationMembership]().
-			WhereEq("organization_id", subscription.OrganizationID).
-			WhereEq("status", models.MembershipActive).
-			Count(ctx)
+		// Los períodos anteriores al primer período pago no se cobran.
+		if subscription.BillingStartsOn != nil && period.StartsOn.Before(*subscription.BillingStartsOn) {
+			return nil
+		}
+
+		// Una aceptación previa sin primero período pago no se puede reconstruir.
+		if subscription.BillingStartsOn == nil && subscription.CommercialAcceptanceAt != nil {
+			created, err := openPendingReview(ctx, period, "La aceptación no registra el inicio del primer período pago.")
+			if err != nil {
+				return err
+			}
+			record = created
+			return nil
+		}
+
+		lines, note, err := billableLines(ctx, &period, &subscription)
 		if err != nil {
 			return err
 		}
-
-		kind := ""
-		program, err := model.Query[models.BenefitProgram]().
-			WhereEq("organization_id", subscription.OrganizationID).
-			OrderBy("id").
-			First(ctx)
-		if err == nil {
-			kind = program.Kind
-		} else if !db.IsNotFound(err) {
-			return err
+		if note != "" {
+			created, err := openPendingReview(ctx, period, note)
+			if err != nil {
+				return err
+			}
+			record = created
+			return nil
 		}
 
-		price, err := PricePerMember(ctx, subscription.OrganizationID, kind, period.EndsOn)
-		if err != nil {
-			return err
+		price := referencePrice(lines)
+		if price == 0 {
+			price, err = PricePerMember(ctx, subscription.OrganizationID, "", period.EndsOn)
+			if err != nil {
+				return err
+			}
 		}
 
 		created := models.BillingRecord{
 			BillingPeriodID: period.ID,
-			BillableMembers: billable,
+			BillableMembers: lines.Members(),
 			PricePerMember:  price,
-			Amount:          int64(billable) * price,
+			Amount:          lines.Total(),
+			LineItems:       &lines,
+			Status:          models.BillingRecordIssued,
 			IsInternal:      true,
 		}
 		if err := model.Create(ctx, &created); err != nil {
@@ -122,6 +139,108 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 	}
 
 	return record, nil
+}
+
+// billableLines reconstruye las membresías activas al corte y las agrupa por
+// programa. Devuelve una nota cuando no puede reconstruir el importe.
+func billableLines(ctx context.Context, period *models.BillingPeriod, subscription *models.Subscription) (models.BillingLineItems, string, error) {
+	memberships, err := model.Query[models.OrganizationMembership]().
+		WhereEq("organization_id", subscription.OrganizationID).
+		Get(ctx)
+	if err != nil {
+		return nil, "", err
+	}
+
+	cutoff := endOfDay(period.EndsOn)
+
+	type programKey struct {
+		id   int64
+		kind string
+	}
+
+	counts := map[programKey]int{}
+	for i := range memberships {
+		membership := &memberships[i]
+
+		switch membership.Status {
+		case models.MembershipActive:
+			if membership.ActivatedAt != nil && membership.ActivatedAt.After(cutoff) {
+				continue
+			}
+
+			program, err := model.Query[models.BenefitProgram]().Find(ctx, membership.BenefitProgramID)
+			if err != nil {
+				if db.IsNotFound(err) {
+					return nil, "Falta el programa de una membresía al corte.", nil
+				}
+				return nil, "", err
+			}
+
+			counts[programKey{id: program.ID, kind: program.Kind}]++
+		default:
+			// Si el estado cambió después del corte, el padrón al corte es ambiguo.
+			for _, changed := range []*time.Time{membership.SuspendedAt, membership.DeactivatedAt} {
+				if changed != nil && changed.After(cutoff) {
+					return nil, "Una membresía cambió de estado después del corte y no se puede reconstruir el padrón.", nil
+				}
+			}
+		}
+	}
+
+	if len(counts) == 0 {
+		return models.BillingLineItems{}, "", nil
+	}
+
+	lines := make(models.BillingLineItems, 0, len(counts))
+	for key, members := range counts {
+		price, err := PricePerMember(ctx, subscription.OrganizationID, key.kind, period.EndsOn)
+		if err != nil {
+			return nil, "", err
+		}
+
+		programID := key.id
+		lines = append(lines, models.BillingLineItem{
+			BenefitProgramID: &programID,
+			Kind:             key.kind,
+			BillableMembers:  members,
+			PricePerMember:   price,
+			Subtotal:         int64(members) * price,
+		})
+	}
+
+	sort.Slice(lines, func(i, j int) bool {
+		return lines[i].Kind < lines[j].Kind
+	})
+
+	return lines, "", nil
+}
+
+// openPendingReview deja el período y su registro pendientes de revisión manual.
+func openPendingReview(ctx context.Context, period models.BillingPeriod, note string) (*models.BillingRecord, error) {
+	created := models.BillingRecord{
+		BillingPeriodID: period.ID,
+		Status:          models.BillingRecordPendingReview,
+		ReviewNote:      &note,
+		IsInternal:      true,
+	}
+	if err := model.Create(ctx, &created); err != nil {
+		return nil, err
+	}
+
+	if err := model.Update(ctx, &period, db.Values{"status": models.BillingPeriodPendingReview}); err != nil {
+		return nil, err
+	}
+
+	return &created, nil
+}
+
+// referencePrice conserva la tarifa de referencia del registro.
+func referencePrice(lines models.BillingLineItems) int64 {
+	if len(lines) == 1 {
+		return lines[0].PricePerMember
+	}
+
+	return 0
 }
 
 // CloseDuePeriods cierra los períodos terminados y abre el período actual.

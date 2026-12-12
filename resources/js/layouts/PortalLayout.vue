@@ -5,6 +5,8 @@ import { computed } from 'vue';
 interface NavItem {
     href: string;
     label: string;
+    /** Capacidad que debe estar habilitada para mostrar el ítem. */
+    capability?: string;
 }
 
 interface Portal {
@@ -17,6 +19,9 @@ const page = usePage();
 const component = computed(() => page.component ?? '');
 const current = computed(() => (typeof page.url === 'string' ? page.url.split('?')[0] : ''));
 const user = computed(() => (page.props.auth as { user?: { email: string } } | undefined)?.user);
+const capabilities = computed(
+    () => (page.props as { capabilities?: Record<string, boolean> }).capabilities ?? {},
+);
 
 const portals: Record<string, Portal> = {
     Admin: {
@@ -47,15 +52,25 @@ const portals: Record<string, Portal> = {
         label: 'Comercios',
         items: [
             { href: '/merchant', label: 'Resumen' },
-            { href: '/merchant/coupons', label: 'Cupones' },
-            { href: '/merchant/benefits', label: 'Beneficios' },
-            { href: '/merchant/branches', label: 'Sucursales' },
-            { href: '/merchant/profile', label: 'Perfil' },
+            { href: '/merchant/coupons', label: 'Cupones', capability: 'can_redeem_coupons' },
+            { href: '/merchant/benefits', label: 'Beneficios', capability: 'can_manage_benefits' },
+            { href: '/merchant/branches', label: 'Sucursales', capability: 'can_manage_profile' },
+            { href: '/merchant/profile', label: 'Perfil', capability: 'can_manage_profile' },
         ],
     },
 };
 
-const portal = computed<Portal | null>(() => portals[component.value.split('/')[0] ?? ''] ?? null);
+const portal = computed<Portal | null>(() => {
+    const found = portals[component.value.split('/')[0] ?? ''];
+    if (!found) {
+        return null;
+    }
+
+    return {
+        ...found,
+        items: found.items.filter((item) => !item.capability || capabilities.value[item.capability] === true),
+    };
+});
 
 function isActive(href: string): boolean {
     if (current.value === href) {

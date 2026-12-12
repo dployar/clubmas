@@ -110,7 +110,7 @@ func BenefitsIndex(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Benefits/Index", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Benefits/Index", merchant, inertia.Props{
 		"merchant": merchant,
 		"benefits": list,
 		"filter":   r.URL.Query().Get("status"),
@@ -243,7 +243,7 @@ func renderBenefitForm(r *web.Request, merchant *models.Merchant, benefit *model
 		}
 	}
 
-	return inertia.Render("Merchant/Benefits/Form", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Benefits/Form", merchant, inertia.Props{
 		"merchant":         merchant,
 		"benefit":          benefit,
 		"categories":       categories,

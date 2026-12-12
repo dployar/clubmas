@@ -23,20 +23,30 @@ type MonthlyStat struct {
 	Savings int64  `json:"savings"`
 }
 
+// BenefitStat resume el uso de una oferta concreta.
+type BenefitStat struct {
+	Title   string `json:"title"`
+	Count   int    `json:"count"`
+	Savings int64  `json:"savings"`
+}
+
 type OrganizationReport struct {
 	EnabledMembers    int            `json:"enabled_members"`
 	RegisteredMembers int            `json:"registered_members"`
 	MembersWithUsage  int            `json:"members_with_usage"`
 	CouponsUsed       int            `json:"coupons_used"`
+	RepeatUsers       int            `json:"repeat_users"`
 	Savings           int64          `json:"savings"`
+	EstimatedAmount   int64          `json:"estimated_amount"`
 	TopCategories     []CategoryStat `json:"top_categories"`
+	TopBenefits       []BenefitStat  `json:"top_benefits"`
 	Monthly           []MonthlyStat  `json:"monthly"`
 }
 
 // Organization agrega adopción, utilización, ahorro, categorías y evolución
 // mensual de una institución, acotado al período indicado.
 func Organization(ctx context.Context, organizationID int64, from, to time.Time) (*OrganizationReport, error) {
-	report := &OrganizationReport{TopCategories: []CategoryStat{}, Monthly: []MonthlyStat{}}
+	report := &OrganizationReport{TopCategories: []CategoryStat{}, TopBenefits: []BenefitStat{}, Monthly: []MonthlyStat{}}
 
 	memberships, err := model.Query[models.OrganizationMembership]().
 		WhereEq("organization_id", organizationID).
@@ -88,8 +98,9 @@ func Organization(ctx context.Context, organizationID int64, from, to time.Time)
 		return nil, err
 	}
 
-	usageMembers := map[int64]bool{}
+	usageMembers := map[int64]int{}
 	categories := map[string]*CategoryStat{}
+	benefits := map[string]*BenefitStat{}
 	months := map[string]*MonthlyStat{}
 	location, _ := time.LoadLocation("America/Asuncion")
 
@@ -100,7 +111,7 @@ func Organization(ctx context.Context, organizationID int64, from, to time.Time)
 		}
 
 		report.Savings += redemption.AmountSaved
-		usageMembers[coupon.OrganizationMembershipID] = true
+		usageMembers[coupon.OrganizationMembershipID]++
 
 		if coupon.Benefit != nil && coupon.Benefit.Category != nil {
 			name := coupon.Benefit.Category.Name
@@ -108,6 +119,17 @@ func Organization(ctx context.Context, organizationID int64, from, to time.Time)
 			if !ok {
 				stat = &CategoryStat{Name: name}
 				categories[name] = stat
+			}
+			stat.Count++
+			stat.Savings += redemption.AmountSaved
+		}
+
+		if coupon.Benefit != nil {
+			title := coupon.Benefit.Title
+			stat, ok := benefits[title]
+			if !ok {
+				stat = &BenefitStat{Title: title}
+				benefits[title] = stat
 			}
 			stat.Count++
 			stat.Savings += redemption.AmountSaved
@@ -129,12 +151,24 @@ func Organization(ctx context.Context, organizationID int64, from, to time.Time)
 
 	report.CouponsUsed = len(redemptions)
 	report.MembersWithUsage = len(usageMembers)
+	for _, uses := range usageMembers {
+		if uses > 1 {
+			report.RepeatUsers++
+		}
+	}
 
 	for _, stat := range categories {
 		report.TopCategories = append(report.TopCategories, *stat)
 	}
 	sort.Slice(report.TopCategories, func(i, j int) bool {
 		return report.TopCategories[i].Count > report.TopCategories[j].Count
+	})
+
+	for _, stat := range benefits {
+		report.TopBenefits = append(report.TopBenefits, *stat)
+	}
+	sort.Slice(report.TopBenefits, func(i, j int) bool {
+		return report.TopBenefits[i].Count > report.TopBenefits[j].Count
 	})
 
 	for _, stat := range months {

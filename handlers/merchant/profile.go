@@ -75,7 +75,7 @@ func ProfileShow(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Profile", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Profile", merchant, inertia.Props{
 		"merchant":  merchant,
 		"operators": operators,
 	})
@@ -93,7 +93,7 @@ func BranchesIndex(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Branches", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Branches", merchant, inertia.Props{
 		"merchant": merchant,
 		"branches": branches,
 	})

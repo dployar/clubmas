@@ -50,7 +50,7 @@ func CouponsScan(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Coupons/Scan", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Coupons/Scan", merchant, inertia.Props{
 		"merchant": merchant,
 		"branches": branches,
 	})
@@ -73,7 +73,7 @@ func CouponsValidate(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Coupons/Result", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Coupons/Result", merchant, inertia.Props{
 		"result":   result,
 		"redeemed": false,
 	})
@@ -97,7 +97,7 @@ func CouponsRedeem(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Coupons/Result", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Coupons/Result", merchant, inertia.Props{
 		"result":   result,
 		"redeemed": result.Valid,
 	})

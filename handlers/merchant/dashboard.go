@@ -32,7 +32,7 @@ func Dashboard(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Merchant/Dashboard", inertia.Props{
+	return renderWithCapabilities(r, "Merchant/Dashboard", merchant, inertia.Props{
 		"merchant": merchant,
 		"stats":    stats,
 	})

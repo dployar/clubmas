@@ -38,7 +38,7 @@ func TestExpiredSubscriptionBlocksCouponIssue(t *testing.T) {
 
 	client.ActingAs(&user).
 		Post(fmt.Sprintf("/app/benefits/%d/claim", benefit.ID), nil).
-		AssertInvalid("benefit")
+		AssertForbidden()
 
 	count, err := model.Query[models.Coupon]().WhereEq("benefit_id", benefit.ID).Count(client.Context())
 	if err != nil {

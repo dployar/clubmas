@@ -28,6 +28,8 @@ type Subscription struct {
 	TrialEndsAt            *time.Time `json:"trial_ends_at"`
 	CommercialAcceptanceAt *time.Time `json:"commercial_acceptance_at"`
 	AcceptedBy             *int64     `json:"accepted_by"`
+	AcceptedPricePerMember *int64     `json:"accepted_price_per_member"`
+	BillingStartsOn        *time.Time `json:"billing_starts_on"`
 	CutoffDay              int        `json:"cutoff_day"`
 	CreatedAt              time.Time  `json:"created_at"`
 	UpdatedAt              time.Time  `json:"updated_at"`
