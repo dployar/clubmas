@@ -2,18 +2,45 @@ package seeders
 
 import (
 	"context"
+	"time"
 
+	"go.laravel.com/crypt"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/services/coupons"
 )
 
-// Demo crea datos ficticios de demostración: diez categorías y el comercio
-// SERINSMAQ LAVADERO con una sucursal y su beneficio destacado.
+// Demo crea datos ficticios para probar todos los portales: superadministrador,
+// empresa con suscripción y beneficiarios, comercios con beneficios, cupones,
+// canjes, facturación y una solicitud comercial.
 func Demo(ctx context.Context) error {
+	now := date.Now(ctx)
+
+	admin, err := demoUser(ctx, "Superadministrador", "admin@clubmas.test", true)
+	if err != nil {
+		return err
+	}
+	orgAdmin, err := demoUser(ctx, "Administradora de empresa", "empresa@clubmas.test", false)
+	if err != nil {
+		return err
+	}
+	beneficiary, err := demoUser(ctx, "Beneficiaria Demo", "beneficiario@clubmas.test", false)
+	if err != nil {
+		return err
+	}
+	merchantAdmin, err := demoUser(ctx, "Administrador de comercio", "comercio@clubmas.test", false)
+	if err != nil {
+		return err
+	}
+	operator, err := demoUser(ctx, "Operador de comercio", "operador@clubmas.test", false)
+	if err != nil {
+		return err
+	}
+
 	categories := []models.Category{
 		{Name: "Automotor", Slug: "automotor", SortOrder: 1},
 		{Name: "Gastronomía", Slug: "gastronomia", SortOrder: 2},
@@ -26,78 +53,137 @@ func Demo(ctx context.Context) error {
 		{Name: "Viajes y Turismo", Slug: "viajes-turismo", SortOrder: 9},
 		{Name: "Tecnología", Slug: "tecnologia", SortOrder: 10},
 	}
-
 	for i := range categories {
-		if err := model.Create(ctx, &categories[i]); err != nil {
+		if err := demoCategory(ctx, &categories[i]); err != nil {
 			return err
 		}
 	}
 
-	admin, err := demoAdmin(ctx)
+	lavadero, lavaderoBranch, err := demoMerchant(ctx, "SERINSMAQ LAVADERO", "serinsmaq-lavadero", "Lavadero de vehículos con ducha y aspirado.", "Asunción")
+	if err != nil {
+		return err
+	}
+	farmacia, _, err := demoMerchant(ctx, "Farmacia Norte", "farmacia-norte", "Farmacia y servicios de salud.", "Encarnación")
+	if err != nil {
+		return err
+	}
+	cafe, _, err := demoMerchant(ctx, "Café Central", "cafe-central", "Cafetería y pastelería artesanal.", "Asunción")
 	if err != nil {
 		return err
 	}
 
-	merchant := models.Merchant{
-		Name:        "SERINSMAQ LAVADERO",
-		Slug:        "serinsmaq-lavadero",
-		Description: "Lavadero de vehículos con servicio de ducha y aspirado. Datos de demostración.",
-		Status:      models.MerchantActive,
+	benefitLavadero, err := demoBenefit(ctx, lavadero.ID, categories[0].ID, admin.ID, "Ducha y aspirado", models.BenefitPercentage, models.BenefitPublished, now, 80000, 10, 72000)
+	if err != nil {
+		return err
 	}
-	if err := model.Create(ctx, &merchant); err != nil {
+	if _, err := demoBenefit(ctx, farmacia.ID, categories[2].ID, admin.ID, "Consulta médica", models.BenefitFixedAmount, models.BenefitPublished, now, 120000, 30000, 0); err != nil {
+		return err
+	}
+	if _, err := demoBenefit(ctx, cafe.ID, categories[1].ID, admin.ID, "Café + medialunas", models.BenefitPreferredPrice, models.BenefitPublished, now, 25000, 0, 18000); err != nil {
+		return err
+	}
+	if _, err := demoBenefit(ctx, lavadero.ID, categories[0].ID, admin.ID, "Lavado premium", models.BenefitPercentage, models.BenefitPendingApproval, now, 120000, 15, 0); err != nil {
+		return err
+	}
+	if _, err := demoBenefit(ctx, farmacia.ID, categories[2].ID, admin.ID, "Vitaminas", models.BenefitPercentage, models.BenefitSuspended, now, 50000, 10, 0); err != nil {
 		return err
 	}
 
-	branch := models.MerchantBranch{
-		MerchantID: merchant.ID,
-		Name:       "Sucursal central",
-		Address:    "Av. Ejemplo 123",
-		City:       "Asunción",
-		WeeklySchedule: models.JSON{
-			"lunes":     "08:00-18:00",
-			"martes":    "08:00-18:00",
-			"miercoles": "08:00-18:00",
-			"jueves":    "08:00-18:00",
-			"viernes":   "08:00-18:00",
-			"sabado":    "08:00-13:00",
-		},
-	}
-	if err := model.Create(ctx, &branch); err != nil {
+	if err := model.Create(ctx, &models.BenefitBranch{BenefitID: benefitLavadero.ID, BranchID: lavaderoBranch.ID}); err != nil {
 		return err
 	}
 
-	regularPrice := int64(80000)
-	discount := int64(10)
-	preferred := int64(72000)
-	startsAt := date.Now(ctx)
-	benefit := models.Benefit{
-		MerchantID:       merchant.ID,
-		CategoryID:       categories[0].ID,
-		Title:            "Ducha y aspirado",
-		Description:      "Lavado completo con ducha y aspirado. Datos de demostración.",
-		Type:             models.BenefitPercentage,
-		RegularPrice:     &regularPrice,
-		DiscountValue:    &discount,
-		PreferredPrice:   &preferred,
-		Conditions:       "Válido para autos particulares. Presentar el cupón antes de iniciar el servicio.",
-		StartsAt:         startsAt,
-		EndsAt:           startsAt.AddDate(1, 0, 0),
-		CouponValidHours: 48,
-		IsFeatured:       true,
-		Status:           models.BenefitPendingApproval,
-		CreatedBy:        admin.ID,
+	organization, program, err := demoOrganization(ctx, "Tech Paraguay SA", "empresa@clubmas.test", "Tech Paraguay SA", models.OrganizationActive)
+	if err != nil {
+		return err
 	}
-	if err := model.Create(ctx, &benefit); err != nil {
+	organizationTwo, programTwo, err := demoOrganization(ctx, "Cooperativa Demo", "cooperativa@clubmas.test", "Cooperativa Demo", models.OrganizationActive)
+	if err != nil {
 		return err
 	}
 
-	return model.Create(ctx, &models.BenefitBranch{BenefitID: benefit.ID, BranchID: branch.ID})
+	subscription, err := demoSubscription(ctx, organization.ID, models.SubscriptionActive)
+	if err != nil {
+		return err
+	}
+	if _, err := demoSubscription(ctx, organizationTwo.ID, models.SubscriptionTrialing); err != nil {
+		return err
+	}
+
+	orgAdminRole, err := demoRole(ctx, "org_admin", "Administrador empresarial")
+	if err != nil {
+		return err
+	}
+	merchantAdminRole, err := demoRole(ctx, "merchant_admin", "Administrador de comercio")
+	if err != nil {
+		return err
+	}
+	operatorRole, err := demoRole(ctx, "merchant_operator", "Operador de comercio")
+	if err != nil {
+		return err
+	}
+
+	if err := demoUserRole(ctx, orgAdmin.ID, orgAdminRole.ID, &organization.ID, nil); err != nil {
+		return err
+	}
+	if err := demoUserRole(ctx, merchantAdmin.ID, merchantAdminRole.ID, nil, &lavadero.ID); err != nil {
+		return err
+	}
+	if err := demoUserRole(ctx, operator.ID, operatorRole.ID, nil, &lavadero.ID); err != nil {
+		return err
+	}
+
+	beneficiaryMembership, err := demoMembership(ctx, organization.ID, program.ID, &beneficiary.ID, beneficiary.Email, models.MembershipActive)
+	if err != nil {
+		return err
+	}
+	for i := 0; i < 9; i++ {
+		email := "empleado" + string(rune('1'+i)) + "@clubmas.test"
+		if _, err := demoMembership(ctx, organization.ID, program.ID, nil, email, models.MembershipActive); err != nil {
+			return err
+		}
+	}
+	if _, err := demoMembership(ctx, organization.ID, program.ID, nil, "suspendido@clubmas.test", models.MembershipSuspended); err != nil {
+		return err
+	}
+	if _, err := demoMembership(ctx, organizationTwo.ID, programTwo.ID, nil, "socio@clubmas.test", models.MembershipActive); err != nil {
+		return err
+	}
+
+	if _, err := demoCoupon(ctx, beneficiaryMembership.ID, benefitLavadero.ID, models.CouponGenerated, now, now.Add(48*time.Hour)); err != nil {
+		return err
+	}
+	used, err := demoCoupon(ctx, beneficiaryMembership.ID, benefitLavadero.ID, models.CouponUsed, now.Add(-2*time.Hour), now.Add(46*time.Hour))
+	if err != nil {
+		return err
+	}
+	if err := demoRedemption(ctx, used, lavaderoBranch.ID, operator.ID, now, 8000); err != nil {
+		return err
+	}
+
+	_, record, err := demoBilling(ctx, subscription, now)
+	if err != nil {
+		return err
+	}
+	if err := demoPayment(ctx, record, admin.ID, now); err != nil {
+		return err
+	}
+
+	if err := demoLead(ctx); err != nil {
+		return err
+	}
+
+	if err := demoSiteSetting(ctx, benefitLavadero.ID); err != nil {
+		return err
+	}
+
+	return nil
 }
 
-func demoAdmin(ctx context.Context) (*models.User, error) {
-	admin, err := model.Query[models.User]().First(ctx)
+func demoUser(ctx context.Context, name, email string, superadmin bool) (*models.User, error) {
+	existing, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
 	if err == nil {
-		return &admin, nil
+		return &existing, nil
 	}
 	if !db.IsNotFound(err) {
 		return nil, err
@@ -107,11 +193,370 @@ func demoAdmin(ctx context.Context) (*models.User, error) {
 	if err != nil {
 		return nil, err
 	}
-
-	admin = models.User{Name: "Administrador demo", Email: "demo@clubmas.test", Password: password}
-	if err := model.Create(ctx, &admin); err != nil {
+	user := models.User{Name: name, Email: email, Password: password, IsSuperadmin: superadmin}
+	if err := model.Create(ctx, &user); err != nil {
 		return nil, err
 	}
 
-	return &admin, nil
+	return &user, nil
+}
+
+func demoRole(ctx context.Context, name, label string) (*models.Role, error) {
+	role, err := model.Query[models.Role]().WhereEq("name", name).First(ctx)
+	if err == nil {
+		return &role, nil
+	}
+	if !db.IsNotFound(err) {
+		return nil, err
+	}
+
+	role = models.Role{Name: name, Label: label}
+	if err := model.Create(ctx, &role); err != nil {
+		return nil, err
+	}
+
+	return &role, nil
+}
+
+func demoUserRole(ctx context.Context, userID, roleID int64, organizationID, merchantID *int64) error {
+	exists, err := model.Query[models.UserRole]().
+		WhereEq("user_id", userID).
+		WhereEq("role_id", roleID).
+		Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+
+	return model.Create(ctx, &models.UserRole{UserID: userID, RoleID: roleID, OrganizationID: organizationID, MerchantID: merchantID})
+}
+
+func demoCategory(ctx context.Context, category *models.Category) error {
+	existing, err := model.Query[models.Category]().WhereEq("slug", category.Slug).First(ctx)
+	if err == nil {
+		*category = existing
+		return nil
+	}
+	if !db.IsNotFound(err) {
+		return err
+	}
+
+	return model.Create(ctx, category)
+}
+
+func demoMerchant(ctx context.Context, name, slug, description, city string) (*models.Merchant, *models.MerchantBranch, error) {
+	merchant, err := model.Query[models.Merchant]().WhereEq("slug", slug).First(ctx)
+	if db.IsNotFound(err) {
+		merchant = models.Merchant{Name: name, Slug: slug, Description: description, Status: models.MerchantActive}
+		if err := model.Create(ctx, &merchant); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	branch, err := model.Query[models.MerchantBranch]().WhereEq("merchant_id", merchant.ID).First(ctx)
+	if db.IsNotFound(err) {
+		branch = models.MerchantBranch{
+			MerchantID: merchant.ID,
+			Name:       "Sucursal central",
+			Address:    "Av. Ejemplo 123",
+			City:       city,
+			WeeklySchedule: models.JSON{
+				"lunes": "08:00-18:00", "martes": "08:00-18:00", "miercoles": "08:00-18:00",
+				"jueves": "08:00-18:00", "viernes": "08:00-18:00", "sabado": "08:00-13:00",
+			},
+		}
+		if err := model.Create(ctx, &branch); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	return &merchant, &branch, nil
+}
+
+func demoBenefit(ctx context.Context, merchantID, categoryID, createdBy int64, title, kind, status string, now time.Time, regular, discount, preferred int64) (*models.Benefit, error) {
+	existing, err := model.Query[models.Benefit]().WhereEq("merchant_id", merchantID).WhereEq("title", title).First(ctx)
+	if err == nil {
+		return &existing, nil
+	}
+	if !db.IsNotFound(err) {
+		return nil, err
+	}
+
+	benefit := models.Benefit{
+		MerchantID:       merchantID,
+		CategoryID:       categoryID,
+		Title:            title,
+		Description:      title + ". Datos de demostración.",
+		Type:             kind,
+		Conditions:       "Presentar el cupón antes de pagar. Datos de demostración.",
+		StartsAt:         now.Add(-time.Hour),
+		EndsAt:           now.AddDate(1, 0, 0),
+		CouponValidHours: 48,
+		IsFeatured:       title == "Ducha y aspirado",
+		Status:           status,
+		CreatedBy:        createdBy,
+	}
+	if regular > 0 {
+		benefit.RegularPrice = &regular
+	}
+	if discount > 0 {
+		benefit.DiscountValue = &discount
+	}
+	if preferred > 0 {
+		benefit.PreferredPrice = &preferred
+	}
+
+	if err := model.Create(ctx, &benefit); err != nil {
+		return nil, err
+	}
+
+	return &benefit, nil
+}
+
+func demoOrganization(ctx context.Context, tradeName, email, legalName, status string) (*models.Organization, *models.BenefitProgram, error) {
+	organization, err := model.Query[models.Organization]().WhereEq("email", email).First(ctx)
+	if db.IsNotFound(err) {
+		organization = models.Organization{
+			Kind:            models.OrganizationCompany,
+			TradeName:       tradeName,
+			LegalName:       legalName,
+			TaxID:           "800-DEMO-" + legalName[:3],
+			ContactName:     "Contacto Demo",
+			Email:           email,
+			Phone:           "0981000000",
+			Status:          status,
+			EnrollmentToken: "demo-" + legalName[:3],
+		}
+		if err := model.Create(ctx, &organization); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	program, err := model.Query[models.BenefitProgram]().WhereEq("organization_id", organization.ID).First(ctx)
+	if db.IsNotFound(err) {
+		program = models.BenefitProgram{OrganizationID: organization.ID, Kind: models.ProgramEmployees, Name: "Empleados"}
+		if err := model.Create(ctx, &program); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	return &organization, &program, nil
+}
+
+func demoSubscription(ctx context.Context, organizationID int64, status string) (*models.Subscription, error) {
+	existing, err := model.Query[models.Subscription]().WhereEq("organization_id", organizationID).First(ctx)
+	if err == nil {
+		return &existing, nil
+	}
+	if !db.IsNotFound(err) {
+		return nil, err
+	}
+
+	now := date.Now(ctx)
+	subscription := models.Subscription{OrganizationID: organizationID, Status: status, CutoffDay: 1}
+	if status == models.SubscriptionTrialing {
+		subscription.TrialStartedAt = &now
+		ends := now.AddDate(0, 0, 30)
+		subscription.TrialEndsAt = &ends
+	}
+	if err := model.Create(ctx, &subscription); err != nil {
+		return nil, err
+	}
+
+	return &subscription, nil
+}
+
+func demoMembership(ctx context.Context, organizationID, programID int64, userID *int64, email, status string) (*models.OrganizationMembership, error) {
+	existing, err := model.Query[models.OrganizationMembership]().
+		WhereEq("organization_id", organizationID).
+		WhereEq("email", email).
+		First(ctx)
+	if err == nil {
+		return &existing, nil
+	}
+	if !db.IsNotFound(err) {
+		return nil, err
+	}
+
+	now := date.Now(ctx)
+	membership := models.OrganizationMembership{
+		BenefitProgramID: programID,
+		OrganizationID:   organizationID,
+		UserID:           userID,
+		Email:            email,
+		Status:           status,
+	}
+	if status == models.MembershipActive {
+		membership.ActivatedAt = &now
+	}
+	if err := model.Create(ctx, &membership); err != nil {
+		return nil, err
+	}
+
+	return &membership, nil
+}
+
+func demoCoupon(ctx context.Context, membershipID, benefitID int64, status string, generatedAt, expiresAt time.Time) (*models.Coupon, error) {
+	existing, err := model.Query[models.Coupon]().
+		WhereEq("organization_membership_id", membershipID).
+		WhereEq("benefit_id", benefitID).
+		WhereEq("status", status).
+		First(ctx)
+	if err == nil {
+		return &existing, nil
+	}
+	if !db.IsNotFound(err) {
+		return nil, err
+	}
+
+	code, err := coupons.GenerateCode()
+	if err != nil {
+		return nil, err
+	}
+
+	coupon := models.Coupon{
+		OrganizationMembershipID: membershipID,
+		BenefitID:                benefitID,
+		CodeEncrypted:            crypt.NewEncrypted(code),
+		CodeHash:                 coupons.Hash(code),
+		Status:                   status,
+		GeneratedAt:              generatedAt,
+		ExpiresAt:                expiresAt,
+	}
+	if status == models.CouponUsed {
+		usedAt := generatedAt.Add(time.Hour)
+		coupon.UsedAt = &usedAt
+	}
+	if err := model.Create(ctx, &coupon); err != nil {
+		return nil, err
+	}
+
+	return &coupon, nil
+}
+
+func demoRedemption(ctx context.Context, coupon *models.Coupon, branchID, operatorID int64, at time.Time, saved int64) error {
+	exists, err := model.Query[models.Redemption]().WhereEq("coupon_id", coupon.ID).Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+
+	return model.Create(ctx, &models.Redemption{
+		CouponID:         coupon.ID,
+		MerchantBranchID: branchID,
+		RedeemedBy:       operatorID,
+		RedeemedAt:       at,
+		AmountSaved:      saved,
+	})
+}
+
+func demoBilling(ctx context.Context, subscription *models.Subscription, now time.Time) (*models.BillingPeriod, *models.BillingRecord, error) {
+	start := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location())
+	period, err := model.Query[models.BillingPeriod]().
+		WhereEq("subscription_id", subscription.ID).
+		WhereEq("starts_on", start).
+		First(ctx)
+	if db.IsNotFound(err) {
+		closed := now
+		period = models.BillingPeriod{
+			SubscriptionID: subscription.ID,
+			StartsOn:       start,
+			EndsOn:         start.AddDate(0, 1, -1),
+			Status:         models.BillingPeriodClosed,
+			ClosedAt:       &closed,
+		}
+		if err := model.Create(ctx, &period); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	record, err := model.Query[models.BillingRecord]().WhereEq("billing_period_id", period.ID).First(ctx)
+	if db.IsNotFound(err) {
+		record = models.BillingRecord{
+			BillingPeriodID: period.ID,
+			BillableMembers: 10,
+			PricePerMember:  10000,
+			Amount:          100000,
+			IsInternal:      true,
+		}
+		if err := model.Create(ctx, &record); err != nil {
+			return nil, nil, err
+		}
+	} else if err != nil {
+		return nil, nil, err
+	}
+
+	return &period, &record, nil
+}
+
+func demoPayment(ctx context.Context, record *models.BillingRecord, userID int64, now time.Time) error {
+	exists, err := model.Query[models.Payment]().WhereEq("billing_record_id", record.ID).Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+
+	return model.Create(ctx, &models.Payment{
+		BillingRecordID: record.ID,
+		Amount:          record.Amount,
+		PaidOn:          now,
+		Method:          models.PaymentTransfer,
+		ReceiptPath:     ptr("comprobantes/demo.pdf"),
+		RegisteredBy:    userID,
+	})
+}
+
+func demoLead(ctx context.Context) error {
+	exists, err := model.Query[models.CommercialLead]().WhereEq("email", "interesado@example.com").Exists(ctx)
+	if err != nil || exists {
+		return err
+	}
+
+	beneficiaries := 50
+	program := models.ProgramEmployees
+	return model.Create(ctx, &models.CommercialLead{
+		Kind:                     models.LeadOrganization,
+		TradeName:                "Empresa Interesada",
+		LegalName:                "Empresa Interesada SA",
+		TaxID:                    "800-INTERESADA",
+		ContactName:              "Persona Interesada",
+		Email:                    "interesado@example.com",
+		Phone:                    "0981000000",
+		ApproximateBeneficiaries: &beneficiaries,
+		ProgramKind:              &program,
+		Status:                   models.LeadNew,
+	})
+}
+
+func demoSiteSetting(ctx context.Context, featuredBenefitID int64) error {
+	if _, err := model.Query[models.SiteSetting]().WhereEq("key", "landing").First(ctx); err == nil {
+		return nil
+	} else if !db.IsNotFound(err) {
+		return err
+	}
+
+	return model.Create(ctx, &models.SiteSetting{
+		Key: "landing",
+		Value: models.JSON{
+			"contact_email":       "hola@clubmas.test",
+			"contact_phone":       "+595 21 000 000",
+			"instagram":           "https://instagram.com/clubmas",
+			"facebook":            "https://facebook.com/clubmas",
+			"terms_url":           "/terminos",
+			"privacy_url":         "/privacidad",
+			"faq_url":             "/preguntas-frecuentes",
+			"featured_benefit_id": featuredBenefitID,
+		},
+	})
+}
+
+func ptr[T any](value T) *T {
+	return &value
 }
