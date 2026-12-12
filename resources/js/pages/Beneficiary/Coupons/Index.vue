@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue';
+import Pagination from '../../../components/Pagination.vue';
 import { formatAsuncionDate } from '../../../lib/format';
 import type { CouponListItem } from '../../../types/coupon';
 
 defineProps<{
     coupons: CouponListItem[];
     filter: string;
+    next_cursor?: string | null;
+    previous_cursor?: string | null;
+    per_page?: number;
 }>();
 
 const tabs = [
@@ -48,6 +52,9 @@ const statusClasses: Record<string, string> = {
                     {{ tab.label }}
                 </Link>
             </nav>
+
+            <Pagination :next-cursor="next_cursor" :previous-cursor="previous_cursor" :per-page="per_page"
+                :base-url="`/app/coupons${filter ? `?status=${filter}` : ''}`" />
 
             <div v-if="coupons.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="coupon in coupons" :key="coupon.id" :href="`/app/coupons/${coupon.id}`"

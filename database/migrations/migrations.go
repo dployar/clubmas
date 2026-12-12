@@ -37,4 +37,6 @@ var All = []db.Migration{
 	{Name: "2026_12_12_000002_add_pilot_fields_to_billing_records_table", Run: addPilotFieldsToBillingRecordsTable},
 	{Name: "2026_12_12_000003_add_reference_to_payments_table", Run: addReferenceToPaymentsTable},
 	{Name: "2026_12_12_000001_add_avatar_public_id_columns", Run: addAvatarPublicIDColumns},
+	{Name: "2026_12_12_000004_add_phone_to_users_table", Run: addPhoneToUsersTable},
+	{Name: "2026_12_12_000005_add_amount_charged_to_redemptions_table", Run: addAmountChargedToRedemptionsTable},
 }

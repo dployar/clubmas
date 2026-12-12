@@ -2,6 +2,7 @@ package beneficiary
 
 import (
 	"net/http"
+	"strconv"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -10,7 +11,10 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services"
+	"app/services/avatars"
 	"app/services/benefits"
+	pagehelpers "app/services/pagination"
 )
 
 // BenefitsIndex muestra el catálogo con todos los filtros aplicados.
@@ -20,7 +24,7 @@ func BenefitsIndex(r *web.Request) *web.Response {
 		return web.Abort(http.StatusBadRequest)
 	}
 
-	results, err := benefits.Search(r, filters)
+	results, page, err := benefits.Page(r, filters, r.URL.Query().Get("cursor"), pagehelpers.DefaultPerPage)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -40,12 +44,32 @@ func BenefitsIndex(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	merchantAvatars := map[string]avatars.Avatar{}
+	for _, benefit := range results {
+		if benefit.Merchant == nil {
+			continue
+		}
+		key := strconv.FormatInt(benefit.Merchant.ID, 10)
+		if _, ok := merchantAvatars[key]; ok {
+			continue
+		}
+		merchantAvatars[key] = services.From(r).Avatars().Build(avatars.Target{
+			Kind: avatars.KindMerchant,
+			ID:   benefit.Merchant.ID,
+			Name: benefit.Merchant.Name,
+		}, avatars.PublicIDOf(benefit.Merchant.AvatarPublicID))
+	}
+
 	return inertia.Render("Beneficiary/Benefits/Index", inertia.Props{
-		"benefits":   results,
-		"categories": categories,
-		"merchants":  merchants,
-		"cities":     cities,
-		"filters":    filters,
+		"benefits":         results,
+		"merchant_avatars": merchantAvatars,
+		"categories":       categories,
+		"merchants":        merchants,
+		"cities":           cities,
+		"filters":          filters,
+		"next_cursor":      pagehelpers.CursorOf(page.NextCursor()),
+		"previous_cursor":  pagehelpers.CursorOf(page.PreviousCursor()),
+		"per_page":         page.PerPage(),
 	})
 }
 

@@ -6,6 +6,7 @@ export interface ProfileUser {
     email: string;
     email_verified_at: string | null;
     is_superadmin: boolean;
+    phone: string | null;
 }
 
 export interface SessionInfo {

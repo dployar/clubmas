@@ -12,6 +12,7 @@ type Redemption struct {
 	RedeemedBy       int64     `json:"redeemed_by"`
 	RedeemedAt       time.Time `json:"redeemed_at"`
 	AmountSaved      int64     `json:"amount_saved"`
+	AmountCharged    int64     `json:"amount_charged"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
 

@@ -2,6 +2,7 @@ package organization
 
 import (
 	"errors"
+	"net/http"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/inertia"
@@ -52,6 +53,38 @@ func InvitationsIndex(r *web.Request) *web.Response {
 		"invitations":  invitations,
 		"programs":     []models.BenefitProgram{},
 	})
+}
+
+// InvitationsResend renueva el token y el vencimiento de una invitación pendiente.
+func InvitationsResend(r *web.Request) *web.Response {
+	organization, err := tenancy.CurrentOrganization(r, models.CurrentUser(r))
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := auth.Authorize(r, policies.ManageOrganization(organization)); err != nil {
+		return web.Fail(err)
+	}
+
+	invitation, err := model.FromRoute[models.Invitation](r, "invitation")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if invitation.OrganizationID != organization.ID {
+		return web.Abort(http.StatusNotFound)
+	}
+	if invitation.AcceptedAt != nil {
+		return web.Invalid("invitation", "La invitación ya fue aceptada.")
+	}
+
+	actor := models.CurrentUser(r.Context())
+	if _, err := memberships.Invite(r, organization, &models.BenefitProgram{ID: invitation.BenefitProgramID}, invitation.Email, actor, r.IP()); err != nil {
+		return web.Fail(err)
+	}
+
+	inertia.Flash(r, "status", "Reenviamos la invitación.")
+
+	return web.Back()
 }
 
 // InvitationsCreate muestra el formulario de invitación.

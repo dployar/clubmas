@@ -1,3 +1,5 @@
+import type { AvatarProps } from './avatar';
+
 export interface Category {
     id: number;
     name: string;
@@ -14,6 +16,7 @@ export interface Merchant {
     contact_phone: string | null;
     contact_email: string | null;
     status: string;
+    avatar?: AvatarProps | null;
 }
 
 export interface MerchantBranch {

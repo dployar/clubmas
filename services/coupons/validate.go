@@ -9,19 +9,23 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
-	"app/services/benefits"
 )
 
 const (
-	ReasonNotFound           = "not_found"
-	ReasonUsed               = "used"
-	ReasonExpired            = "expired"
-	ReasonCancelled          = "cancelled"
-	ReasonWrongMerchant      = "wrong_merchant"
-	ReasonWrongBranch        = "wrong_branch"
-	ReasonMembershipInactive = "membership_inactive"
-	ReasonBenefitUnavailable = "benefit_unavailable"
-	ReasonMerchantInactive   = "merchant_inactive"
+	ReasonNotFound             = "not_found"
+	ReasonUsed                 = "used"
+	ReasonExpired              = "expired"
+	ReasonCancelled            = "cancelled"
+	ReasonWrongMerchant        = "wrong_merchant"
+	ReasonWrongBranch          = "wrong_branch"
+	ReasonMembershipInactive   = "membership_inactive"
+	ReasonBenefitUnavailable   = "benefit_unavailable"
+	ReasonMerchantInactive     = "merchant_inactive"
+	ReasonMembershipSuspended  = "membership_suspended"
+	ReasonSubscriptionInactive = "subscription_inactive"
+	ReasonNoStock              = "no_stock"
+	ReasonMemberLimit          = "member_limit"
+	ReasonDailyLimit           = "daily_limit"
 )
 
 type Discount struct {
@@ -36,6 +40,8 @@ type Result struct {
 	Valid      bool                    `json:"valid"`
 	Reason     string                  `json:"reason,omitempty"`
 	Code       string                  `json:"code,omitempty"`
+	Employee   Party                   `json:"employee,omitempty"`
+	Prices     Prices                  `json:"prices"`
 	Benefit    *models.Benefit         `json:"benefit,omitempty"`
 	Merchant   *models.Merchant        `json:"merchant,omitempty"`
 	Branch     *models.MerchantBranch  `json:"branch,omitempty"`
@@ -59,6 +65,22 @@ func Validate(ctx context.Context, code string, merchantID, branchID int64) (*Re
 	}
 
 	return check(ctx, &coupon, code, merchantID, branchID)
+}
+
+// ValidateByID consulta la validez de un cupón a partir de su identificador.
+func ValidateByID(ctx context.Context, couponID string, merchantID, branchID int64) (*Result, error) {
+	coupon, err := model.Query[models.Coupon]().
+		WhereEq("id", couponID).
+		With("benefit", "organization_membership").
+		First(ctx)
+	if err != nil {
+		if db.IsNotFound(err) {
+			return &Result{Valid: false, Reason: ReasonNotFound}, nil
+		}
+		return nil, err
+	}
+
+	return check(ctx, &coupon, coupon.Code(), merchantID, branchID)
 }
 
 func check(ctx context.Context, coupon *models.Coupon, code string, merchantID, branchID int64) (*Result, error) {
@@ -91,6 +113,21 @@ func check(ctx context.Context, coupon *models.Coupon, code string, merchantID, 
 	}
 	if membership.Status != models.MembershipActive {
 		result.Reason = ReasonMembershipInactive
+		return result, nil
+	}
+
+	subscription, err := model.Query[models.Subscription]().
+		WhereEq("organization_id", membership.OrganizationID).
+		First(ctx)
+	if err != nil {
+		if db.IsNotFound(err) {
+			result.Reason = ReasonSubscriptionInactive
+			return result, nil
+		}
+		return nil, err
+	}
+	if !subscription.IsEnabled(now) {
+		result.Reason = ReasonSubscriptionInactive
 		return result, nil
 	}
 
@@ -142,6 +179,13 @@ func check(ctx context.Context, coupon *models.Coupon, code string, merchantID, 
 		result.Branch = &branch
 	}
 
+	party, err := Enrich(ctx, coupon)
+	if err != nil {
+		return nil, err
+	}
+
+	result.Employee = party
+	result.Prices = PricesFor(*benefit)
 	result.Valid = true
 	result.Discount = discountFor(benefit)
 
@@ -149,32 +193,17 @@ func check(ctx context.Context, coupon *models.Coupon, code string, merchantID, 
 }
 
 func discountFor(benefit *models.Benefit) Discount {
-	discount := Discount{Type: benefit.Type, Saved: benefits.Savings(*benefit)}
+	prices := PricesFor(*benefit)
+
+	discount := Discount{
+		Type:         benefit.Type,
+		Saved:        prices.Savings,
+		RegularPrice: prices.RegularPrice,
+		FinalPrice:   prices.FinalPrice,
+	}
 	if benefit.DiscountValue != nil {
 		discount.Value = *benefit.DiscountValue
 	}
-	discount.RegularPrice = benefit.RegularPrice
-
-	var final *int64
-	switch benefit.Type {
-	case models.BenefitPercentage, models.BenefitFixedAmount, models.BenefitPromotion:
-		if benefit.RegularPrice != nil {
-			value := *benefit.RegularPrice - discount.Saved
-			if value < 0 {
-				value = 0
-			}
-			final = &value
-		}
-	case models.BenefitPreferredPrice:
-		final = benefit.PreferredPrice
-		if final == nil {
-			final = benefit.RegularPrice
-		}
-	case models.BenefitFree, models.BenefitCourtesy:
-		zero := int64(0)
-		final = &zero
-	}
-	discount.FinalPrice = final
 
 	return discount
 }

@@ -24,4 +24,5 @@ export interface CouponProps {
     code: string;
     status: string;
     qrURL: string;
+    voucherURL: string;
 }

@@ -14,6 +14,7 @@ import (
 	"app/services"
 	"app/services/avatars"
 	"app/services/merchants"
+	pagehelpers "app/services/pagination"
 	"app/services/tenancy"
 )
 
@@ -39,12 +40,45 @@ func (f *MerchantForm) Rules() validation.Rules {
 }
 
 func MerchantsIndex(r *web.Request) *web.Response {
-	merchants, err := model.Query[models.Merchant]().OrderBy("name").Get(r)
+	page := pagehelpers.Page(r, 0, r.URL.Query().Get("cursor"))
+
+	rowPage, err := model.Query[models.Merchant]().
+		Select("id", "name").
+		OrderBy("name").
+		OrderBy("id").
+		CursorPaginate[pagehelpers.IDRow](r, page)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Merchants/Index", inertia.Props{"merchants": merchants})
+	ids := make([]int64, 0, len(rowPage.Items()))
+	for _, row := range rowPage.Items() {
+		ids = append(ids, row.ID)
+	}
+
+	merchants := []models.Merchant{}
+	if len(ids) > 0 {
+		loaded, err := model.Query[models.Merchant]().WhereIn("id", ids).Get(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		byID := make(map[int64]models.Merchant, len(loaded))
+		for _, merchant := range loaded {
+			byID[merchant.ID] = merchant
+		}
+		for _, id := range ids {
+			if merchant, ok := byID[id]; ok {
+				merchants = append(merchants, merchant)
+			}
+		}
+	}
+
+	return inertia.Render("Admin/Merchants/Index", inertia.Props{
+		"merchants":       merchants,
+		"next_cursor":     pagehelpers.CursorOf(rowPage.NextCursor()),
+		"previous_cursor": pagehelpers.CursorOf(rowPage.PreviousCursor()),
+		"per_page":        rowPage.PerPage(),
+	})
 }
 
 func MerchantsCreate(r *web.Request) *web.Response {

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue';
+import MerchantAvatar from '../../../components/MerchantAvatar.vue';
+import Pagination from '../../../components/Pagination.vue';
 import type { Benefit, CatalogFilters, Category, Merchant } from '../../../types/catalog';
 
 defineProps<{
@@ -9,6 +11,10 @@ defineProps<{
     merchants: Merchant[];
     cities: string[];
     filters: CatalogFilters;
+    next_cursor?: string | null;
+    previous_cursor?: string | null;
+    per_page?: number;
+    merchant_avatars?: Record<string, import('../../../types/avatar').AvatarProps>;
 }>();
 
 const typeLabels: Record<string, string> = {
@@ -58,6 +64,9 @@ const typeLabels: Record<string, string> = {
                 </div>
             </form>
 
+            <Pagination :next-cursor="next_cursor" :previous-cursor="previous_cursor" :per-page="per_page"
+                base-url="/app/benefits" />
+
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
                     class="flex flex-col gap-2 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
@@ -69,7 +78,10 @@ const typeLabels: Record<string, string> = {
                     </div>
                     <h2 class="text-[19px] font-bold leading-snug">{{ benefit.title }}</h2>
                     <p class="line-clamp-2 text-sm text-[#475467]">{{ benefit.description }}</p>
-                    <p class="mt-1 font-semibold">{{ benefit.merchant?.name }}</p>
+                    <div class="mt-1 flex items-center gap-2">
+                        <MerchantAvatar :merchant="benefit.merchant" :avatar="benefit.merchant ? merchant_avatars?.[String(benefit.merchant.id)] : null" size="sm" />
+                        <p class="font-semibold">{{ benefit.merchant?.name }}</p>
+                    </div>
                     <p class="text-[13px] text-[#475467]">{{ typeLabels[benefit.type] || benefit.type }}</p>
                     <div class="mt-2">
                         <span class="cm-btn cm-btn-outline cm-btn-sm">Ver beneficio</span>

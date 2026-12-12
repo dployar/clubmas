@@ -67,6 +67,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/app/coupons", beneficiaryhandlers.CouponsIndex).Name("beneficiary.coupons.index")
 			route.Get("/app/coupons/{coupon}", beneficiaryhandlers.CouponsShow).Name("beneficiary.coupons.show")
 			route.Get("/app/coupons/{coupon}/qr", beneficiaryhandlers.CouponsQR).Name("beneficiary.coupons.qr")
+			route.Get("/app/coupons/{coupon}/voucher.pdf", beneficiaryhandlers.CouponsVoucher).Name("beneficiary.coupons.voucher")
 			route.Post("/app/coupons/{coupon}/cancel", beneficiaryhandlers.CouponsCancel).Name("beneficiary.coupons.cancel")
 
 			route.Get("/app/profile", authhandlers.ShowProfile)
@@ -111,6 +112,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Get("/invitations", orghandlers.InvitationsIndex).Name("invitations.index")
 	organization.Get("/invitations/create", orghandlers.InvitationsCreate).Name("invitations.create")
 	organization.Post("/invitations", orghandlers.InvitationsStore).Name("invitations.store")
+	organization.Post("/invitations/{invitation}/resend", orghandlers.InvitationsResend).Name("invitations.resend")
 
 	organization.Get("/enrollment-requests", orghandlers.EnrollmentRequests).Name("enrollment.requests")
 	organization.Post("/enrollment-requests/{enrollment}/approve", orghandlers.EnrollmentApprove).Name("enrollment.approve")
@@ -130,6 +132,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	merchantPortal.Get("", merchanthandlers.Dashboard).Name("dashboard")
 	merchantPortal.Get("/coupons", merchanthandlers.CouponsScan).Name("coupons.scan")
+	merchantPortal.Get("/coupons/{coupon}", merchanthandlers.CouponsShow).Name("coupons.show")
 	merchantPortal.Post("/coupons/validate", merchanthandlers.CouponsValidate).Name("coupons.validate")
 	merchantPortal.Post("/coupons/redeem", merchanthandlers.CouponsRedeem).Name("coupons.redeem")
 

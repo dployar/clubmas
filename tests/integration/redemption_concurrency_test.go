@@ -51,6 +51,11 @@ func TestTwentyConcurrentRedemptionsProduceOneRedemption(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	subscription := models.Subscription{OrganizationID: organization.ID, Status: models.SubscriptionActive, CutoffDay: 1}
+	if err := model.Create(ctx, &subscription); err != nil {
+		t.Fatal(err)
+	}
+
 	merchant := models.Merchant{Name: "Comercio canje", Slug: "canje-" + str.Random(6), Description: "Demo", Status: models.MerchantActive}
 	if err := model.Create(ctx, &merchant); err != nil {
 		t.Fatal(err)

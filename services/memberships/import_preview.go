@@ -19,6 +19,7 @@ type PreviewRow struct {
 	Line   int      `json:"line"`
 	Email  string   `json:"email"`
 	Name   string   `json:"name"`
+	Phone  string   `json:"phone"`
 	Errors []string `json:"errors"`
 	Valid  bool     `json:"valid"`
 }
@@ -99,6 +100,7 @@ func BuildPreview(ctx context.Context, organization *models.Organization, user *
 			Line:   row.Line,
 			Email:  email,
 			Name:   strings.TrimSpace(row.Name),
+			Phone:  strings.TrimSpace(row.Phone),
 			Errors: errors,
 			Valid:  len(errors) == 0,
 		}
