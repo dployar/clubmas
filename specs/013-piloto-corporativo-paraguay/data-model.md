@@ -6,8 +6,8 @@
 
 | Campo | Tipo | Regla |
 |-------|------|-------|
-| `accepted_price_per_member` | bigint, nullable | Tarifa acordada al aceptar; ≥ 1 cuando existe aceptación. |
-| `billing_starts_on` | date, nullable | Primer día del primer período pago; obligatorio si hay aceptación. |
+| `accepted_price_per_member` | bigint, nullable | Tarifa acordada al aceptar; ≥ 1 para aceptaciones registradas a partir del piloto. Null en aceptaciones previas = pendiente de revisión. |
+| `billing_starts_on` | date, nullable | Primer día del primer período pago; obligatorio para aceptaciones nuevas. Null en aceptaciones previas = pendiente de revisión, sin cobro. |
 
 Se conservan `status`, `trial_started_at`, `trial_ends_at`, `commercial_acceptance_at`,
 `accepted_by`, `cutoff_day` y la restricción `UNIQUE(organization_id)`.
@@ -31,7 +31,7 @@ atrasado que requiere confirmación manual).
 
 | Campo | Tipo | Regla |
 |-------|------|-------|
-| `line_items` | json, nullable | Líneas por programa: `benefit_program_id`, `kind`, `billable_members`, `price_per_member`, `subtotal`. |
+| `line_items` | json, nullable | Líneas por programa: `benefit_program_id` (nullable solo en líneas legacy), `kind`, `billable_members`, `price_per_member`, `subtotal`. |
 | `status` | string, default `issued` | `issued` o `pending_review`. |
 | `confirmed_by` | foreign id, nullable | Usuario que confirma un cierre pendiente. |
 | `confirmed_at` | timestamp, nullable | Momento de la confirmación. |
@@ -103,7 +103,8 @@ User 0..1 Subscription (accepted_by)
 
 ## Reglas de validación
 
-- Una aceptación no puede registrarse sin tarifa acordada ni fecha de inicio del primer período pago.
+- Una aceptación registrada a partir del piloto no puede guardarse sin tarifa acordada ni fecha de inicio del primer período pago; una aceptación previa con ambos campos nulos queda en revisión y no genera cobro.
+- Los registros de facturación existentes se migran con `status='issued'` y una línea legacy con `benefit_program_id` nulo, de modo que `amount` sigue siendo igual a la suma de subtotales.
 - Un período no puede facturarse antes de `subscription.billing_starts_on`.
 - Un registro `issued` no puede modificarse; solo se agregan pagos.
 - Un pago debe tener importe positivo, fecha válida y método permitido.

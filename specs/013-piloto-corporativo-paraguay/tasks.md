@@ -38,23 +38,23 @@ Monolito único en la raíz del repositorio: `handlers/`, `middleware/`, `models
 
 ### Migraciones
 
-- [ ] T003 Crear migración para agregar `accepted_price_per_member` y `billing_starts_on` a suscripciones (ver `data-model.md` → `Subscription.accepted_price_per_member`, `Subscription.billing_starts_on`) en `database/migrations/2026_12_12_000000_add_pilot_fields_to_subscriptions_table.go`
-- [ ] T004 Crear migración para agregar el estado `pending_review` a períodos de facturación (ver `data-model.md` → `BillingPeriod.status`) en `database/migrations/2026_12_12_000001_add_status_to_billing_periods_table.go`
-- [ ] T005 Crear migración para agregar `line_items`, `status`, `confirmed_by`, `confirmed_at`, `review_note` y `UNIQUE(billing_period_id)` a registros de facturación (ver `data-model.md` → `BillingRecord.line_items`, `BillingRecord.status`, `BillingRecord.confirmed_by`, `BillingRecord.confirmed_at`, `BillingRecord.review_note`) en `database/migrations/2026_12_12_000002_add_pilot_fields_to_billing_records_table.go`
+- [ ] T003 Crear migración para agregar `accepted_price_per_member` y `billing_starts_on` a suscripciones, dejando ambas nullable y documentando que null en una aceptación previa significa "pendiente de revisión" (ver `data-model.md` → `Subscription.accepted_price_per_member`, `Subscription.billing_starts_on`) en `database/migrations/2026_12_12_000000_add_pilot_fields_to_subscriptions_table.go`
+- [ ] T004 Agregar prueba de integración del esquema nuevo (columnas, default `issued` y `UNIQUE(billing_period_id)`) en `tests/integration/pilot_schema_test.go`
+- [ ] T005 Crear migración para agregar `line_items`, `status`, `confirmed_by`, `confirmed_at`, `review_note` y `UNIQUE(billing_period_id)` a registros de facturación; antes del índice único, rellenar `status='issued'` y `line_items` con una línea legacy por registro existente, y abortar con un error claro si hay más de un registro por período (ver `data-model.md` → `BillingRecord.line_items`, `BillingRecord.status`, `BillingRecord.confirmed_by`, `BillingRecord.confirmed_at`, `BillingRecord.review_note`) en `database/migrations/2026_12_12_000002_add_pilot_fields_to_billing_records_table.go`
 - [ ] T006 Crear migración para agregar `reference` a pagos (ver `data-model.md` → `Payment.reference`) en `database/migrations/2026_12_12_000003_add_reference_to_payments_table.go`
-- [ ] T007 Registrar las cuatro migraciones nuevas en `database/migrations/migrations.go`
+- [ ] T007 Registrar las tres migraciones nuevas en `database/migrations/migrations.go`
 
 ### Modelos
 
 - [ ] T008 [P] Exponer los campos nuevos y constantes de estado en `models/subscription.go` y `models/billing_period.go` (ver `data-model.md` → `Subscription.billing_starts_on`, `BillingPeriod.status`)
-- [ ] T009 [P] Exponer `LineItems`, `Status`, `ConfirmedBy`, `ConfirmedAt`, `ReviewNote` y el estado de pago derivado en `models/billing_record.go` (ver `data-model.md` → `BillingRecord.line_items`, `BillingRecord.status`, `Payment.reference`)
-- [ ] T010 [P] Exponer `Reference` en `models/payment.go` (ver `data-model.md` → `Payment.reference`)
+- [ ] T009 [P] Exponer `LineItems`, `Status`, `ConfirmedBy`, `ConfirmedAt`, `ReviewNote` y el estado de pago derivado en `models/billing_record.go` (ver `data-model.md` → `BillingRecord.line_items`, `BillingRecord.status`)
+- [ ] T010 [P] Exponer `Reference` en `models/payment.go` (ver `data-model.md` → `Payment.reference`) (ver `data-model.md` → `Payment.reference`)
 
 ### Servicio de acceso compartido
 
 - [ ] T011 Implementar `EnabledMembership`, `AnyEnabledMembership` y `IsInstitutionEnabled` en `services/access/access.go` usando `Subscription.IsEnabled`
 - [ ] T012 [P] Agregar prueba del servicio de acceso (membresía vencida, habilitada y múltiples instituciones) en `tests/feature/pilot_access_test.go`
-- [ ] T013 Reemplazar el helper local `subscriptionEnabled` de `services/coupons/issue.go` por `services/access/access.go`
+- [ ] T013 Reemplazar el helper local `subscriptionEnabled` de `services/coupons/issue.go` por `services/access/access.go` y usar `EnabledMembership` para elegir la membresía habilitada al emitir
 
 **Checkpoint**: esquema migrado y acceso compartido probado. Las historias pueden comenzar.
 
@@ -68,7 +68,7 @@ Monolito único en la raíz del repositorio: `handlers/`, `middleware/`, `models
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Probar acceso a Inicio, Beneficios, Mis cupones, Favoritos y Perfil con membresía habilitada, y bloqueo de catálogo/emisión con prueba vencida conservando el canje de cupones existentes en `tests/feature/pilot_access_test.go`
+- [ ] T014 [P] [US1] Probar acceso a Inicio, Beneficios, Mis cupones, Favoritos y Perfil con membresía habilitada, y bloqueo de catálogo/emisión con prueba vencida en `tests/feature/pilot_access_test.go`
 - [ ] T015 [P] [US1] Probar cierre de sesión y enlace de marca hacia `/` en `tests/feature/auth_test.go`
 - [ ] T016 [P] [US1] Probar que un operador de comercio valida y canjea, y que una ruta de otro rol es rechazada por el servidor, en `tests/feature/merchant_roles_test.go`
 - [ ] T017 [P] [US1] Probar que los seeders demo no crean ni verifican cuentas con `APP_ENV=production` en `tests/unit/seeders_test.go`
@@ -77,11 +77,11 @@ Monolito único en la raíz del repositorio: `handlers/`, `middleware/`, `models
 
 - [ ] T018 [US1] Crear el middleware de suscripción para rutas de catálogo y emisión en `middleware/subscription.go`
 - [ ] T019 [US1] Aplicar el middleware solo a catálogo, favoritos, comercios y reclamo de cupón en `routes/web.go`, dejando cupones y perfil accesibles
-- [ ] T020 [US1] Usar `EnabledMembership` en `services/coupons/issue.go` para elegir una membresía habilitada y devolver `ErrSubscriptionInactive` si no existe
+- [ ] T020 [US1] Cambiar el enlace de marca del layout de beneficiario a la portada pública `/` en `resources/js/layouts/Beneficiary.vue`
 - [ ] T021 [US1] Omitir los seeders `database` y `demo` cuando `config.From(ctx).App.Env == config.Production` en `database/seeders/seeders.go`
-- [ ] T022 [US1] Resolver las capacidades del rol de comercio y exponerlas como props en `handlers/merchant/dashboard.go` y `handlers/merchant/coupons.go`
+- [ ] T022 [US1] Agregar un helper de capacidades del rol de comercio y pasarlo como prop desde todos los handlers de `handlers/merchant/` (dashboard, cupones, beneficios, sucursales y perfil)
 - [ ] T023 [US1] Filtrar los ítems del menú de comercio con las capacidades en `resources/js/layouts/PortalLayout.vue`
-- [ ] T024 [US1] Verificar con Playwright a 375, 768, 1023 y 1024 px las cinco secciones del club y corregir desbordes en `resources/js/layouts/Beneficiary.vue`
+- [ ] T024 [US1] Verificar con Playwright a 375, 768, 1023 y 1024 px las cinco secciones del portal de beneficiario y corregir desbordes en `resources/js/layouts/Beneficiary.vue`
 
 **Checkpoint**: el flujo del empleado y del operador funciona y está probado de forma independiente.
 
@@ -129,7 +129,7 @@ Monolito único en la raíz del repositorio: `handlers/`, `middleware/`, `models
 - [ ] T037 [US3] Reconstruir el padrón al corte desde los timestamps de membresía y marcar `pending_review` cuando no alcance, en `services/billing/periods.go` (ver `data-model.md` → `BillingPeriod.status`, `BillingRecord.status`)
 - [ ] T038 [US3] Implementar la confirmación manual del registro pendiente en `handlers/admin/billing.go` y la ruta `POST /admin/billing/{record}/confirm` en `routes/web.go` (ver `data-model.md` → `BillingRecord.confirmed_by`, `BillingRecord.confirmed_at`, `BillingRecord.review_note`)
 - [ ] T039 [US3] Agregar `reference` al formulario y validación de pagos en `handlers/admin/billing.go` (ver `data-model.md` → `Payment.reference`)
-- [ ] T040 [US3] Mostrar líneas por programa, estado del registro, estado de pago y formulario de confirmación en `resources/js/pages/Admin/Billing/Index.vue`
+- [ ] T040 [US3] Mostrar líneas por programa, estado del registro, estado de pago, aviso de registro interno y formulario de confirmación en `resources/js/pages/Admin/Billing/Index.vue`
 - [ ] T041 [US3] Mantener el estado de pago derivado de la suma de pagos en `models/billing_record.go` y reutilizarlo en `handlers/organization/subscription.go`
 
 **Checkpoint**: las tres historias funcionan de forma independiente y el historial es inmutable.
@@ -141,10 +141,12 @@ Monolito único en la raíz del repositorio: `handlers/`, `middleware/`, `models
 **Purpose**: Verificación final y seguridad.
 
 - [ ] T042 [P] Ejecutar `go test ./...`, `npm run types:check` y `npm run build` en el worktree y corregir regresiones
-- [ ] T043 [P] Completar la verificación responsive de Playwright de las seis pantallas de administración y los tres portales a 375, 768, 1023 y 1024 px, guardando capturas en `.playwright-mcp/`
-- [ ] T044 Revisar autorización, aislamiento por institución, límites de pago y la nueva ruta de confirmación en `middleware/`, `handlers/admin/billing.go` y `routes/web.go`
+- [ ] T043 [P] Completar la verificación responsive de Playwright de las seis pantallas de administración y los portales de empresa y comercio a 375, 768, 1023 y 1024 px, guardando capturas en `.playwright-mcp/`
+- [ ] T044 Revisar autorización, aislamiento por institución, límites de pago y la nueva ruta de confirmación en `middleware/`, `handlers/admin/billing.go` y `routes/web.go`, y verificar que no existan cargos a comercios (FR-026)
 - [ ] T045 [P] Actualizar `quickstart.md` si algún comando o escenario cambió durante la implementación
-- [ ] T046 Preparar el informe de integración con commits, pruebas y resultados en la descripción de la rama `013-piloto-corporativo-paraguay`
+- [ ] T046 [P] Implementar el informe del día 15 (empleados que canjearon, ofertas usadas, canjes, uso repetido, ahorro verificable e importe estimado) en `handlers/organization/reports.go` y `resources/js/pages/Organization/Reports.vue`
+- [ ] T047 [P] Agregar la prueba end-to-end del flujo completo habilitación → canje → aceptación → cierre pago → transferencia en `tests/feature/pilot_flow_test.go`
+- [ ] T048 Preparar el informe de integración con commits, pruebas y resultados en la descripción de la rama `013-piloto-corporativo-paraguay`
 
 ---
 
