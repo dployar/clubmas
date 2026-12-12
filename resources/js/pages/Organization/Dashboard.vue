@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import LogoutButton from '../../components/LogoutButton.vue';
 
 interface Organization {
     id: number;
@@ -42,6 +43,7 @@ const statusLabel: Record<string, string> = {
                     <Link href="/organization/invitations" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Invitaciones</Link>
                     <Link href="/organization/enrollment-requests" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Solicitudes</Link>
                     <Link href="/organization/subscription" class="rounded bg-white px-3 py-2 shadow hover:bg-green-50">Suscripción</Link>
+                    <LogoutButton />
                 </nav>
             </header>
 

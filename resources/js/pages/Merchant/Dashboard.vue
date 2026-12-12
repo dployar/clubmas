@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import type { Merchant } from '../../types/catalog';
+import LogoutButton from '../../components/LogoutButton.vue';
 
 interface MerchantStats {
     active_benefits: number;
@@ -16,9 +17,12 @@ defineProps<{ merchant: Merchant; stats: MerchantStats }>();
 <template>
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-4xl space-y-4">
-            <header>
-                <h1 class="text-2xl font-bold text-green-800">{{ merchant.name }}</h1>
-                <p class="text-sm text-gray-600">Portal de comercio</p>
+            <header class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 class="text-2xl font-bold text-green-800">{{ merchant.name }}</h1>
+                    <p class="text-sm text-gray-600">Portal de comercio</p>
+                </div>
+                <LogoutButton />
             </header>
 
             <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import LogoutButton from '../../components/LogoutButton.vue';
 
 interface PlatformMetrics {
     affiliated_organizations: number;
@@ -40,7 +41,10 @@ const links = [
 <template>
     <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-6xl space-y-6">
-            <h1 class="text-2xl font-bold text-green-800">Administración general</h1>
+            <header class="flex flex-wrap items-center justify-between gap-3">
+                <h1 class="text-2xl font-bold text-green-800">Administración general</h1>
+                <LogoutButton />
+            </header>
 
             <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <article v-for="card in cards" :key="card.key" class="rounded-lg bg-white p-5 shadow">
