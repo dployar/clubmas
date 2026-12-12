@@ -13,6 +13,16 @@ Se apoya en la constitución del proyecto y en las especificaciones de autentica
 canje (`006-obtener-cupon`, `007-canjear-cupon`) y facturación
 (`009-suscripciones-facturacion`, `010-informes`).
 
+## Clarifications
+
+### Session 2026-12-12
+
+- Q: ¿Qué evento debe marcar el inicio de los 30 días de prueba de una empresa? → A: El administrador inicia la prueba desde el panel de suscripciones.
+- Q: Si la prueba vence sin aceptación, ¿qué pasa con los cupones que los empleados ya generaron? → A: Los cupones emitidos antes del vencimiento siguen canjeables hasta su fecha de expiración; solo se bloquean el catálogo privado y la emisión de nuevos cupones.
+- Q: Cuando un cierre atrasado queda pendiente de revisión, ¿cómo debe resolverse? → A: El administrador revisa los datos históricos disponibles y confirma manualmente el importe reconstruido antes de registrarlo.
+- Q: ¿Cuándo se considera pagado un registro de facturación? → A: Cuando la suma de todos sus pagos alcanza o supera el importe total; se admiten pagos parciales sucesivos.
+- Q: Si una empresa tiene tarifa general y una tarifa particular para un programa, ¿cuál se aplica a una membresía de ese programa? → A: La tarifa particular del programa prevalece; la general solo aplica cuando no hay tarifa particular.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Usar el club y canjear desde el celular (Priority: P1)
@@ -87,9 +97,10 @@ referencia.
 - La empresa tiene varios programas de empleados: el piloto opera uno, pero la facturación debe poder separar tarifas.
 - Una membresía se activa o desactiva después del corte: no debe alterar el registro ya cerrado.
 - Se reintenta un cierre por error de red: no debe duplicar el registro.
-- Un pago es parcial o mayor al importe: la empresa debe ver el saldo y el estado correctos.
+- Un pago es parcial o mayor al importe: la empresa debe ver el saldo y el estado correctos, y el registro solo pasa a pagado cuando la suma de pagos alcanza el total.
 - Un operador de comercio sin rol habilitado intenta canjear: el servidor debe rechazarlo aunque conozca la ruta.
 - Un empleado tiene membresías en dos instituciones: el bloqueo de una no debe cerrar el acceso de la otra.
+- La prueba vence con cupones ya emitidos: deben poder canjearse hasta expirar, pero no debe emitirse ninguno nuevo.
 - La carga de datos iniciales corre en producción: no debe crear ni verificar cuentas demo.
 - El layout se prueba a 1023 y 1024 px: no debe romperse en el límite de la navegación.
 
@@ -110,22 +121,22 @@ referencia.
 
 - **FR-007**: El panel administrativo MUST permitir iniciar la prueba, registrar la aceptación, suspender y cancelar una suscripción usando las rutas vigentes.
 - **FR-008**: La aceptación MUST conservar quién la registró, cuándo, la tarifa acordada y la fecha de inicio del primer período pago.
-- **FR-009**: La prueba de la empresa MUST durar 30 días desde que su equipo puede acceder y canjear.
+- **FR-009**: La prueba de la empresa MUST durar 30 días desde que el administrador la inicia en el panel y el equipo puede acceder y canjear.
 - **FR-010**: Si la empresa acepta antes del vencimiento, MUST conservar el acceso gratuito hasta el primer corte que coincida con el fin de la prueba o sea posterior; ese corte MUST iniciar el primer período pago completo, sin prorrateo.
-- **FR-011**: Si la prueba vence sin aceptación, el sistema MUST bloquear el catálogo privado, la emisión y el canje para esa institución.
+- **FR-011**: Si la prueba vence sin aceptación, el sistema MUST bloquear el catálogo privado y la emisión de cupones para esa institución; los cupones emitidos antes del vencimiento MUST seguir canjeables hasta su fecha de expiración.
 - **FR-012**: Si la empresa acepta después del vencimiento, el acceso pago MUST comenzar en el siguiente corte y MUST NOT generar cobro retroactivo.
 - **FR-013**: El bloqueo de una institución MUST NOT quitar el acceso que da una membresía habilitada en otra institución.
 - **FR-014**: La tarifa MUST ser de Gs. 10.000 al mes por empleado con membresía activa al corte, salvo una tarifa particular acordada; con 100 empleados habilitados el cargo mensual MUST ser Gs. 1.000.000.
 
 **Cierre y cobro**
 
-- **FR-015**: En el corte, el sistema MUST cerrar el período pago terminado, contar las membresías activas al corte y aplicar la tarifa de cada programa.
+- **FR-015**: En el corte, el sistema MUST cerrar el período pago terminado, contar las membresías activas al corte y aplicar la tarifa de cada programa, priorizando la tarifa particular del programa sobre la general.
 - **FR-016**: El registro interno de facturación MUST conservar cantidades, tarifas, subtotales e importe total.
 - **FR-017**: La prueba y los días gratuitos hasta el primer corte MUST quedar fuera del cobro.
 - **FR-018**: Reintentar un cierre MUST conservar un solo registro.
 - **FR-019**: Los cambios posteriores de tarifa o de membresía MUST NOT alterar el historial ya cerrado.
-- **FR-020**: Si un cierre atrasado carece de datos para reconstruir el importe al corte, el sistema MUST dejarlo pendiente de revisión con el período identificado y MUST NOT calcularlo con el padrón actual.
-- **FR-021**: La empresa MUST poder consultar el importe y el estado de pago de sus registros.
+- **FR-020**: Si un cierre atrasado carece de datos para reconstruir el importe al corte, el sistema MUST dejarlo pendiente de revisión con el período identificado y MUST NOT calcularlo con el padrón actual; el administrador MUST revisar los datos históricos disponibles y confirmar manualmente el importe reconstruido antes de registrarlo.
+- **FR-021**: La empresa MUST poder consultar el importe y el estado de pago de sus registros; el estado MUST marcarse como pagado cuando la suma de sus pagos alcanza o supera el importe total, y se MUST aceptar más de un pago parcial por registro.
 - **FR-022**: El administrador MUST poder registrar una transferencia con fecha, importe y referencia.
 - **FR-023**: La interfaz MUST identificar el registro como interno y no como factura tributaria válida.
 - **FR-024**: La facturación MUST conservar la capacidad de distinguir tarifas por programa cuando una empresa tenga más de uno.
@@ -143,7 +154,7 @@ referencia.
 - **Suscripción**: Estado comercial de la empresa (pendiente, en prueba, activa, suspendida, cancelada) con día de corte y fechas de prueba.
 - **Aceptación comercial**: Registro de quién aceptó, cuándo, la tarifa acordada y el inicio del primer período pago.
 - **Período de facturación**: Rango de fechas que se cierra en un corte.
-- **Registro de facturación**: Resultado del cierre, con miembros facturables, tarifa, subtotales, importe total e indicador de registro interno.
+- **Registro de facturación**: Resultado del cierre, con miembros facturables, tarifa, subtotales, importe total, estado (emitido o pendiente de revisión) e indicador de registro interno.
 - **Pago**: Transferencia registrada con fecha, importe, método y referencia o comprobante.
 - **Tarifa**: Precio por miembro, general o particular por programa.
 
