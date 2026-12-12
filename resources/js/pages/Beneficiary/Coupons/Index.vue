@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue';
-import Status from '../../../components/Status.vue';
 import { formatAsuncionDate } from '../../../lib/format';
 import type { CouponListItem } from '../../../types/coupon';
 
@@ -26,39 +25,51 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusClasses: Record<string, string> = {
-    generated: 'bg-green-100 text-green-800',
-    used: 'bg-gray-100 text-gray-700',
-    expired: 'bg-amber-100 text-amber-800',
-    cancelled: 'bg-red-100 text-red-700',
+    generated: 'cm-badge-success',
+    used: 'cm-badge-neutral',
+    expired: 'cm-badge-warning',
+    cancelled: 'cm-badge-danger',
 };
 </script>
 
 <template>
     <BeneficiaryLayout>
-        <main class="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-            <h1 class="text-2xl font-bold text-green-800">Mis cupones</h1>
+        <div class="flex flex-col gap-7 pb-24 lg:pb-0">
+            <h1 class="text-[32px] font-bold leading-tight">Mis cupones</h1>
 
-            <nav class="flex gap-2 overflow-x-auto pb-1 text-sm">
+            <nav class="flex flex-wrap items-center gap-2.5">
                 <Link v-for="tab in tabs" :key="tab.value" :href="`/app/coupons${tab.value ? `?status=${tab.value}` : ''}`"
-                    :class="['whitespace-nowrap rounded-full px-4 py-2', filter === tab.value ? 'bg-green-800 text-white' : 'bg-white text-gray-700 hover:bg-green-50']">
+                    :class="[
+                        'whitespace-nowrap rounded-full border-[1.5px] px-[18px] py-[9px] text-sm font-medium',
+                        filter === tab.value
+                            ? 'border-[#101828] bg-[#101828] text-white'
+                            : 'border-[#D0D5DD] bg-white text-[#101828] hover:border-[#101828]',
+                    ]">
                     {{ tab.label }}
                 </Link>
             </nav>
 
             <div v-if="coupons.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="coupon in coupons" :key="coupon.id" :href="`/app/coupons/${coupon.id}`"
-                    class="rounded-lg bg-white p-4 shadow hover:shadow-md">
-                    <div class="flex items-start justify-between gap-2">
-                        <p class="font-semibold text-gray-900">{{ coupon.benefit?.title || 'Cupón' }}</p>
-                        <span :class="['rounded-full px-2 py-0.5 text-xs', statusClasses[coupon.status] || 'bg-gray-100 text-gray-700']">
+                    class="flex flex-col gap-2.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                    <div class="flex items-center justify-between gap-2">
+                        <b class="text-[17px]">{{ coupon.benefit?.title || 'Cupón' }}</b>
+                        <span :class="['cm-badge', statusClasses[coupon.status] || 'cm-badge-neutral']">
                             {{ statusLabels[coupon.status] || coupon.status }}
                         </span>
                     </div>
-                    <p class="mt-1 text-sm text-gray-600">{{ coupon.benefit?.merchant?.name }}</p>
-                    <p class="mt-2 text-xs text-gray-500">Vence: {{ formatAsuncionDate(coupon.expires_at) }}</p>
+                    <p class="text-sm text-[#475467]">{{ coupon.benefit?.merchant?.name }}</p>
+                    <p class="text-sm text-[#475467]">Vence: {{ formatAsuncionDate(coupon.expires_at) }}</p>
+                    <div v-if="coupon.status === 'generated'" class="mt-1">
+                        <span class="cm-btn cm-btn-sm">Ver código</span>
+                    </div>
                 </Link>
             </div>
-            <Status v-else variant="empty" title="No hay cupones" message="Generá un cupón desde el catálogo de beneficios." />
-        </main>
+            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
+                <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+                <b class="text-base">No hay cupones</b>
+                <span class="text-sm text-[#475467]">Generá un cupón desde el catálogo de beneficios.</span>
+            </div>
+        </div>
     </BeneficiaryLayout>
 </template>

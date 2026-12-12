@@ -11,7 +11,6 @@ const profile = useForm({
     email: props.user.email,
 });
 
-
 const password = useForm({
     current_password: '',
     password: '',
@@ -35,10 +34,6 @@ function closeSession(id: string) {
     router.post(`/app/sessions/${id}/logout`, {}, { preserveScroll: true });
 }
 
-function signOut() {
-    router.post('/logout');
-}
-
 function formatDate(value: string): string {
     return new Date(value).toLocaleString('es-PY', { timeZone: 'America/Asuncion' });
 }
@@ -47,99 +42,86 @@ defineOptions({ layout: BeneficiaryLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-3xl mx-auto space-y-6">
-            <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-bold text-green-800">Mi perfil</h1>
-                <button type="button" class="text-sm text-gray-600 hover:underline" @click="signOut">Cerrar sesión</button>
+    <div class="flex flex-col gap-7 pb-24 lg:pb-0">
+        <h1 class="text-[32px] font-bold leading-tight">Perfil</h1>
+
+        <div class="grid items-start gap-5 lg:grid-cols-2">
+            <div class="flex flex-col gap-5">
+                <AvatarField :avatar="props.avatar" upload-url="/app/profile/avatar" label="Foto de perfil" />
+
+                <section class="cm-card cm-card-body flex flex-col gap-4">
+                    <h2 class="cm-title-sm">Datos personales</h2>
+                    <form class="flex flex-col gap-4" @submit.prevent="saveProfile">
+                        <div>
+                            <label for="name" class="cm-label">Nombre</label>
+                            <input id="name" v-model="profile.name" type="text" autocomplete="name" required class="cm-input" />
+                            <p v-if="profile.errors.name" class="mt-1 text-sm text-[#B42318]">{{ profile.errors.name }}</p>
+                        </div>
+                        <div>
+                            <label for="email" class="cm-label">Correo electrónico</label>
+                            <input id="email" v-model="profile.email" type="email" autocomplete="username" required class="cm-input" />
+                            <p v-if="profile.errors.email" class="mt-1 text-sm text-[#B42318]">{{ profile.errors.email }}</p>
+                        </div>
+                        <div>
+                            <button type="submit" :disabled="profile.processing" class="cm-btn">Guardar datos</button>
+                        </div>
+                    </form>
+                </section>
             </div>
 
-            <AvatarField :avatar="props.avatar" upload-url="/app/profile/avatar" label="Foto de perfil" />
-
-            <section class="bg-white shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Datos personales</h2>
-
-                <form class="mt-4 space-y-4" @submit.prevent="saveProfile">
-                    <div>
-                        <label for="name" class="block text-sm font-medium text-gray-700">Nombre</label>
-                        <input id="name" v-model="profile.name" type="text" autocomplete="name" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="profile.errors.name" class="mt-1 text-sm text-red-600">{{ profile.errors.name }}</p>
-                    </div>
-
-                    <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700">Correo electrónico</label>
-                        <input id="email" v-model="profile.email" type="email" autocomplete="username" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="profile.errors.email" class="mt-1 text-sm text-red-600">{{ profile.errors.email }}</p>
-                    </div>
-
-                    <button type="submit" :disabled="profile.processing"
-                        class="bg-green-800 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded">
-                        Guardar datos
-                    </button>
-                </form>
-            </section>
-
-            <section class="bg-white shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Contraseña</h2>
-
-                <form class="mt-4 space-y-4" @submit.prevent="savePassword">
-                    <div>
-                        <label for="current_password" class="block text-sm font-medium text-gray-700">Contraseña actual</label>
-                        <input id="current_password" v-model="password.current_password" type="password"
-                            autocomplete="current-password" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="password.errors.current_password" class="mt-1 text-sm text-red-600">
-                            {{ password.errors.current_password }}
-                        </p>
-                    </div>
-
-                    <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña nueva</label>
-                        <input id="password" v-model="password.password" type="password" autocomplete="new-password" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="password.errors.password" class="mt-1 text-sm text-red-600">{{ password.errors.password }}</p>
-                    </div>
-
-                    <div>
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700">
-                            Confirmá la contraseña
-                        </label>
-                        <input id="password_confirmation" v-model="password.password_confirmation" type="password"
-                            autocomplete="new-password" required
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                    </div>
-
-                    <button type="submit" :disabled="password.processing"
-                        class="bg-green-800 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded">
-                        Cambiar contraseña
-                    </button>
-                </form>
-            </section>
-
-            <section class="bg-white shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-gray-900">Sesiones activas</h2>
-                <p class="mt-1 text-sm text-gray-600">Si ves un dispositivo que no reconocés, cerrá esa sesión.</p>
-
-                <ul class="mt-4 divide-y divide-gray-200">
-                    <li v-for="session in sessions" :key="session.id" class="flex items-center justify-between py-3">
+            <div class="flex flex-col gap-5">
+                <section class="cm-card cm-card-body flex flex-col gap-4">
+                    <h2 class="cm-title-sm">Contraseña</h2>
+                    <form class="flex flex-col gap-4" @submit.prevent="savePassword">
                         <div>
-                            <p class="text-sm font-medium text-gray-900">
-                                {{ session.user_agent || 'Dispositivo desconocido' }}
-                                <span v-if="session.current" class="ml-2 text-xs text-green-700">(esta sesión)</span>
-                            </p>
-                            <p class="text-xs text-gray-500">
-                                {{ session.ip_address || 'IP desconocida' }} · {{ formatDate(session.last_activity) }}
+                            <label for="current_password" class="cm-label">Contraseña actual</label>
+                            <input id="current_password" v-model="password.current_password" type="password"
+                                autocomplete="current-password" required class="cm-input" />
+                            <p v-if="password.errors.current_password" class="mt-1 text-sm text-[#B42318]">
+                                {{ password.errors.current_password }}
                             </p>
                         </div>
-                        <button v-if="!session.current" type="button" class="text-sm text-red-600 hover:underline"
-                            @click="closeSession(session.id)">
-                            Cerrar
-                        </button>
-                    </li>
-                </ul>
-            </section>
+                        <div>
+                            <label for="password" class="cm-label">Contraseña nueva</label>
+                            <input id="password" v-model="password.password" type="password" autocomplete="new-password" required
+                                class="cm-input" />
+                            <p v-if="password.errors.password" class="mt-1 text-sm text-[#B42318]">{{ password.errors.password }}</p>
+                        </div>
+                        <div>
+                            <label for="password_confirmation" class="cm-label">Confirmá la contraseña</label>
+                            <input id="password_confirmation" v-model="password.password_confirmation" type="password"
+                                autocomplete="new-password" required class="cm-input" />
+                        </div>
+                        <div>
+                            <button type="submit" :disabled="password.processing" class="cm-btn">Cambiar contraseña</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="cm-card cm-card-body flex flex-col gap-4">
+                    <div>
+                        <h2 class="cm-title-sm">Sesiones activas</h2>
+                        <p class="mt-1 text-sm text-[#475467]">Si ves un dispositivo que no reconocés, cerrá esa sesión.</p>
+                    </div>
+                    <ul class="divide-y divide-[#EAECF0]">
+                        <li v-for="session in sessions" :key="session.id" class="flex items-center justify-between gap-3 py-3">
+                            <div class="min-w-0">
+                                <p class="truncate text-sm font-medium">
+                                    {{ session.user_agent || 'Dispositivo desconocido' }}
+                                    <span v-if="session.current" class="ml-2 text-xs font-semibold text-[#067647]">(esta sesión)</span>
+                                </p>
+                                <p class="text-xs text-[#475467]">
+                                    {{ session.ip_address || 'IP desconocida' }} · {{ formatDate(session.last_activity) }}
+                                </p>
+                            </div>
+                            <button v-if="!session.current" type="button" class="text-sm font-semibold text-[#B42318] hover:underline"
+                                @click="closeSession(session.id)">
+                                Cerrar
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+            </div>
         </div>
-    </main>
+    </div>
 </template>

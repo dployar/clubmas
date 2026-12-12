@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
 import BeneficiaryLayout from '../../layouts/Beneficiary.vue';
-import Status from '../../components/Status.vue';
 import type { Benefit } from '../../types/catalog';
 
 defineProps<{
@@ -15,22 +14,30 @@ function remove(id: number) {
 
 <template>
     <BeneficiaryLayout>
-        <main class="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-            <h1 class="text-2xl font-bold text-green-800">Favoritos</h1>
+        <div class="flex flex-col gap-7 pb-24 lg:pb-0">
+            <h1 class="text-[32px] font-bold leading-tight">Favoritos</h1>
 
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <article v-for="benefit in benefits" :key="benefit.id" class="rounded-lg bg-white p-4 shadow">
-                    <Link :href="`/app/benefits/${benefit.id}`" class="font-semibold text-gray-900 hover:text-green-800">
+                <article v-for="benefit in benefits" :key="benefit.id"
+                    class="flex flex-col gap-2 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a]">
+                    <Link :href="`/app/benefits/${benefit.id}`" class="text-[19px] font-bold leading-snug hover:text-[#9A3412]">
                         {{ benefit.title }}
                     </Link>
-                    <p class="mt-1 text-sm text-gray-600">{{ benefit.merchant?.name }}</p>
-                    <p class="mt-1 line-clamp-2 text-sm text-gray-500">{{ benefit.description }}</p>
-                    <button type="button" class="mt-3 text-sm text-red-700 hover:underline" @click="remove(benefit.id)">
+                    <p class="font-semibold">{{ benefit.merchant?.name }}</p>
+                    <p class="line-clamp-2 text-sm text-[#475467]">{{ benefit.description }}</p>
+                    <button type="button" class="mt-2 w-fit text-sm font-semibold text-[#B42318] hover:underline"
+                        @click="remove(benefit.id)">
                         Quitar de favoritos
                     </button>
                 </article>
             </div>
-            <Status v-else variant="empty" title="Sin favoritos" message="Guardá beneficios desde el catálogo para encontrarlos acá." />
-        </main>
+            <div v-else
+                class="mt-2 flex flex-col items-center gap-2 rounded-2xl bg-white px-8 py-16 text-center shadow-[0_1px_3px_#1018281a]">
+                <span class="mb-1 h-12 w-12 rounded-full border-2 border-[#98A2B3]"></span>
+                <b class="text-xl">Sin favoritos</b>
+                <span class="text-sm text-[#475467]">Guardá beneficios desde el catálogo para encontrarlos acá.</span>
+                <Link href="/app/benefits" class="cm-btn mt-3">Explorar beneficios</Link>
+            </div>
+        </div>
     </BeneficiaryLayout>
 </template>

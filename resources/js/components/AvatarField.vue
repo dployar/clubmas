@@ -42,31 +42,21 @@ function remove() {
 </script>
 
 <template>
-    <section class="rounded-lg bg-white p-6 shadow">
-        <h2 class="text-lg font-semibold text-gray-900">{{ label }}</h2>
-        <div class="mt-4 flex flex-wrap items-center gap-4">
+    <section class="cm-card cm-card-body flex flex-col gap-4">
+        <h2 class="cm-title-sm">{{ label }}</h2>
+        <div class="flex flex-wrap items-center gap-5">
             <Avatar :avatar="props.avatar" size="lg" decorative />
-            <div class="space-y-2">
-                <label class="inline-block cursor-pointer rounded bg-green-800 px-4 py-2 text-sm text-white hover:bg-green-700">
+            <div class="flex flex-col items-start gap-2">
+                <label class="cm-btn cursor-pointer">
                     {{ props.avatar?.has_image ? 'Cambiar imagen' : 'Subir imagen' }}
-                    <input
-                        ref="input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        class="sr-only"
-                        @change="pick"
-                    />
+                    <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pick" />
                 </label>
-                <button
-                    v-if="props.avatar?.has_image"
-                    type="button"
-                    class="block text-sm text-red-700 hover:underline"
-                    @click="remove"
-                >
+                <button v-if="props.avatar?.has_image" type="button" class="text-sm font-semibold text-[#B42318] hover:underline"
+                    @click="remove">
                     Quitar imagen
                 </button>
-                <p v-if="form.errors.avatar" class="text-sm text-red-600">{{ form.errors.avatar }}</p>
-                <p class="text-xs text-gray-500">JPEG, PNG o WebP de hasta 2 MB.</p>
+                <p v-if="form.errors.avatar" class="text-sm text-[#B42318]">{{ form.errors.avatar }}</p>
+                <p class="text-xs text-[#475467]">JPEG, PNG o WebP de hasta 2 MB.</p>
             </div>
         </div>
     </section>

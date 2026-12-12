@@ -24,7 +24,7 @@ const initials = computed(() => (props.avatar?.initials ? props.avatar.initials 
 
 <template>
     <span
-        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-green-100 font-semibold text-green-900 select-none"
+        class="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#FF8A6B] font-semibold text-[#101828] select-none"
         :style="{ width: `${dimension}px`, height: `${dimension}px`, fontSize: `${Math.max(12, Math.round(dimension / 2.6))}px` }"
     >
         <img
