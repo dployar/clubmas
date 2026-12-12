@@ -214,7 +214,14 @@ func demoUser(ctx context.Context, name, email string, superadmin bool) (*models
 			if err != nil {
 				return models.User{}, err
 			}
-			user := models.User{Name: name, Email: email, Password: password, IsSuperadmin: superadmin}
+			verifiedAt := time.Now()
+			user := models.User{
+				Name:            name,
+				Email:           email,
+				Password:        password,
+				IsSuperadmin:    superadmin,
+				EmailVerifiedAt: &verifiedAt,
+			}
 			if err := model.Create(ctx, &user); err != nil {
 				return models.User{}, err
 			}
@@ -224,6 +231,17 @@ func demoUser(ctx context.Context, name, email string, superadmin bool) (*models
 	if err != nil {
 		return nil, err
 	}
+
+	// Los usuarios demo ya existentes también quedan verificados para poder
+	// iniciar sesión sin pasar por la verificación de correo.
+	if user.EmailVerifiedAt == nil {
+		verifiedAt := time.Now()
+		if err := model.Update(ctx, &user, db.Values{"email_verified_at": verifiedAt}); err != nil {
+			return nil, err
+		}
+		user.EmailVerifiedAt = &verifiedAt
+	}
+
 	return &user, nil
 }
 
