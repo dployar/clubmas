@@ -29,46 +29,74 @@ func Roles(ctx context.Context) error {
 
 	createdRoles := make(map[string]*models.Role)
 	for i := range roles {
-		if err := model.Create(ctx, &roles[i]); err != nil {
+		role, err := firstOrCreate(
+			func() (models.Role, error) {
+				return model.Query[models.Role]().WhereEq("name", roles[i].Name).First(ctx)
+			},
+			func() (models.Role, error) {
+				role := models.Role{Name: roles[i].Name, Label: roles[i].Label}
+				if err := model.Create(ctx, &role); err != nil {
+					return models.Role{}, err
+				}
+				return role, nil
+			},
+		)
+		if err != nil {
 			return err
 		}
-		createdRoles[roles[i].Name] = &roles[i]
+		createdRoles[role.Name] = &role
 	}
 
 	createdPerms := make(map[string]*models.Permission)
 	for i := range permissions {
-		if err := model.Create(ctx, &permissions[i]); err != nil {
+		permission, err := firstOrCreate(
+			func() (models.Permission, error) {
+				return model.Query[models.Permission]().WhereEq("name", permissions[i].Name).First(ctx)
+			},
+			func() (models.Permission, error) {
+				permission := models.Permission{Name: permissions[i].Name}
+				if err := model.Create(ctx, &permission); err != nil {
+					return models.Permission{}, err
+				}
+				return permission, nil
+			},
+		)
+		if err != nil {
 			return err
 		}
-		createdPerms[permissions[i].Name] = &permissions[i]
+		createdPerms[permission.Name] = &permission
+	}
+
+	attach := func(roleName, permissionName string) error {
+		roleID := createdRoles[roleName].ID
+		permissionID := createdPerms[permissionName].ID
+		exists, err := model.Query[models.RolePermission]().
+			WhereEq("role_id", roleID).
+			WhereEq("permission_id", permissionID).
+			Exists(ctx)
+		if err != nil || exists {
+			return err
+		}
+		return model.Create(ctx, &models.RolePermission{RoleID: roleID, PermissionID: permissionID})
 	}
 
 	// Asignar todos los permisos al superadministrador
 	for _, p := range createdPerms {
-		if err := model.Create(ctx, &models.RolePermission{
-			RoleID:       createdRoles["superadmin"].ID,
-			PermissionID: p.ID,
-		}); err != nil {
+		if err := attach("superadmin", p.Name); err != nil {
 			return err
 		}
 	}
 
 	// Asignar permisos de negocio a org_admin
 	for _, name := range []string{"benefits.publish", "benefits.suspend", "memberships.manage", "redemptions.validate"} {
-		if err := model.Create(ctx, &models.RolePermission{
-			RoleID:       createdRoles["org_admin"].ID,
-			PermissionID: createdPerms[name].ID,
-		}); err != nil {
+		if err := attach("org_admin", name); err != nil {
 			return err
 		}
 	}
 
 	// Asignar permisos de comercio a merchant_admin y merchant_operator
 	for _, roleName := range []string{"merchant_admin", "merchant_operator"} {
-		if err := model.Create(ctx, &models.RolePermission{
-			RoleID:       createdRoles[roleName].ID,
-			PermissionID: createdPerms["redemptions.validate"].ID,
-		}); err != nil {
+		if err := attach(roleName, "redemptions.validate"); err != nil {
 			return err
 		}
 	}

@@ -91,8 +91,17 @@ func Demo(ctx context.Context) error {
 		return err
 	}
 
-	if err := model.Create(ctx, &models.BenefitBranch{BenefitID: benefitLavadero.ID, BranchID: lavaderoBranch.ID}); err != nil {
+	exists, err := model.Query[models.BenefitBranch]().
+		WhereEq("benefit_id", benefitLavadero.ID).
+		WhereEq("branch_id", lavaderoBranch.ID).
+		Exists(ctx)
+	if err != nil {
 		return err
+	}
+	if !exists {
+		if err := model.Create(ctx, &models.BenefitBranch{BenefitID: benefitLavadero.ID, BranchID: lavaderoBranch.ID}); err != nil {
+			return err
+		}
 	}
 
 	organization, program, err := demoOrganization(ctx, "Tech Paraguay SA", "empresa@clubmas.test", "Tech Paraguay SA", models.OrganizationActive)
