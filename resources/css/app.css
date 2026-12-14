@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
 @import 'tailwindcss';
 
 @source '../js';
@@ -6,59 +6,95 @@
 
 @source not '../../storage';
 
-@source inline("flex items-center justify-between gap-1 rounded-md border border-border border-border-strong bg-surface px-3 py-1.5 text-sm text-text text-muted");
+@source inline("flex items-center justify-between gap-1 rounded-md border border-border border-border-interactive bg-surface px-3 py-1.5 text-sm text-foreground text-muted-foreground");
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
     --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-    /* Paleta oficial Nonify */
-    --color-bg: #090909;
-    --color-surface: #18181b;
-    --color-border: #27272a;
-    --color-text: #f4f4f5;
-    --color-muted: #a1a1aa;
-    --color-brand: #10b981;
-    --color-brand-hover: #059669;
-    --color-brand-light: #34d399;
-    --color-on-brand: #090909;
-    --color-border-strong: #a1a1aa;
+    /* Superficies y textos */
+    --color-background: #f8f7ff;
+    --color-surface: #ffffff;
+    --color-surface-elevated: #f3f0ff;
+    --color-foreground: #39255c;
+    --color-muted-foreground: #716581;
+    --color-border: #e4def2;
+    --color-border-interactive: #8b7aa8;
+    --color-focus-ring: #7047c7;
 
-    /* Estados semánticos sobre superficie oscura (AA) */
-    --color-success: #34d399;
-    --color-success-surface: #052e1f;
-    --color-warning: #fbbf24;
-    --color-warning-surface: #3a2a05;
-    --color-danger: #f87171;
-    --color-danger-strong: #b91c1c;
-    --color-danger-surface: #3b0d0d;
-    --color-info: #60a5fa;
-    --color-info-surface: #0b1e3a;
+    /* Colores de marca (rellenos, acentos e ilustración) */
+    --color-brand-primary: #a78bfa;
+    --color-brand-blue: #60a5fa;
+    --color-brand-amber: #fbbf24;
+    --color-brand-pink: #f472b6;
+
+    /* Acción primaria */
+    --color-primary: #7047c7;
+    --color-primary-hover: #6238b5;
+    --color-primary-foreground: #ffffff;
+
+    /* Estados semánticos */
+    --color-success: #166534;
+    --color-success-surface: #dcfce7;
+    --color-warning: #92400e;
+    --color-warning-surface: #fef3c7;
+    --color-warning-hover: #f5b014;
+    --color-danger: #b91c1c;
+    --color-danger-surface: #fee2e2;
+    --color-danger-hover: #991b1b;
+    --color-info: #1d4ed8;
+    --color-info-surface: #dbeafe;
+
+    /* Superficies temáticas */
+    --color-identity: #7047c7;
+    --color-identity-surface: #ede9fe;
+    --color-benefits: #926000;
+    --color-benefits-surface: #fef3c7;
+    --color-connect: #245db0;
+    --color-connect-surface: #dbeafe;
+    --color-community: #ad3476;
+    --color-community-surface: #fce7f3;
+
+    /* Radios y sombras suaves */
+    --radius-card: 16px;
+    --shadow-soft: 0 1px 3px 0 rgb(57 37 92 / 0.08), 0 1px 2px -1px rgb(57 37 92 / 0.06);
 }
 
 @layer base {
     html {
         font-family: var(--font-sans);
-        color: var(--color-text);
-        background: var(--color-bg);
-        color-scheme: dark;
+        color: var(--color-foreground);
+        background: var(--color-background);
+        color-scheme: light;
     }
 
     h1,
     h2,
-    h3 {
+    h3,
+    h4 {
         font-family: var(--font-display);
         letter-spacing: -0.01em;
     }
 
     :focus-visible {
-        outline: 2px solid var(--color-brand-light);
+        outline: 2px solid var(--color-focus-ring);
         outline-offset: 2px;
     }
 
     ::selection {
-        color: var(--color-on-brand);
-        background: var(--color-brand-light);
+        color: var(--color-primary-foreground);
+        background: var(--color-primary);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+        }
     }
 }
 
@@ -67,8 +103,8 @@
     .cm-shell {
         display: flex;
         min-height: 100vh;
-        background: var(--color-bg);
-        color: var(--color-text);
+        background: var(--color-background);
+        color: var(--color-foreground);
     }
 
     .cm-sidebar {
@@ -83,7 +119,7 @@
         padding: 24px 16px;
         overflow-y: auto;
         font-size: 15px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         background: var(--color-surface);
         border-right: 1px solid var(--color-border);
     }
@@ -96,7 +132,7 @@
         font-family: var(--font-display);
         font-size: 20px;
         font-weight: 700;
-        color: var(--color-text);
+        color: var(--color-foreground);
         text-decoration: none;
     }
 
@@ -105,7 +141,7 @@
         font-family: var(--font-sans);
         font-size: 12px;
         font-weight: 500;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-nav {
@@ -121,7 +157,7 @@
         width: 100%;
         padding: 11px 12px;
         font-weight: 500;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         text-align: left;
         text-decoration: none;
         background: transparent;
@@ -134,14 +170,14 @@
     }
 
     .cm-nav-item:hover {
-        color: var(--color-text);
-        background: var(--color-bg);
+        color: var(--color-foreground);
+        background: var(--color-surface-elevated);
     }
 
     .cm-nav-item[aria-current='page'] {
         font-weight: 600;
-        color: var(--color-on-brand);
-        background: var(--color-brand);
+        color: var(--color-primary-foreground);
+        background: var(--color-primary);
     }
 
     .cm-sidebar-footer {
@@ -157,7 +193,7 @@
         padding: 0 12px;
         overflow: hidden;
         font-size: 12px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -207,15 +243,15 @@
     .cm-subtitle {
         margin-top: 6px;
         font-size: 15px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-card {
         overflow: hidden;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
-        border-radius: 16px;
-        box-shadow: 0 1px 3px #00000066;
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-soft);
     }
 
     .cm-card-body {
@@ -234,13 +270,13 @@
         padding: 20px 22px;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
-        border-radius: 16px;
-        box-shadow: 0 1px 3px #00000066;
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-soft);
     }
 
     .cm-stat-label {
         font-size: 14px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-stat-value {
@@ -248,6 +284,7 @@
         font-size: 34px;
         font-weight: 700;
         line-height: 1;
+        color: var(--color-foreground);
     }
 
     /* Tablas */
@@ -260,9 +297,9 @@
         padding: 14px 20px;
         font-size: 13px;
         font-weight: 600;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         text-align: left;
-        background: var(--color-bg);
+        background: var(--color-surface-elevated);
     }
 
     .cm-table td {
@@ -275,7 +312,7 @@
     .cm-muted {
         margin-top: 2px;
         font-size: 13px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     /* Botones y badges */
@@ -288,63 +325,67 @@
         font-family: var(--font-sans);
         font-size: 14px;
         font-weight: 600;
-        color: var(--color-text);
+        color: var(--color-foreground);
         text-decoration: none;
         cursor: pointer;
         background: var(--color-surface);
-        border: 1.5px solid var(--color-border-strong);
+        border: 1.5px solid var(--color-border-interactive);
         border-radius: 999px;
+        transition:
+            background-color 120ms ease,
+            border-color 120ms ease,
+            color 120ms ease;
     }
 
     .cm-btn:hover {
-        background: var(--color-border);
+        background: var(--color-surface-elevated);
     }
 
     .cm-btn-outline {
         padding: 9.5px 16px;
-        color: var(--color-text);
+        color: var(--color-foreground);
         background: transparent;
-        border: 1.5px solid var(--color-border-strong);
+        border: 1.5px solid var(--color-border-interactive);
     }
 
     .cm-btn-outline:hover {
-        color: var(--color-text);
-        background: var(--color-surface);
+        color: var(--color-foreground);
+        background: var(--color-surface-elevated);
     }
 
     .cm-btn-success,
     .cm-btn-primary {
-        color: var(--color-on-brand);
-        background: var(--color-brand);
-        border-color: var(--color-brand);
+        color: var(--color-primary-foreground);
+        background: var(--color-primary);
+        border-color: var(--color-primary);
     }
 
     .cm-btn-success:hover,
     .cm-btn-primary:hover {
-        background: var(--color-brand-hover);
-        border-color: var(--color-brand-hover);
+        background: var(--color-primary-hover);
+        border-color: var(--color-primary-hover);
     }
 
     .cm-btn-warning {
-        color: var(--color-on-brand);
-        background: var(--color-warning);
-        border-color: var(--color-warning);
+        color: var(--color-foreground);
+        background: var(--color-brand-amber);
+        border-color: var(--color-brand-amber);
     }
 
     .cm-btn-warning:hover {
-        background: #f59e0b;
-        border-color: #f59e0b;
+        background: var(--color-warning-hover);
+        border-color: var(--color-warning-hover);
     }
 
     .cm-btn-danger {
-        color: var(--color-text);
-        background: var(--color-danger-strong);
-        border-color: var(--color-danger-strong);
+        color: var(--color-primary-foreground);
+        background: var(--color-danger);
+        border-color: var(--color-danger);
     }
 
     .cm-btn-danger:hover {
-        background: #991b1b;
-        border-color: #991b1b;
+        background: var(--color-danger-hover);
+        border-color: var(--color-danger-hover);
     }
 
     .cm-btn-sm {
@@ -386,8 +427,9 @@
     }
 
     .cm-badge-neutral {
-        color: var(--color-muted);
-        background: var(--color-border);
+        color: var(--color-muted-foreground);
+        background: var(--color-surface-elevated);
+        border: 1px solid var(--color-border);
     }
 
     /* Formularios */
@@ -396,19 +438,19 @@
         padding: 11px 14px;
         font-family: var(--font-sans);
         font-size: 14px;
-        color: var(--color-text);
+        color: var(--color-foreground);
         background: var(--color-surface);
-        border: 1px solid var(--color-border-strong);
+        border: 1px solid var(--color-border-interactive);
         border-radius: 10px;
     }
 
     .cm-input::placeholder {
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-input:focus {
-        border-color: var(--color-brand-light);
-        outline: 2px solid var(--color-brand-light);
+        border-color: var(--color-focus-ring);
+        outline: 2px solid var(--color-focus-ring);
         outline-offset: 1px;
     }
 
@@ -417,7 +459,7 @@
         margin-bottom: 6px;
         font-size: 13px;
         font-weight: 600;
-        color: var(--color-text);
+        color: var(--color-foreground);
     }
 
     .cm-toolbar {
@@ -437,7 +479,7 @@
 
     .cm-empty {
         padding: 32px 20px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         text-align: center;
     }
 
@@ -446,7 +488,7 @@
         display: grid;
         grid-template-columns: 1fr;
         min-height: 100vh;
-        background: var(--color-bg);
+        background: var(--color-background);
     }
 
     .cm-auth-aside {
@@ -455,8 +497,8 @@
         gap: 28px;
         justify-content: space-between;
         padding: 32px 24px 36px;
-        color: var(--color-text);
-        background: var(--color-surface);
+        color: var(--color-foreground);
+        background: var(--color-surface-elevated);
         border-bottom: 1px solid var(--color-border);
     }
 
@@ -465,7 +507,7 @@
         font-family: var(--font-display);
         font-size: 22px;
         font-weight: 700;
-        color: var(--color-text);
+        color: var(--color-foreground);
         text-decoration: none;
     }
 
@@ -474,7 +516,7 @@
         font-family: var(--font-sans);
         font-size: 12px;
         font-weight: 500;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-auth-title {
@@ -484,12 +526,13 @@
         font-weight: 700;
         line-height: 1.1;
         letter-spacing: -0.02em;
+        color: var(--color-foreground);
     }
 
     .cm-auth-lead {
         margin-top: 12px;
         font-size: 15px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-auth-chips {
@@ -506,7 +549,7 @@
         gap: 10px;
         align-items: center;
         font-size: 14px;
-        color: var(--color-text);
+        color: var(--color-foreground);
     }
 
     .cm-auth-chip::before {
@@ -515,13 +558,13 @@
         width: 8px;
         height: 8px;
         content: '';
-        background: var(--color-brand);
+        background: var(--color-primary);
         border-radius: 999px;
     }
 
     .cm-auth-foot {
         font-size: 12px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
     }
 
     .cm-auth-panel {
@@ -537,8 +580,8 @@
         padding: 32px;
         background: var(--color-surface);
         border: 1px solid var(--color-border);
-        border-radius: 16px;
-        box-shadow: 0 1px 3px #00000066;
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-soft);
     }
 
     .cm-auth-form {
@@ -553,7 +596,7 @@
         gap: 8px;
         align-items: center;
         font-size: 14px;
-        color: var(--color-text);
+        color: var(--color-foreground);
     }
 
     .cm-auth-error {
@@ -574,13 +617,13 @@
     .cm-auth-alt {
         margin-top: 20px;
         font-size: 14px;
-        color: var(--color-muted);
+        color: var(--color-muted-foreground);
         text-align: center;
     }
 
     .cm-link {
         font-weight: 600;
-        color: var(--color-brand-light);
+        color: var(--color-primary);
         text-decoration: underline;
         text-underline-offset: 2px;
     }
@@ -645,7 +688,7 @@
     }
 }
 
-/* Documentos imprimibles: el tema oscuro no se aplica a comprobantes. */
+/* Documentos imprimibles */
 @media print {
     html,
     body {
