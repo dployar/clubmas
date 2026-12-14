@@ -12,6 +12,7 @@ import (
 
 	"app/database/factories"
 	"app/models"
+	"app/services/billing"
 	"app/services/reports"
 	"app/tests"
 )
@@ -133,8 +134,9 @@ func TestPlatformMetrics(t *testing.T) {
 	if metrics.CouponsGenerated != 1 {
 		t.Fatalf("cupones generados = %d, se esperaba 1", metrics.CouponsGenerated)
 	}
-	if metrics.MonthlyRecurringRevenue != 10000 {
-		t.Fatalf("MRR = %d, se esperaba 10000", metrics.MonthlyRecurringRevenue)
+	// Con una sola membresía activa se aplica el mínimo mensual de la tarifa inicial.
+	if metrics.MonthlyRecurringRevenue != billing.InitialMinimumFee {
+		t.Fatalf("MRR = %d, se esperaba %d", metrics.MonthlyRecurringRevenue, billing.InitialMinimumFee)
 	}
 }
 

@@ -55,6 +55,85 @@ func ResolveOrganization(ctx context.Context, organizationID int64, at time.Time
 	return Resolve(ctx, organizationID, "", at)
 }
 
+// ResolveMany devuelve las condiciones vigentes de varias organizaciones usando
+// una sola consulta de tarifas. Pensado para paneles y reportes agregados.
+func ResolveMany(ctx context.Context, organizationIDs []int64, at time.Time) (map[int64]Terms, error) {
+	plans, err := model.Query[models.PricingPlan]().Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	resolved := make(map[int64]Terms, len(organizationIDs))
+	for _, organizationID := range organizationIDs {
+		if plan := pickPlan(plans, organizationID, "", at); plan != nil {
+			resolved[organizationID] = TermsFromPlan(plan)
+			continue
+		}
+		resolved[organizationID] = DefaultTerms()
+	}
+
+	return resolved, nil
+}
+
+// pickPlan elige la versión vigente más específica dentro de una lista.
+func pickPlan(plans []models.PricingPlan, organizationID int64, programKind string, at time.Time) *models.PricingPlan {
+	scopes := []planScope{{organization: &organizationID}}
+	if programKind != "" {
+		kind := programKind
+		scopes = append([]planScope{{organization: &organizationID, kind: &kind}}, scopes...)
+		scopes = append(scopes, planScope{kind: &kind})
+	}
+	scopes = append(scopes, planScope{})
+
+	for _, scope := range scopes {
+		var best *models.PricingPlan
+		for i := range plans {
+			plan := &plans[i]
+			if !plan.IsCurrent(at) {
+				continue
+			}
+			if !matchesScope(plan, scope) {
+				continue
+			}
+			if best == nil || isNewer(plan, best) {
+				best = plan
+			}
+		}
+		if best != nil {
+			return best
+		}
+	}
+
+	return nil
+}
+
+func matchesScope(plan *models.PricingPlan, scope planScope) bool {
+	if scope.organization == nil {
+		if plan.OrganizationID != nil {
+			return false
+		}
+	} else if plan.OrganizationID == nil || *plan.OrganizationID != *scope.organization {
+		return false
+	}
+
+	if scope.kind == nil {
+		return plan.BenefitProgramKind == nil
+	}
+
+	return plan.BenefitProgramKind != nil && *plan.BenefitProgramKind == *scope.kind
+}
+
+func isNewer(candidate, current *models.PricingPlan) bool {
+	if candidate.StartsAt == nil {
+		return false
+	}
+	if current.StartsAt == nil {
+		return true
+	}
+
+	return candidate.StartsAt.After(*current.StartsAt)
+}
+
 // ResolveForSubscription prioriza las condiciones protegidas contratadas por la
 // organización mientras la protección esté vigente.
 func ResolveForSubscription(ctx context.Context, subscription *models.Subscription, programKind string, at time.Time) (Terms, error) {

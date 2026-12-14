@@ -33,12 +33,18 @@ func SubscriptionsIndex(r *web.Request) *web.Response {
 
 	now := date.Now(r)
 	rows := make([]map[string]any, 0, len(organizations))
+	organizationIDs := make([]int64, 0, len(organizations))
+	for _, organization := range organizations {
+		organizationIDs = append(organizationIDs, organization.ID)
+	}
+	termsByOrganization, err := billing.ResolveMany(r, organizationIDs, now)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	for _, organization := range organizations {
 		subscription, ok := byOrganization[organization.ID]
-		terms, err := billing.ResolveOrganization(r, organization.ID, now)
-		if err != nil {
-			return web.Fail(err)
-		}
+		terms := termsByOrganization[organization.ID]
 
 		row := map[string]any{
 			"organization": organization,

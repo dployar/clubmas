@@ -6,7 +6,6 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/inertia"
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/models"
@@ -33,13 +32,10 @@ func Reports(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	// Importe estimado del piloto según la tarifa vigente.
-	kind := ""
-	if program, err := model.Query[models.BenefitProgram]().WhereEq("organization_id", organization.ID).OrderBy("id").First(r); err == nil {
-		kind = program.Kind
-	}
-	if price, err := billing.PricePerMember(r, organization.ID, kind, date.Now(r)); err == nil {
-		report.EstimatedAmount = int64(report.EnabledMembers) * price
+	// Importe estimado del piloto según las condiciones vigentes.
+	amount, err := billing.EstimateMonthly(r, organization.ID, date.Now(r))
+	if err == nil {
+		report.EstimatedAmount = amount.Total
 	}
 
 	return inertia.Render("Organization/Reports", inertia.Props{
