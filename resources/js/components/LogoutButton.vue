@@ -8,7 +8,7 @@ function signOut(): void {
 
 <template>
     <button type="button"
-        class="rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-600 hover:border-red-300 hover:text-red-700"
+        class="rounded border border-border-strong bg-surface px-3 py-2 text-sm text-muted hover:border-danger hover:text-danger"
         @click="signOut">
         Cerrar sesión
     </button>

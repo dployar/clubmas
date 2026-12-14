@@ -51,12 +51,12 @@ function remove() {
                     {{ props.avatar?.has_image ? 'Cambiar imagen' : 'Subir imagen' }}
                     <input ref="input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pick" />
                 </label>
-                <button v-if="props.avatar?.has_image" type="button" class="text-sm font-semibold text-[#B42318] hover:underline"
+                <button v-if="props.avatar?.has_image" type="button" class="text-sm font-semibold text-[#F87171] hover:underline"
                     @click="remove">
                     Quitar imagen
                 </button>
-                <p v-if="form.errors.avatar" class="text-sm text-[#B42318]">{{ form.errors.avatar }}</p>
-                <p class="text-xs text-[#475467]">JPEG, PNG o WebP de hasta 2 MB.</p>
+                <p v-if="form.errors.avatar" class="text-sm text-[#F87171]">{{ form.errors.avatar }}</p>
+                <p class="text-xs text-[#A1A1AA]">JPEG, PNG o WebP de hasta 2 MB.</p>
             </div>
         </div>
     </section>

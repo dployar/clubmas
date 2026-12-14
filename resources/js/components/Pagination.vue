@@ -30,13 +30,13 @@ function url(cursor: string): string {
         <Link v-if="hasPrevious" :href="url(previousCursor ?? '')" class="cm-btn cm-btn-outline cm-btn-sm" preserve-scroll>
             ← Anterior
         </Link>
-        <span v-else class="text-sm text-[#475467]"></span>
+        <span v-else class="text-sm text-[#A1A1AA]"></span>
 
-        <span class="text-xs text-[#475467]">Máximo {{ perPage }} por página</span>
+        <span class="text-xs text-[#A1A1AA]">Máximo {{ perPage }} por página</span>
 
         <Link v-if="hasNext" :href="url(nextCursor ?? '')" class="cm-btn cm-btn-outline cm-btn-sm" preserve-scroll>
             Siguiente →
         </Link>
-        <span v-else class="text-sm text-[#475467]"></span>
+        <span v-else class="text-sm text-[#A1A1AA]"></span>
     </nav>
 </template>
