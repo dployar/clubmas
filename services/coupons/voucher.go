@@ -48,8 +48,11 @@ func VoucherPDF(ctx context.Context, voucher Voucher) ([]byte, error) {
 		pdf.MultiCell(0, 5, text, "", "L", false)
 	}
 
-	line("Nonify", 16, "B")
-	line("Voucher de beneficio", 9, "")
+	// Cabecera con el violeta de marca; el resto del comprobante sigue en negro.
+	pdf.SetTextColor(112, 71, 199)
+	line("nonify", 16, "B")
+	pdf.SetTextColor(0, 0, 0)
+	line("by dployar · Voucher de beneficio", 9, "")
 
 	if voucher.Status != "" && voucher.Status != models.CouponGenerated {
 		pdf.Ln(1)

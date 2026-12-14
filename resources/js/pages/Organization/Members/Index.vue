@@ -44,24 +44,24 @@ defineOptions({ layout: PortalLayout });
         <div class="max-w-5xl mx-auto space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-bold text-brand-light">Beneficiarios</h1>
-                    <p class="text-sm text-muted">{{ organization.trade_name }}</p>
+                    <h1 class="text-2xl font-bold text-primary">Beneficiarios</h1>
+                    <p class="text-sm text-muted-foreground">{{ organization.trade_name }}</p>
                 </div>
-                <a href="/organization/invitations/create" class="rounded bg-brand px-4 py-2 text-on-brand hover:bg-brand-hover">
+                <a href="/organization/invitations/create" class="rounded bg-primary px-4 py-2 text-primary-foreground hover:bg-primary-hover">
                     Invitar beneficiario
                 </a>
-                <a href="/organization/members/import" class="rounded border border-brand px-4 py-2 text-brand-light hover:bg-brand/10">
+                <a href="/organization/members/import" class="rounded border border-primary px-4 py-2 text-primary hover:bg-primary/10">
                     Importar
                 </a>
-                <a href="/organization/members/export" class="rounded border px-4 py-2 text-text hover:border-brand">
+                <a href="/organization/members/export" class="rounded border px-4 py-2 text-foreground hover:border-primary">
                     Exportar CSV
                 </a>
             </div>
 
             <form class="flex flex-wrap gap-2 rounded-lg bg-surface p-4 shadow" @submit.prevent="filter">
                 <input v-model="search" type="search" placeholder="Buscar por correo"
-                    class="min-w-52 flex-1 rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
-                <select v-model="status" class="rounded border-border-strong focus:border-brand-light focus:ring-brand-light">
+                    class="min-w-52 flex-1 rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring" />
+                <select v-model="status" class="rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring">
                     <option value="">Todos los estados</option>
                     <option value="pending">Pendiente</option>
                     <option value="active">Activa</option>
@@ -69,12 +69,12 @@ defineOptions({ layout: PortalLayout });
                     <option value="deactivated">Desactivada</option>
                     <option value="expired">Vencida</option>
                 </select>
-                <button type="submit" class="rounded bg-brand px-4 py-2 text-on-brand hover:bg-brand-hover">Filtrar</button>
+                <button type="submit" class="rounded bg-primary px-4 py-2 text-primary-foreground hover:bg-primary-hover">Filtrar</button>
             </form>
 
             <div class="overflow-hidden rounded-lg bg-surface shadow">
                 <table class="min-w-full divide-y divide-border text-sm">
-                    <thead class="bg-surface text-left text-muted">
+                    <thead class="bg-surface text-left text-muted-foreground">
                         <tr>
                             <th class="px-4 py-3">Beneficiario</th>
                             <th class="px-4 py-3">Estado</th>
@@ -85,34 +85,34 @@ defineOptions({ layout: PortalLayout });
                     <tbody class="divide-y divide-border">
                         <tr v-for="member in members" :key="member.id">
                             <td class="px-4 py-3">
-                                <p class="font-medium text-text">{{ member.user?.name || member.email }}</p>
-                                <p class="text-muted">{{ member.email }}</p>
+                                <p class="font-medium text-foreground">{{ member.user?.name || member.email }}</p>
+                                <p class="text-muted-foreground">{{ member.email }}</p>
                             </td>
                             <td class="px-4 py-3">
-                                <span :class="member.status === 'active' ? 'text-brand-light' : 'text-muted'">
+                                <span :class="member.status === 'active' ? 'text-primary' : 'text-muted-foreground'">
                                     {{ statusLabels[member.status] || member.status }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-muted">
+                            <td class="px-4 py-3 text-muted-foreground">
                                 {{ member.activated_at ? new Date(member.activated_at).toLocaleDateString('es-PY') : '—' }}
                             </td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button v-if="member.status !== 'active'" type="button"
-                                    class="rounded bg-brand px-3 py-1 text-on-brand hover:bg-brand-hover" @click="act(member.id, 'activar')">
+                                    class="rounded bg-primary px-3 py-1 text-primary-foreground hover:bg-primary-hover" @click="act(member.id, 'activar')">
                                     Activar
                                 </button>
                                 <button v-if="member.status === 'active'" type="button"
-                                    class="rounded bg-warning px-3 py-1 text-on-brand hover:bg-[#f59e0b]" @click="act(member.id, 'suspender')">
+                                    class="rounded bg-warning px-3 py-1 text-foreground hover:bg-warning-hover" @click="act(member.id, 'suspender')">
                                     Suspender
                                 </button>
                                 <button v-if="member.status !== 'deactivated'" type="button"
-                                    class="rounded bg-border-strong px-3 py-1 text-on-brand hover:bg-muted" @click="act(member.id, 'desactivar')">
+                                    class="rounded border border-border-interactive bg-surface px-3 py-1 text-foreground hover:bg-surface-elevated" @click="act(member.id, 'desactivar')">
                                     Desactivar
                                 </button>
                             </td>
                         </tr>
                         <tr v-if="members.length === 0">
-                            <td colspan="4" class="px-4 py-8 text-center text-muted">No hay beneficiarios que coincidan.</td>
+                            <td colspan="4" class="px-4 py-8 text-center text-muted-foreground">No hay beneficiarios que coincidan.</td>
                         </tr>
                     </tbody>
                 </table>

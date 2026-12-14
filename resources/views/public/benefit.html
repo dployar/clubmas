@@ -6,31 +6,31 @@
     {{head}}
     {{vite "resources/css/app.css"}}
 </head>
-<body class="bg-surface text-text antialiased">
+<body class="bg-surface text-foreground antialiased">
     <header class="border-b bg-surface">
         <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-            <a href="/" class="text-lg font-bold text-brand-light">Nonify</a>
-            <a href="/login" class="text-sm text-brand-light hover:underline">Iniciar sesión</a>
+            <a href="/" class="text-lg font-bold text-primary">nonify<span class="text-brand-pink">.</span></a>
+            <a href="/login" class="text-sm text-primary hover:underline">Iniciar sesión</a>
         </div>
     </header>
 
     <main class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
         <article class="rounded-lg bg-surface p-6 shadow">
-            <p class="text-xs uppercase tracking-wide text-brand-light">{{with .Benefit.Category}}{{.Name}}{{end}}</p>
+            <p class="text-xs uppercase tracking-wide text-primary">{{with .Benefit.Category}}{{.Name}}{{end}}</p>
             <h1 class="mt-1 text-2xl font-bold">{{.Benefit.Title}}</h1>
-            <p class="text-sm text-muted">{{with .Benefit.Merchant}}{{.Name}}{{end}}</p>
-            <p class="mt-4 whitespace-pre-line text-text">{{.Benefit.Description}}</p>
+            <p class="text-sm text-muted-foreground">{{with .Benefit.Merchant}}{{.Name}}{{end}}</p>
+            <p class="mt-4 whitespace-pre-line text-foreground">{{.Benefit.Description}}</p>
 
             <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
-                {{with .Benefit.RegularPrice}}<div><dt class="text-muted">Precio habitual</dt><dd class="font-medium">Gs. {{.}}</dd></div>{{end}}
-                {{with .Benefit.PreferredPrice}}<div><dt class="text-muted">Precio preferencial</dt><dd class="font-medium text-brand-light">Gs. {{.}}</dd></div>{{end}}
-                {{with .Benefit.DiscountValue}}<div><dt class="text-muted">Descuento</dt><dd class="font-medium">{{.}}</dd></div>{{end}}
-                <div><dt class="text-muted">Vigencia</dt><dd class="font-medium">{{.Benefit.StartsAt.Format "02/01/2006"}} al {{.Benefit.EndsAt.Format "02/01/2006"}}</dd></div>
+                {{with .Benefit.RegularPrice}}<div><dt class="text-muted-foreground">Precio habitual</dt><dd class="font-medium">Gs. {{.}}</dd></div>{{end}}
+                {{with .Benefit.PreferredPrice}}<div><dt class="text-muted-foreground">Precio preferencial</dt><dd class="font-medium text-primary">Gs. {{.}}</dd></div>{{end}}
+                {{with .Benefit.DiscountValue}}<div><dt class="text-muted-foreground">Descuento</dt><dd class="font-medium">{{.}}</dd></div>{{end}}
+                <div><dt class="text-muted-foreground">Vigencia</dt><dd class="font-medium">{{.Benefit.StartsAt.Format "02/01/2006"}} al {{.Benefit.EndsAt.Format "02/01/2006"}}</dd></div>
             </dl>
 
             <section class="mt-6">
                 <h2 class="font-semibold">Condiciones</h2>
-                <p class="mt-1 whitespace-pre-line text-sm text-text">{{.Benefit.Conditions}}</p>
+                <p class="mt-1 whitespace-pre-line text-sm text-foreground">{{.Benefit.Conditions}}</p>
             </section>
         </article>
 
@@ -40,7 +40,7 @@
                 {{range .Branches}}
                 <li class="py-3">
                     <p class="font-medium">{{.Name}}</p>
-                    <p class="text-sm text-muted">{{.Address}} · {{.City}}</p>
+                    <p class="text-sm text-muted-foreground">{{.Address}} · {{.City}}</p>
                 </li>
                 {{end}}
             </ul>

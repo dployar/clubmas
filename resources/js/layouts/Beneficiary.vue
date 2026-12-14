@@ -57,12 +57,12 @@ function signOut(): void {
             <slot />
         </main>
 
-        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#27272A] bg-surface md:hidden" aria-label="Navegación principal">
+        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface md:hidden" aria-label="Navegación principal">
             <div class="grid grid-cols-5">
                 <Link v-for="link in links" :key="link.href" :href="link.href"
                     :aria-current="isActive(link.href) ? 'page' : undefined"
-                    :class="['flex flex-col items-center gap-1 py-2 text-xs', isActive(link.href) ? 'font-semibold text-text' : 'text-[#A1A1AA]']">
-                    <span class="text-lg leading-none" :style="isActive(link.href) ? { color: '#10B981' } : undefined">{{ link.icon }}</span>
+                    :class="['flex flex-col items-center gap-1 py-2 text-xs', isActive(link.href) ? 'font-semibold text-foreground' : 'text-muted-foreground']">
+                    <span class="text-lg leading-none" :style="isActive(link.href) ? { color: 'var(--color-primary)' } : undefined">{{ link.icon }}</span>
                     {{ link.label }}
                 </Link>
             </div>

@@ -49,7 +49,7 @@ defineOptions({ layout: PortalLayout });
                 <label for="code" class="cm-label">Código del cupón</label>
                 <input id="code" v-model="form.code" type="text" autocomplete="off" placeholder="ABCD-EFGH-JKLM-NPQR"
                     class="cm-input font-mono uppercase" />
-                <p v-if="form.errors.code" class="mt-1 text-sm text-[#F87171]">{{ form.errors.code }}</p>
+                <p v-if="form.errors.code" class="mt-1 text-sm text-danger">{{ form.errors.code }}</p>
             </div>
 
             <div>
@@ -60,7 +60,7 @@ defineOptions({ layout: PortalLayout });
                         {{ branch.name }} · {{ branch.city }}
                     </option>
                 </select>
-                <p v-if="form.errors.branch_id" class="mt-1 text-sm text-[#F87171]">{{ form.errors.branch_id }}</p>
+                <p v-if="form.errors.branch_id" class="mt-1 text-sm text-danger">{{ form.errors.branch_id }}</p>
             </div>
 
             <button type="submit" :disabled="form.processing" class="cm-btn justify-center px-6 py-3">

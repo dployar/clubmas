@@ -24,7 +24,8 @@ function submit() {
 <template>
     <main class="cm-auth">
         <aside class="cm-auth-aside">
-            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" /></Link>
+            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" signature /></Link>
+            <p class="text-sm font-medium text-muted-foreground">Conectá. Compartí. Fidelizá.</p>
 
             <div>
                 <h1 class="cm-auth-title">El club de beneficios que tu equipo sí usa.</h1>
@@ -62,7 +63,7 @@ function submit() {
 
                     <label class="cm-auth-check">
                         <input v-model="form.remember" type="checkbox"
-                            class="rounded border-border-strong text-brand-light focus:ring-brand-light" />
+                            class="rounded border-border-interactive text-primary focus:ring-focus-ring" />
                         Recordarme
                     </label>
 
@@ -73,7 +74,7 @@ function submit() {
 
                 <div class="cm-auth-links">
                     <Link href="/forgot-password" class="cm-link">Olvidé mi contraseña</Link>
-                    <Link href="/" class="cm-link" style="color: #A1A1AA; font-weight: 500">Volver al inicio</Link>
+                    <Link href="/" class="cm-link" style="color: var(--color-muted-foreground); font-weight: 500">Volver al inicio</Link>
                 </div>
             </div>
         </section>

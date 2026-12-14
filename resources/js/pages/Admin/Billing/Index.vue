@@ -141,9 +141,9 @@ defineOptions({ layout: PortalLayout });
             </tbody>
         </table>
 
-        <div v-if="record.payments.length" style="border-top: 1px solid #27272A; padding-top: 18px">
+        <div v-if="record.payments.length" style="border-top: 1px solid var(--color-border); padding-top: 18px">
             <strong>Pagos</strong>
-            <ul style="margin-top: 8px; font-size: 15px; color: #A1A1AA">
+            <ul style="margin-top: 8px; font-size: 15px; color: var(--color-muted-foreground)">
                 <li v-for="payment in record.payments" :key="payment.id">
                     {{ payment.paid_on.slice(0, 10) }} · {{ formatGs(payment.amount) }} · {{ payment.method }}
                     <span v-if="payment.reference"> · {{ payment.reference }}</span>
@@ -152,13 +152,13 @@ defineOptions({ layout: PortalLayout });
             </ul>
         </div>
 
-        <form v-if="record.status === 'pending_review'" class="cm-toolbar" style="border-top: 1px solid #27272A; padding-top: 18px" @submit.prevent="confirmRecord(record.id)">
+        <form v-if="record.status === 'pending_review'" class="cm-toolbar" style="border-top: 1px solid var(--color-border); padding-top: 18px" @submit.prevent="confirmRecord(record.id)">
             <input v-model.number="confirmAmounts[record.id]" type="number" min="0" placeholder="Importe confirmado" class="cm-input" style="max-width: 180px" aria-label="Importe confirmado" />
             <input v-model="confirmNotes[record.id]" type="text" placeholder="Nota de revisión" class="cm-input" style="max-width: 260px" aria-label="Nota de revisión" />
             <button type="submit" class="cm-btn cm-btn-success">Confirmar cierre</button>
         </form>
 
-        <form v-else class="cm-toolbar" style="border-top: 1px solid #27272A; padding-top: 18px" @submit.prevent="registerPayment(record.id)">
+        <form v-else class="cm-toolbar" style="border-top: 1px solid var(--color-border); padding-top: 18px" @submit.prevent="registerPayment(record.id)">
             <input v-model.number="amounts[record.id]" type="number" min="1" placeholder="Importe" class="cm-input" style="max-width: 150px" aria-label="Importe" />
             <input v-model="paidOn[record.id]" type="date" class="cm-input" style="max-width: 160px" aria-label="Fecha de pago" />
             <select v-model="methods[record.id]" class="cm-input" style="max-width: 160px" aria-label="Método">

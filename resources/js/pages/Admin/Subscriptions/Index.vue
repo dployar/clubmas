@@ -135,7 +135,7 @@ defineOptions({ layout: PortalLayout });
                         <div v-if="row.subscription?.protected_until" class="cm-muted">
                             Protegida hasta {{ new Date(row.subscription.protected_until).toLocaleDateString('es-PY') }}
                         </div>
-                        <div class="cm-muted" :style="{ color: row.enabled ? '#34D399' : '#F87171' }">
+                        <div class="cm-muted" :style="{ color: row.enabled ? 'var(--color-success)' : 'var(--color-danger)' }">
                             {{ row.enabled ? 'Habilitada' : 'Bloqueada' }}
                         </div>
                     </td>

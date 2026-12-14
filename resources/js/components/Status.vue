@@ -18,19 +18,19 @@ const iconMap: Record<string, string> = {
 };
 
 const colorMap: Record<string, string> = {
-    loading: 'text-muted',
+    loading: 'text-muted-foreground',
     error: 'text-danger',
-    success: 'text-brand-light',
-    empty: 'text-muted',
+    success: 'text-primary',
+    empty: 'text-muted-foreground',
 };
 </script>
 
 <template>
     <div class="flex flex-col items-center justify-center py-12 text-center">
         <div :class="['text-4xl mb-3', colorMap[variant]]">{{ iconMap[variant] }}</div>
-        <h3 class="text-lg font-semibold text-text">{{ props.title || '' }}</h3>
-        <p v-if="props.message" class="mt-2 text-sm text-muted">{{ props.message }}</p>
-        <button v-if="props.actionLabel" class="mt-4 text-sm font-medium text-brand-light hover:underline" @click="props.onAction?.()">
+        <h3 class="text-lg font-semibold text-foreground">{{ props.title || '' }}</h3>
+        <p v-if="props.message" class="mt-2 text-sm text-muted-foreground">{{ props.message }}</p>
+        <button v-if="props.actionLabel" class="mt-4 text-sm font-medium text-primary hover:underline" @click="props.onAction?.()">
             {{ props.actionLabel }}
         </button>
     </div>
