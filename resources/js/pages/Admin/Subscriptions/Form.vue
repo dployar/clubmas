@@ -1,169 +1,114 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
-import PortalLayout from '../../../layouts/PortalLayout.vue';
 
-interface Organization {
-    id: number;
-    trade_name: string;
-    email: string;
-}
-
-interface Subscription {
-    id: number;
-    status: string;
-    trial_ends_at: string | null;
-    commercial_acceptance_at: string | null;
-    accepted_price_per_member: number | null;
-    billing_starts_on: string | null;
-    cutoff_day: number;
-}
-
-interface Row {
-    organization: Organization;
-    subscription: Subscription | null;
-    status: string;
-    enabled: boolean;
-}
-
-interface Plan {
-    id: number;
-    organization_id: number | null;
-    benefit_program_kind: string | null;
+interface Terms {
+    plan_id: number;
+    minimum_fee: number;
+    included_members: number;
     price_per_member: number;
+    annual_discount_percent: number;
+    protection_months: number;
+    currency: string;
 }
 
-defineProps<{ rows: Row[]; plans: Plan[] }>();
+const props = defineProps<{
+    organizationId: number | null;
+    terms: Terms;
+    title: string;
+}>();
 
-const prices = reactive<Record<number, number>>({});
-const kinds = reactive<Record<number, string>>({});
+const form = reactive({
+    minimum_fee: props.terms.minimum_fee,
+    included_members: props.terms.included_members,
+    price_per_member: props.terms.price_per_member,
+    annual_discount_percent: props.terms.annual_discount_percent,
+    protection_months: props.terms.protection_months,
+    currency: props.terms.currency,
+    benefit_program_kind: '',
+    starts_at: '',
+    notes: '',
+});
 
-const statusLabels: Record<string, string> = {
-    pending: 'Pendiente',
-    trialing: 'En prueba',
-    active: 'Activa',
-    expired: 'Vencida',
-    suspended: 'Suspendida',
-    cancelled: 'Cancelada',
-};
+const errors = reactive<Record<string, string>>({});
 
-const statusBadges: Record<string, string> = {
-    pending: 'cm-badge-warning',
-    trialing: 'cm-badge-info',
-    active: 'cm-badge-success',
-    expired: 'cm-badge-warning',
-    suspended: 'cm-badge-warning',
-    cancelled: 'cm-badge-danger',
-};
+function submit(): void {
+    const url = props.organizationId === null
+        ? '/admin/pricing'
+        : `/admin/subscriptions/${props.organizationId}/pricing`;
 
-function act(organizationID: number, action: string): void {
-    router.post(`/admin/subscriptions/${organizationID}/${action}`);
-}
-
-function addPlan(organizationID: number): void {
-    router.post(`/admin/subscriptions/${organizationID}/pricing`, {
-        price_per_member: prices[organizationID] || 0,
-        benefit_program_kind: kinds[organizationID] || '',
+    router.post(url, { ...form }, {
+        preserveScroll: true,
+        onError: (bag) => {
+            for (const key of Object.keys(errors)) {
+                delete errors[key];
+            }
+            Object.assign(errors, bag);
+        },
+        onSuccess: () => {
+            form.notes = '';
+            form.starts_at = '';
+        },
     });
 }
-
-defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <header class="cm-page-header">
-        <div>
-            <h1 class="cm-title">Suscripciones</h1>
-            <p class="cm-subtitle">Gestioná el estado comercial de cada institución</p>
-        </div>
-        <div class="cm-toolbar">
-            <a href="/admin/leads" class="cm-btn cm-btn-outline">Solicitudes</a>
-            <a href="/admin/billing" class="cm-btn cm-btn-outline">Facturación</a>
-        </div>
-    </header>
+    <form class="cm-card" style="padding: 22px 24px" @submit.prevent="submit">
+        <h2 class="cm-title-sm">{{ title }}</h2>
+        <p class="cm-subtitle">Los valores vigentes se aplican a los períodos que se cierren desde la fecha de vigencia.</p>
 
-    <section class="cm-card">
-        <table class="cm-table">
-            <thead>
-                <tr>
-                    <th>Institución</th>
-                    <th>Suscripción</th>
-                    <th>Acciones</th>
-                    <th>Tarifa</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="row in rows" :key="row.organization.id">
-                    <td>
-                        <strong>{{ row.organization.trade_name }}</strong>
-                        <div class="cm-muted">{{ row.organization.email }}</div>
-                    </td>
-                    <td>
-                        <span :class="['cm-badge', statusBadges[row.status] || 'cm-badge-neutral']">
-                            {{ statusLabels[row.status] || row.status }}
-                        </span>
-                        <div v-if="row.subscription?.trial_ends_at" class="cm-muted">
-                            Hasta {{ new Date(row.subscription.trial_ends_at).toLocaleDateString('es-PY') }}
-                        </div>
-                        <div v-if="row.subscription?.billing_starts_on" class="cm-muted">
-                            Primer período pago: {{ new Date(row.subscription.billing_starts_on).toLocaleDateString('es-PY') }}
-                        </div>
-                        <div v-if="row.subscription?.accepted_price_per_member" class="cm-muted">
-                            Tarifa acordada: Gs. {{ row.subscription.accepted_price_per_member.toLocaleString('es-PY') }}
-                        </div>
-                        <div class="cm-muted" :style="{ color: row.enabled ? '#067647' : '#B42318' }">
-                            {{ row.enabled ? 'Habilitada' : 'Bloqueada' }}
-                        </div>
-                    </td>
-                    <td>
-                        <div class="cm-toolbar">
-                            <button v-if="row.status === 'pending'" type="button" class="cm-btn cm-btn-sm cm-btn-success" @click="act(row.organization.id, 'prueba')">Iniciar prueba</button>
-                            <button v-if="row.status === 'trialing'" type="button" class="cm-btn cm-btn-sm cm-btn-success" @click="act(row.organization.id, 'aceptar')">Aceptar comercialmente</button>
-                            <button v-if="row.enabled" type="button" class="cm-btn cm-btn-sm cm-btn-warning" @click="act(row.organization.id, 'suspender')">Suspender</button>
-                            <button v-if="row.status === 'suspended'" type="button" class="cm-btn cm-btn-sm cm-btn-success" @click="act(row.organization.id, 'aceptar')">Reactivar</button>
-                            <button v-if="row.status !== 'cancelled'" type="button" class="cm-btn cm-btn-sm cm-btn-danger" @click="act(row.organization.id, 'cancelar')">Cancelar</button>
-                        </div>
-                    </td>
-                    <td>
-                        <div class="cm-toolbar">
-                            <input v-model.number="prices[row.organization.id]" type="number" min="1" placeholder="Gs. por miembro" class="cm-input" style="max-width: 150px" aria-label="Precio por miembro" />
-                            <select v-model="kinds[row.organization.id]" class="cm-input" style="max-width: 130px" aria-label="Programa">
-                                <option value="">General</option>
-                                <option value="employees">Empleados</option>
-                                <option value="customers">Clientes</option>
-                                <option value="partners">Socios</option>
-                            </select>
-                            <button type="button" class="cm-btn cm-btn-sm cm-btn-outline" @click="addPlan(row.organization.id)">Agregar</button>
-                        </div>
-                    </td>
-                </tr>
-                <tr v-if="rows.length === 0">
-                    <td colspan="4" class="cm-empty">No hay instituciones con suscripción.</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
+        <div class="cm-grid" style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 14px">
+            <label>
+                <span class="cm-muted">Mínimo mensual (Gs.)</span>
+                <input v-model.number="form.minimum_fee" type="number" min="0" class="cm-input" aria-label="Mínimo mensual" />
+                <span v-if="errors.minimum_fee" class="cm-error">{{ errors.minimum_fee }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Colaboradores incluidos</span>
+                <input v-model.number="form.included_members" type="number" min="0" class="cm-input" aria-label="Colaboradores incluidos" />
+                <span v-if="errors.included_members" class="cm-error">{{ errors.included_members }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Precio por adicional (Gs.)</span>
+                <input v-model.number="form.price_per_member" type="number" min="0" class="cm-input" aria-label="Precio por colaborador adicional" />
+                <span v-if="errors.price_per_member" class="cm-error">{{ errors.price_per_member }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Descuento anual (%)</span>
+                <input v-model.number="form.annual_discount_percent" type="number" min="10" max="100" class="cm-input" aria-label="Descuento anual" />
+                <span v-if="errors.annual_discount_percent" class="cm-error">{{ errors.annual_discount_percent }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Protección (meses)</span>
+                <input v-model.number="form.protection_months" type="number" min="12" max="60" class="cm-input" aria-label="Meses de protección" />
+                <span v-if="errors.protection_months" class="cm-error">{{ errors.protection_months }}</span>
+            </label>
+            <label v-if="organizationId !== null">
+                <span class="cm-muted">Programa</span>
+                <select v-model="form.benefit_program_kind" class="cm-input" aria-label="Programa">
+                    <option value="">Todos</option>
+                    <option value="employees">Empleados</option>
+                    <option value="customers">Clientes</option>
+                    <option value="partners">Socios</option>
+                </select>
+                <span v-if="errors.benefit_program_kind" class="cm-error">{{ errors.benefit_program_kind }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Vigencia desde</span>
+                <input v-model="form.starts_at" type="date" class="cm-input" aria-label="Fecha de vigencia" />
+                <span v-if="errors.starts_at" class="cm-error">{{ errors.starts_at }}</span>
+            </label>
+            <label>
+                <span class="cm-muted">Motivo / notas</span>
+                <input v-model="form.notes" type="text" maxlength="500" class="cm-input" aria-label="Motivo del acuerdo" />
+                <span v-if="errors.notes" class="cm-error">{{ errors.notes }}</span>
+            </label>
+        </div>
 
-    <section class="cm-card" style="padding: 22px 0 8px">
-        <h2 class="cm-title-sm" style="padding: 0 24px">Tarifas registradas</h2>
-        <table class="cm-table" style="margin-top: 14px">
-            <thead>
-                <tr>
-                    <th>Institución</th>
-                    <th>Programa</th>
-                    <th>Precio</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="plan in plans" :key="plan.id">
-                    <td>{{ plan.organization_id ?? 'General' }}</td>
-                    <td>{{ plan.benefit_program_kind ?? 'Todos' }}</td>
-                    <td>Gs. {{ plan.price_per_member.toLocaleString('es-PY') }}</td>
-                </tr>
-                <tr v-if="plans.length === 0">
-                    <td colspan="3" class="cm-empty">Sin tarifas propias; se aplica la tarifa general de Gs. 10.000 por miembro.</td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
+        <div class="cm-toolbar" style="margin-top: 14px">
+            <button type="submit" class="cm-btn cm-btn-success">Guardar tarifa</button>
+            <span class="cm-muted">Moneda: {{ form.currency }}</span>
+        </div>
+    </form>
 </template>

@@ -35,11 +35,17 @@ func SubscriptionsIndex(r *web.Request) *web.Response {
 	rows := make([]map[string]any, 0, len(organizations))
 	for _, organization := range organizations {
 		subscription, ok := byOrganization[organization.ID]
+		terms, err := billing.ResolveOrganization(r, organization.ID, now)
+		if err != nil {
+			return web.Fail(err)
+		}
+
 		row := map[string]any{
 			"organization": organization,
 			"subscription": nil,
 			"status":       models.SubscriptionPending,
 			"enabled":      false,
+			"terms":        terms,
 			"avatar": services.From(r).Avatars().Build(avatars.Target{
 				Kind: avatars.KindOrganization,
 				ID:   organization.ID,
@@ -59,9 +65,15 @@ func SubscriptionsIndex(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return inertia.Render("Admin/Subscriptions/Form", inertia.Props{
-		"rows":  rows,
-		"plans": plans,
+	globalTerms, err := billing.ResolveOrganization(r, 0, now)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return inertia.Render("Admin/Subscriptions/Index", inertia.Props{
+		"rows":        rows,
+		"plans":       plans,
+		"globalTerms": globalTerms,
 	})
 }
 
@@ -83,6 +95,31 @@ func SubscriptionsSuspend(r *web.Request) *web.Response {
 // SubscriptionsCancel cancela la suscripción.
 func SubscriptionsCancel(r *web.Request) *web.Response {
 	return subscriptionAction(r, "cancel")
+}
+
+// SubscriptionsAnnualPayment registra el pago anticipado completo del período
+// anual y habilita el descuento configurado.
+func SubscriptionsAnnualPayment(r *web.Request) *web.Response {
+	organization, err := model.FromRoute[models.Organization](r, "organization")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	subscription, err := billing.Ensure(r, organization.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	actor := models.CurrentUser(r.Context())
+	if err := billing.SetBillingInterval(r, subscription, models.BillingIntervalAnnual, actor, r.IP()); err != nil {
+		return web.Abort(http.StatusConflict)
+	}
+	if err := billing.RecordAnnualPayment(r, subscription, actor, r.IP()); err != nil {
+		return web.Fail(err)
+	}
+
+	r.Session().Flash("status", "Pago anual registrado.")
+	return web.RedirectRoute("admin.subscriptions")
 }
 
 func subscriptionAction(r *web.Request, action string) *web.Response {

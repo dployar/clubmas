@@ -70,6 +70,19 @@ func Subscription(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	terms, err := billing.ResolveOrganization(r, organization.ID, now)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	paginated, err := model.Query[models.BillingPeriod]().
+		WhereEq("subscription_id", subscription.ID).
+		OrderByDesc("starts_on").
+		Paginate(r, r.PageNamed("periods", 20))
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	paymentStatuses := make(map[int64]string, len(records))
 	for i := range records {
 		paymentStatuses[records[i].ID] = records[i].PaymentStatus()
@@ -81,7 +94,10 @@ func Subscription(r *web.Request) *web.Response {
 		"status":          subscription.EffectiveStatus(now),
 		"enabled":         subscription.IsEnabled(now),
 		"price":           price,
+		"terms":           terms,
+		"protectedUntil":  subscription.ProtectedUntil,
 		"period":          period,
+		"periods":         paginated,
 		"records":         records,
 		"paymentStatuses": paymentStatuses,
 	})
