@@ -210,7 +210,7 @@ Without explicit authorization, never execute:
 - Consistent design system.
 - Clear loading, error, success and empty states.
 - Optimize images and page performance.
-- Follow the approved Club Más mockup.
+- Follow the Nonify design system (`docs/design-system.md`): violet dominant, multicolor accents, light theme, AA contrast.
 
 ## Testing Standards
 

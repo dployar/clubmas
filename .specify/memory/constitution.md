@@ -150,9 +150,14 @@ Todos los desarrolladores y agentes deberán:
 - Utilizar español como idioma inicial.
 - Utilizar guaraníes como moneda principal.
 - Utilizar la zona horaria America/Asuncion.
-- Mantener una identidad visual moderna, profesional y cercana.
-- Utilizar verde, blanco y tonos neutros como base visual.
-- Respetar el mockup aprobado como referencia de diseño.
+- Mantener una identidad visual moderna, profesional, luminosa y cercana.
+- Utilizar la identidad multicolor de Nonify: violeta como color dominante de marca, con azul, ámbar y rosa en funciones diferenciadas sobre superficies claras y lavanda.
+- No utilizar negro ni verde esmeralda como colores de identidad de marca; el verde se reserva al estado semántico de éxito.
+- Utilizar Space Grotesk para logotipo y encabezados, e Inter para interfaz y textos.
+- Utilizar el logotipo Nonify en sus variantes aprobadas (principal, multicolor, monocromática, negativa e isotipo) y la firma “by dployar”.
+- Mantener el modo claro como tema predeterminado y una arquitectura de tokens que permita un modo oscuro futuro.
+- Cumplir WCAG 2.2 AA: contraste de texto 4.5:1, controles 3:1, foco visible y estados que no dependan solo del color.
+- Respetar `docs/design-system.md` como referencia visual oficial del proyecto.
 - Mantener consistencia mediante un sistema de diseño.
 - Priorizar la legibilidad en dispositivos móviles.
 - Procurar el cumplimiento de WCAG 2.2 AA.
@@ -303,4 +308,4 @@ Toda excepción deberá documentarse, justificarse y aprobarse.
 
 Los cambios deberán quedar versionados.
 
-**Versión**: 2.1.0 | **Ratificada**: 2026-12-06 | **Última modificación**: 2026-12-12
+**Versión**: 2.2.0 | **Ratificada**: 2026-12-06 | **Última modificación**: 2026-12-14

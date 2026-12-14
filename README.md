@@ -1,4 +1,12 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Nonify
+
+**Nonify** (by dployar) — Conectá. Compartí. Fidelizá.
+
+SaaS B2B2C de identidad digital, beneficios corporativos, perfiles digitales,
+credenciales QR/NFC, alianzas comerciales y fidelización empresarial.
+
+- Identidad visual: [`docs/design-system.md`](docs/design-system.md)
+- Modelo de precios y facturación: [`docs/precios-facturacion.md`](docs/precios-facturacion.md)
 
 ## Spec Kit en Codex
 
