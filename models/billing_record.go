@@ -85,6 +85,7 @@ type BillingRecord struct {
 	PricePerMember  int64             `json:"price_per_member"`
 	Amount          int64             `json:"amount"`
 	LineItems       *BillingLineItems `json:"line_items"`
+	TermsSnapshot   *JSON             `json:"terms_snapshot"`
 	Status          string            `json:"status"`
 	ConfirmedBy     *int64            `json:"confirmed_by"`
 	ConfirmedAt     *time.Time        `json:"confirmed_at"`

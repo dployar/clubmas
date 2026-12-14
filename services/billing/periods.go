@@ -16,7 +16,7 @@ import (
 
 // OpenPeriod devuelve el período vigente de la suscripción, creándolo si falta.
 func OpenPeriod(ctx context.Context, subscription *models.Subscription, at time.Time) (*models.BillingPeriod, error) {
-	start, end := periodWindow(subscription.CutoffDay, at)
+	start, end := periodWindowFor(subscription.BillingInterval, subscription.CutoffDay, at)
 
 	period, err := model.Query[models.BillingPeriod]().
 		WhereEq("subscription_id", subscription.ID).
@@ -89,7 +89,7 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 			return nil
 		}
 
-		lines, note, err := billableLines(ctx, &period, &subscription)
+		lines, note, err := billablePrograms(ctx, &period, &subscription)
 		if err != nil {
 			return err
 		}
@@ -102,20 +102,22 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 			return nil
 		}
 
-		price := referencePrice(lines)
-		if price == 0 {
-			price, err = PricePerMember(ctx, subscription.OrganizationID, "", period.EndsOn)
-			if err != nil {
-				return err
-			}
+		terms, err := ResolveForSubscription(ctx, &subscription, "", period.EndsOn)
+		if err != nil {
+			return err
 		}
+
+		amount := Calculate(terms, lines, annualPaid(&subscription, at))
+		items := amount.BillingLineItems()
+		snapshot := terms.Snapshot()
 
 		created := models.BillingRecord{
 			BillingPeriodID: period.ID,
-			BillableMembers: lines.Members(),
-			PricePerMember:  price,
-			Amount:          lines.Total(),
-			LineItems:       &lines,
+			BillableMembers: amount.Members,
+			PricePerMember:  terms.PricePerMember,
+			Amount:          amount.Total,
+			LineItems:       &items,
+			TermsSnapshot:   &snapshot,
 			Status:          models.BillingRecordIssued,
 			IsInternal:      true,
 		}
@@ -141,9 +143,10 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 	return record, nil
 }
 
-// billableLines reconstruye las membresías activas al corte y las agrupa por
-// programa. Devuelve una nota cuando no puede reconstruir el importe.
-func billableLines(ctx context.Context, period *models.BillingPeriod, subscription *models.Subscription) (models.BillingLineItems, string, error) {
+// billablePrograms reconstruye las membresías activas al corte y las agrupa por
+// programa, resolviendo la tarifa particular de cada tipo de programa. Devuelve
+// una nota cuando no puede reconstruir el importe.
+func billablePrograms(ctx context.Context, period *models.BillingPeriod, subscription *models.Subscription) ([]ProgramCount, string, error) {
 	memberships, err := model.Query[models.OrganizationMembership]().
 		WhereEq("organization_id", subscription.OrganizationID).
 		Get(ctx)
@@ -187,32 +190,29 @@ func billableLines(ctx context.Context, period *models.BillingPeriod, subscripti
 		}
 	}
 
-	if len(counts) == 0 {
-		return models.BillingLineItems{}, "", nil
-	}
-
-	lines := make(models.BillingLineItems, 0, len(counts))
+	programs := make([]ProgramCount, 0, len(counts))
 	for key, members := range counts {
-		price, err := PricePerMember(ctx, subscription.OrganizationID, key.kind, period.EndsOn)
+		terms, err := ResolveForSubscription(ctx, subscription, key.kind, period.EndsOn)
 		if err != nil {
 			return nil, "", err
 		}
 
-		programID := key.id
-		lines = append(lines, models.BillingLineItem{
-			BenefitProgramID: &programID,
-			Kind:             key.kind,
-			BillableMembers:  members,
-			PricePerMember:   price,
-			Subtotal:         int64(members) * price,
+		programs = append(programs, ProgramCount{
+			ProgramID:      key.id,
+			Kind:           key.kind,
+			Members:        members,
+			PricePerMember: terms.PricePerMember,
 		})
 	}
 
-	sort.Slice(lines, func(i, j int) bool {
-		return lines[i].Kind < lines[j].Kind
+	sort.Slice(programs, func(i, j int) bool {
+		if programs[i].Kind != programs[j].Kind {
+			return programs[i].Kind < programs[j].Kind
+		}
+		return programs[i].ProgramID < programs[j].ProgramID
 	})
 
-	return lines, "", nil
+	return programs, "", nil
 }
 
 // openPendingReview deja el período y su registro pendientes de revisión manual.
@@ -234,13 +234,17 @@ func openPendingReview(ctx context.Context, period models.BillingPeriod, note st
 	return &created, nil
 }
 
-// referencePrice conserva la tarifa de referencia del registro.
-func referencePrice(lines models.BillingLineItems) int64 {
-	if len(lines) == 1 {
-		return lines[0].PricePerMember
+// annualPaid indica si el descuento anual corresponde: la suscripción es anual
+// y el pago anticipado completo ya está registrado.
+func annualPaid(subscription *models.Subscription, at time.Time) bool {
+	if subscription.BillingInterval != models.BillingIntervalAnnual {
+		return false
+	}
+	if subscription.AnnualPrepaidAt == nil {
+		return false
 	}
 
-	return 0
+	return !subscription.AnnualPrepaidAt.After(at)
 }
 
 // CloseDuePeriods cierra los períodos terminados y abre el período actual.
@@ -307,6 +311,16 @@ func SendTrialReminders(ctx context.Context, at time.Time) error {
 	}
 
 	return nil
+}
+
+// periodWindowFor calcula el rango del período según el intervalo de facturación.
+func periodWindowFor(interval string, cutoffDay int, at time.Time) (time.Time, time.Time) {
+	start, monthlyEnd := periodWindow(cutoffDay, at)
+	if interval != models.BillingIntervalAnnual {
+		return start, monthlyEnd
+	}
+
+	return start, start.AddDate(1, 0, 0).AddDate(0, 0, -1)
 }
 
 func periodWindow(cutoffDay int, at time.Time) (time.Time, time.Time) {
