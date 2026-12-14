@@ -33,7 +33,7 @@ const typeLabels: Record<string, string> = {
             <h1 class="text-[32px] font-bold leading-tight">Beneficios</h1>
 
             <form method="get" action="/app/benefits"
-                class="flex flex-col gap-3.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a]">
+                class="flex flex-col gap-3.5 rounded-2xl bg-surface px-[22px] py-5 shadow-[0_1px_3px_#00000066]">
                 <div class="grid gap-3.5 sm:grid-cols-3">
                     <input name="q" :value="filters.q" type="search" placeholder="Buscar por nombre" class="cm-input sm:col-span-2" />
                     <select name="category" :value="filters.category" class="cm-input">
@@ -69,29 +69,29 @@ const typeLabels: Record<string, string> = {
 
             <div v-if="benefits.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="benefit in benefits" :key="benefit.id" :href="`/app/benefits/${benefit.id}`"
-                    class="flex flex-col gap-2 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                    class="flex flex-col gap-2 rounded-2xl bg-surface px-[22px] py-5 shadow-[0_1px_3px_#00000066] transition hover:shadow-md">
                     <div class="flex items-start justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-[0.06em] text-[#9A3412]">
+                        <span class="text-xs font-bold uppercase tracking-[0.06em] text-[#FBBF24]">
                             {{ benefit.category?.name || 'Beneficio' }}
                         </span>
-                        <span aria-hidden="true" class="text-lg text-[#667085]">♡</span>
+                        <span aria-hidden="true" class="text-lg text-[#A1A1AA]">♡</span>
                     </div>
                     <h2 class="text-[19px] font-bold leading-snug">{{ benefit.title }}</h2>
-                    <p class="line-clamp-2 text-sm text-[#475467]">{{ benefit.description }}</p>
+                    <p class="line-clamp-2 text-sm text-[#A1A1AA]">{{ benefit.description }}</p>
                     <div class="mt-1 flex items-center gap-2">
                         <MerchantAvatar :merchant="benefit.merchant" :avatar="benefit.merchant ? merchant_avatars?.[String(benefit.merchant.id)] : null" size="sm" />
                         <p class="font-semibold">{{ benefit.merchant?.name }}</p>
                     </div>
-                    <p class="text-[13px] text-[#475467]">{{ typeLabels[benefit.type] || benefit.type }}</p>
+                    <p class="text-[13px] text-[#A1A1AA]">{{ typeLabels[benefit.type] || benefit.type }}</p>
                     <div class="mt-2">
                         <span class="cm-btn cm-btn-outline cm-btn-sm">Ver beneficio</span>
                     </div>
                 </Link>
             </div>
-            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
-                <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-surface px-6 py-8 text-center shadow-[0_1px_3px_#00000066]">
+                <span class="h-9 w-9 rounded-full border-2 border-[#A1A1AA]"></span>
                 <b class="text-base">No encontramos beneficios</b>
-                <span class="text-sm text-[#475467]">Probá con otros filtros o una búsqueda distinta.</span>
+                <span class="text-sm text-[#A1A1AA]">Probá con otros filtros o una búsqueda distinta.</span>
             </div>
         </div>
     </BeneficiaryLayout>

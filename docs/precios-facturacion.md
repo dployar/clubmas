@@ -1,6 +1,6 @@
 # Modelo de precios y facturación
 
-Este documento describe cómo Club Más calcula y registra la facturación de las
+Este documento describe cómo Nonify calcula y registra la facturación de las
 instituciones. La implementación vive en `services/billing` y la configuración
 comercial en la tabla `pricing_plans`.
 

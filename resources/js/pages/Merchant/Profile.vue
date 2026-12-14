@@ -67,74 +67,74 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
             <AvatarField :avatar="props.avatar" upload-url="/merchant/avatar" label="Imagen del comercio" />
         <div class="mx-auto max-w-4xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl font-bold text-green-800">Perfil del comercio</h1>
+                <h1 class="text-2xl font-bold text-brand-light">Perfil del comercio</h1>
                 <div class="flex gap-3 text-sm">
-                    <Link href="/merchant" class="text-green-800 hover:underline">Inicio</Link>
-                    <Link href="/merchant/branches" class="text-green-800 hover:underline">Sucursales</Link>
+                    <Link href="/merchant" class="text-brand-light hover:underline">Inicio</Link>
+                    <Link href="/merchant/branches" class="text-brand-light hover:underline">Sucursales</Link>
                 </div>
             </div>
 
-            <form class="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2" @submit.prevent="saveProfile">
+            <form class="grid gap-4 rounded-lg bg-surface p-6 shadow sm:grid-cols-2" @submit.prevent="saveProfile">
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Nombre del comercio</span>
-                    <input v-model="profile.name" type="text" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="profile.errors.name" class="text-red-600">{{ profile.errors.name }}</span>
+                    <span class="font-medium text-text">Nombre del comercio</span>
+                    <input v-model="profile.name" type="text" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="profile.errors.name" class="text-danger">{{ profile.errors.name }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Correo de contacto</span>
-                    <input v-model="profile.contact_email" type="email" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="profile.errors.contact_email" class="text-red-600">{{ profile.errors.contact_email }}</span>
+                    <span class="font-medium text-text">Correo de contacto</span>
+                    <input v-model="profile.contact_email" type="email" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="profile.errors.contact_email" class="text-danger">{{ profile.errors.contact_email }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Teléfono</span>
-                    <input v-model="profile.contact_phone" type="text" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Teléfono</span>
+                    <input v-model="profile.contact_phone" type="text" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Logotipo</span>
+                    <span class="font-medium text-text">Logotipo</span>
                     <input type="file" accept="image/*" class="mt-1 w-full text-sm" @change="onLogo" />
-                    <span v-if="profile.errors.logo" class="text-red-600">{{ profile.errors.logo }}</span>
+                    <span v-if="profile.errors.logo" class="text-danger">{{ profile.errors.logo }}</span>
                 </label>
 
                 <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-gray-700">Descripción</span>
-                    <textarea v-model="profile.description" rows="3" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="profile.errors.description" class="text-red-600">{{ profile.errors.description }}</span>
+                    <span class="font-medium text-text">Descripción</span>
+                    <textarea v-model="profile.description" rows="3" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="profile.errors.description" class="text-danger">{{ profile.errors.description }}</span>
                 </label>
 
-                <button type="submit" :disabled="profile.processing" class="rounded bg-green-800 px-5 py-3 font-medium text-white hover:bg-green-700 disabled:opacity-50 sm:col-span-2">
+                <button type="submit" :disabled="profile.processing" class="rounded bg-brand px-5 py-3 font-medium text-on-brand hover:bg-brand-hover disabled:opacity-50 sm:col-span-2">
                     Guardar perfil
                 </button>
             </form>
 
-            <section class="rounded-lg bg-white p-6 shadow">
-                <h2 class="text-lg font-semibold text-gray-900">Operadores</h2>
+            <section class="rounded-lg bg-surface p-6 shadow">
+                <h2 class="text-lg font-semibold text-text">Operadores</h2>
                 <ul class="mt-3 divide-y">
                     <li v-for="item in operators" :key="item.id" class="flex flex-wrap items-center justify-between gap-2 py-3">
                         <div>
                             <p class="font-medium">{{ item.user?.name || 'Usuario' }}</p>
-                            <p class="text-sm text-gray-500">{{ item.user?.email }} · {{ roleLabels[item.role?.name || ''] || item.role?.name }}</p>
+                            <p class="text-sm text-muted">{{ item.user?.email }} · {{ roleLabels[item.role?.name || ''] || item.role?.name }}</p>
                         </div>
-                        <button type="button" class="text-sm text-red-700 hover:underline" @click="removeOperator(item.id)">Quitar</button>
+                        <button type="button" class="text-sm text-danger hover:underline" @click="removeOperator(item.id)">Quitar</button>
                     </li>
-                    <li v-if="operators.length === 0" class="py-4 text-sm text-gray-500">Sin operadores asignados.</li>
+                    <li v-if="operators.length === 0" class="py-4 text-sm text-muted">Sin operadores asignados.</li>
                 </ul>
 
                 <form class="mt-4 flex flex-wrap gap-2" @submit.prevent="addOperator">
-                    <input v-model="operator.email" type="email" placeholder="correo@ejemplo.com" class="min-w-52 flex-1 rounded border-gray-300 text-sm" />
-                    <select v-model="operator.role" class="rounded border-gray-300 text-sm">
+                    <input v-model="operator.email" type="email" placeholder="correo@ejemplo.com" class="min-w-52 flex-1 rounded border-border-strong text-sm" />
+                    <select v-model="operator.role" class="rounded border-border-strong text-sm">
                         <option value="merchant_operator">Operador</option>
                         <option value="merchant_admin">Administrador</option>
                     </select>
-                    <button type="submit" :disabled="operator.processing" class="rounded bg-green-800 px-4 py-2 text-sm text-white">Asignar</button>
+                    <button type="submit" :disabled="operator.processing" class="rounded bg-brand px-4 py-2 text-sm text-on-brand">Asignar</button>
                 </form>
-                <p v-if="operator.errors.email" class="mt-1 text-sm text-red-600">{{ operator.errors.email }}</p>
+                <p v-if="operator.errors.email" class="mt-1 text-sm text-danger">{{ operator.errors.email }}</p>
             </section>
         </div>
     </main>

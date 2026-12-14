@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandWordmark from '../../components/BrandWordmark.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 const form = useForm({
@@ -23,10 +24,7 @@ function submit() {
 <template>
     <main class="cm-auth">
         <aside class="cm-auth-aside">
-            <Link href="/" class="cm-auth-brand">
-                Club Más
-                <div class="cm-auth-brand-sub">Beneficios para equipos</div>
-            </Link>
+            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" /></Link>
 
             <div>
                 <h1 class="cm-auth-title">El club de beneficios que tu equipo sí usa.</h1>
@@ -39,13 +37,13 @@ function submit() {
                 </ul>
             </div>
 
-            <p class="cm-auth-foot">Club Más · Paraguay</p>
+            <p class="cm-auth-foot">Nonify · Paraguay</p>
         </aside>
 
         <section class="cm-auth-panel">
             <div class="cm-auth-card">
                 <h2 class="cm-title-sm">Iniciar sesión</h2>
-                <p class="cm-subtitle">Accedé a tu cuenta de Club Más.</p>
+                <p class="cm-subtitle">Accedé a tu cuenta de Nonify.</p>
 
                 <form class="cm-auth-form" @submit.prevent="submit">
                     <div>
@@ -64,7 +62,7 @@ function submit() {
 
                     <label class="cm-auth-check">
                         <input v-model="form.remember" type="checkbox"
-                            class="rounded border-gray-300 text-green-700 focus:ring-green-700" />
+                            class="rounded border-border-strong text-brand-light focus:ring-brand-light" />
                         Recordarme
                     </label>
 
@@ -75,7 +73,7 @@ function submit() {
 
                 <div class="cm-auth-links">
                     <Link href="/forgot-password" class="cm-link">Olvidé mi contraseña</Link>
-                    <Link href="/" class="cm-link" style="color: #475467; font-weight: 500">Volver al inicio</Link>
+                    <Link href="/" class="cm-link" style="color: #A1A1AA; font-weight: 500">Volver al inicio</Link>
                 </div>
             </div>
         </section>

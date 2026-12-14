@@ -33,7 +33,7 @@ type LandingData struct {
 func Home(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{
 		Title:       "Beneficios reales para tu equipo",
-		Description: "Club Más conecta empresas, beneficiarios y comercios con beneficios y cupones digitales.",
+		Description: "Nonify conecta empresas, beneficiarios y comercios con beneficios y cupones digitales.",
 		Type:        "website",
 	})
 

@@ -55,7 +55,7 @@ defineOptions({ layout: PortalLayout });
             <label>
                 <span class="cm-label">Correo de contacto</span>
                 <input v-model="form.contact_email" type="email" class="cm-input" />
-                <span v-if="form.errors.contact_email" class="cm-muted" style="color: #b42318">{{ form.errors.contact_email }}</span>
+                <span v-if="form.errors.contact_email" class="cm-muted" style="color: #F87171">{{ form.errors.contact_email }}</span>
             </label>
 
             <label>

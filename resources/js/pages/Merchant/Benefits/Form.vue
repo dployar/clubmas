@@ -77,35 +77,35 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-3xl space-y-4">
             <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-bold text-green-800">{{ benefit ? 'Editar beneficio' : 'Nuevo beneficio' }}</h1>
-                <Link href="/merchant/benefits" class="text-sm text-green-800 hover:underline">Volver</Link>
+                <h1 class="text-2xl font-bold text-brand-light">{{ benefit ? 'Editar beneficio' : 'Nuevo beneficio' }}</h1>
+                <Link href="/merchant/benefits" class="text-sm text-brand-light hover:underline">Volver</Link>
             </div>
-            <p class="rounded bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                Todo beneficio creado o editado queda pendiente de aprobación de Club Más y oculto del catálogo hasta publicarse.
+            <p class="rounded bg-warning/10 px-4 py-3 text-sm text-warning">
+                Todo beneficio creado o editado queda pendiente de aprobación de Nonify y oculto del catálogo hasta publicarse.
             </p>
 
-            <form class="grid gap-4 rounded-lg bg-white p-6 shadow sm:grid-cols-2" @submit.prevent="submit">
+            <form class="grid gap-4 rounded-lg bg-surface p-6 shadow sm:grid-cols-2" @submit.prevent="submit">
                 <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-gray-700">Título</span>
-                    <input v-model="form.title" type="text" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="form.errors.title" class="text-red-600">{{ form.errors.title }}</span>
+                    <span class="font-medium text-text">Título</span>
+                    <input v-model="form.title" type="text" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="form.errors.title" class="text-danger">{{ form.errors.title }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Categoría</span>
-                    <select v-model="form.category_id" class="mt-1 w-full rounded border-gray-300">
+                    <span class="font-medium text-text">Categoría</span>
+                    <select v-model="form.category_id" class="mt-1 w-full rounded border-border-strong">
                         <option value="" disabled>Seleccioná</option>
                         <option v-for="category in categories" :key="category.id" :value="category.id">{{ category.name }}</option>
                     </select>
-                    <span v-if="form.errors.category_id" class="text-red-600">{{ form.errors.category_id }}</span>
+                    <span v-if="form.errors.category_id" class="text-danger">{{ form.errors.category_id }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Tipo</span>
-                    <select v-model="form.type" class="mt-1 w-full rounded border-gray-300">
+                    <span class="font-medium text-text">Tipo</span>
+                    <select v-model="form.type" class="mt-1 w-full rounded border-border-strong">
                         <option value="percentage">Porcentaje</option>
                         <option value="fixed_amount">Importe fijo</option>
                         <option value="preferred_price">Precio preferencial</option>
@@ -116,87 +116,87 @@ defineOptions({ layout: PortalLayout });
                 </label>
 
                 <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-gray-700">Descripción</span>
-                    <textarea v-model="form.description" rows="3" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="form.errors.description" class="text-red-600">{{ form.errors.description }}</span>
+                    <span class="font-medium text-text">Descripción</span>
+                    <textarea v-model="form.description" rows="3" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="form.errors.description" class="text-danger">{{ form.errors.description }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Precio habitual (Gs.)</span>
-                    <input v-model.number="form.regular_price" type="number" min="0" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Precio habitual (Gs.)</span>
+                    <input v-model.number="form.regular_price" type="number" min="0" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Descuento / valor (Gs. o %)</span>
-                    <input v-model.number="form.discount_value" type="number" min="0" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Descuento / valor (Gs. o %)</span>
+                    <input v-model.number="form.discount_value" type="number" min="0" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Precio preferencial (Gs.)</span>
-                    <input v-model.number="form.preferred_price" type="number" min="0" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Precio preferencial (Gs.)</span>
+                    <input v-model.number="form.preferred_price" type="number" min="0" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Vigencia del cupón (horas)</span>
-                    <input v-model.number="form.coupon_valid_hours" type="number" min="1" max="720" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Vigencia del cupón (horas)</span>
+                    <input v-model.number="form.coupon_valid_hours" type="number" min="1" max="720" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Desde</span>
-                    <input v-model="form.starts_at" type="date" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="form.errors.starts_at" class="text-red-600">{{ form.errors.starts_at }}</span>
+                    <span class="font-medium text-text">Desde</span>
+                    <input v-model="form.starts_at" type="date" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="form.errors.starts_at" class="text-danger">{{ form.errors.starts_at }}</span>
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Hasta</span>
-                    <input v-model="form.ends_at" type="date" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="form.errors.ends_at" class="text-red-600">{{ form.errors.ends_at }}</span>
+                    <span class="font-medium text-text">Hasta</span>
+                    <input v-model="form.ends_at" type="date" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="form.errors.ends_at" class="text-danger">{{ form.errors.ends_at }}</span>
                 </label>
 
                 <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-gray-700">Condiciones</span>
-                    <textarea v-model="form.conditions" rows="2" class="mt-1 w-full rounded border-gray-300" />
-                    <span v-if="form.errors.conditions" class="text-red-600">{{ form.errors.conditions }}</span>
+                    <span class="font-medium text-text">Condiciones</span>
+                    <textarea v-model="form.conditions" rows="2" class="mt-1 w-full rounded border-border-strong" />
+                    <span v-if="form.errors.conditions" class="text-danger">{{ form.errors.conditions }}</span>
                 </label>
 
                 <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-gray-700">Días y horarios</span>
-                    <textarea v-model="form.weekly_schedule" rows="4" placeholder="lunes: 08:00-18:00&#10;sábado: 08:00-13:00" class="mt-1 w-full rounded border-gray-300 font-mono text-sm" />
+                    <span class="font-medium text-text">Días y horarios</span>
+                    <textarea v-model="form.weekly_schedule" rows="4" placeholder="lunes: 08:00-18:00&#10;sábado: 08:00-13:00" class="mt-1 w-full rounded border-border-strong font-mono text-sm" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Cupos</span>
-                    <input v-model.number="form.stock" type="number" min="0" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Cupos</span>
+                    <input v-model.number="form.stock" type="number" min="0" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Límite por beneficiario</span>
-                    <input v-model.number="form.max_redemptions_per_member" type="number" min="1" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Límite por beneficiario</span>
+                    <input v-model.number="form.max_redemptions_per_member" type="number" min="1" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="block text-sm">
-                    <span class="font-medium text-gray-700">Límite diario</span>
-                    <input v-model.number="form.max_redemptions_per_day" type="number" min="1" class="mt-1 w-full rounded border-gray-300" />
+                    <span class="font-medium text-text">Límite diario</span>
+                    <input v-model.number="form.max_redemptions_per_day" type="number" min="1" class="mt-1 w-full rounded border-border-strong" />
                 </label>
 
                 <label class="flex items-center gap-2 text-sm">
-                    <input v-model="form.no_accumulation" type="checkbox" class="rounded border-gray-300" />
-                    <span class="font-medium text-gray-700">No acumulable con otras promociones</span>
+                    <input v-model="form.no_accumulation" type="checkbox" class="rounded border-border-strong" />
+                    <span class="font-medium text-text">No acumulable con otras promociones</span>
                 </label>
 
                 <fieldset class="text-sm sm:col-span-2">
-                    <legend class="font-medium text-gray-700">Sucursales participantes</legend>
+                    <legend class="font-medium text-text">Sucursales participantes</legend>
                     <div class="mt-2 grid gap-2 sm:grid-cols-2">
                         <label v-for="branch in branches" :key="branch.id" class="flex items-center gap-2">
-                            <input v-model="form.branch_ids" type="checkbox" :value="branch.id" class="rounded border-gray-300" />
+                            <input v-model="form.branch_ids" type="checkbox" :value="branch.id" class="rounded border-border-strong" />
                             {{ branch.name }} · {{ branch.city }}
                         </label>
                     </div>
-                    <span v-if="form.errors.branch_ids" class="text-red-600">{{ form.errors.branch_ids }}</span>
+                    <span v-if="form.errors.branch_ids" class="text-danger">{{ form.errors.branch_ids }}</span>
                 </fieldset>
 
                 <button type="submit" :disabled="form.processing"
-                    class="rounded bg-green-800 px-5 py-3 font-medium text-white hover:bg-green-700 disabled:opacity-50 sm:col-span-2">
+                    class="rounded bg-brand px-5 py-3 font-medium text-on-brand hover:bg-brand-hover disabled:opacity-50 sm:col-span-2">
                     {{ benefit ? 'Guardar y enviar a revisión' : 'Crear beneficio' }}
                 </button>
             </form>

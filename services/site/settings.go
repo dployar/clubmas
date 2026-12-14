@@ -27,7 +27,7 @@ type Landing struct {
 // LoadLanding devuelve la configuración pública, con valores por defecto.
 func LoadLanding(ctx context.Context) (Landing, error) {
 	settings := Landing{
-		ContactEmail: "hola@clubmas.com.py",
+		ContactEmail: "hola@nonify.app",
 		ContactPhone: "+595 21 000 000",
 		TermsURL:     "/terminos",
 		PrivacyURL:   "/privacidad",

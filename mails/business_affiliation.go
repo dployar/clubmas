@@ -11,7 +11,7 @@ type BusinessAffiliation struct {
 
 func (m BusinessAffiliation) Build() mail.Message {
 	return mail.Message{
-		Subject: "Tu empresa fue aprobada para Club Más",
+		Subject: "Tu empresa fue aprobada para Nonify",
 		View:    "mails.business-affiliation",
 		Data:    m,
 	}

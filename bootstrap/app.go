@@ -46,7 +46,7 @@ func Options() laravel.Options {
 				Description: "Beneficios y cupones digitales para equipos y clientes.",
 				Canonical:   head.CurrentURL(),
 				Type:        "website",
-				SiteName:    "Club Más",
+				SiteName:    "Nonify",
 				TwitterCard: "summary_large_image",
 				Robots:      "index, follow",
 			},

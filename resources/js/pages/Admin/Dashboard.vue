@@ -62,7 +62,7 @@ defineOptions({ layout: PortalLayout });
     <section class="cm-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
         <article class="cm-stat">
             <span class="cm-stat-label">Ingresos recurrentes mensuales</span>
-            <span class="cm-stat-value" style="color: #067647; font-size: 28px">Gs. {{ metrics.monthly_recurring_revenue.toLocaleString('es-PY') }}</span>
+            <span class="cm-stat-value" style="color: #34D399; font-size: 28px">Gs. {{ metrics.monthly_recurring_revenue.toLocaleString('es-PY') }}</span>
         </article>
         <article class="cm-stat">
             <span class="cm-stat-label">Conversión de pruebas</span>
@@ -70,7 +70,7 @@ defineOptions({ layout: PortalLayout });
         </article>
         <article class="cm-stat">
             <span class="cm-stat-label">Cancelaciones empresariales</span>
-            <span class="cm-stat-value" style="color: #b42318">{{ metrics.organization_cancellations }}</span>
+            <span class="cm-stat-value" style="color: #F87171">{{ metrics.organization_cancellations }}</span>
         </article>
     </section>
 
