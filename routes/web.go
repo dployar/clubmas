@@ -175,6 +175,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Post("/subscriptions/{organization}/suspend", adminhandlers.SubscriptionsSuspend).Name("subscriptions.suspend")
 	admin.Post("/subscriptions/{organization}/cancel", adminhandlers.SubscriptionsCancel).Name("subscriptions.cancel")
 	admin.Post("/subscriptions/{organization}/pricing", adminhandlers.PricingStore).Name("pricing.store")
+	admin.Post("/subscriptions/{organization}/annual-payment", adminhandlers.SubscriptionsAnnualPayment).Name("subscriptions.annual-payment")
+	admin.Post("/pricing", adminhandlers.PricingGlobalStore).Name("pricing.global.store")
+	admin.Post("/pricing/{plan}/end", adminhandlers.PricingEnd).Name("pricing.end")
+	admin.Get("/pricing/history", adminhandlers.PricingHistory).Name("pricing.history")
 
 	admin.Get("/billing", adminhandlers.BillingIndex).Name("billing")
 	admin.Post("/billing/{record}/payments", adminhandlers.PaymentsStore).Name("payments.store")

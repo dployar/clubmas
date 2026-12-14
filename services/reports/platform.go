@@ -54,26 +54,12 @@ func Platform(ctx context.Context) (*PlatformMetrics, error) {
 		case models.SubscriptionActive:
 			metrics.PayingOrganizations++
 			paying++
-			members, err := model.Query[models.OrganizationMembership]().
-				WhereEq("organization_id", subscription.OrganizationID).
-				WhereEq("status", models.MembershipActive).
-				Count(ctx)
-			if err != nil {
-				return nil, err
-			}
 
-			kind := ""
-			if program, err := model.Query[models.BenefitProgram]().
-				WhereEq("organization_id", subscription.OrganizationID).
-				OrderBy("id").
-				First(ctx); err == nil {
-				kind = program.Kind
-			}
-			price, err := billing.PricePerMember(ctx, subscription.OrganizationID, kind, now)
+			amount, err := billing.EstimateMonthly(ctx, subscription.OrganizationID, now)
 			if err != nil {
 				return nil, err
 			}
-			metrics.MonthlyRecurringRevenue += int64(members) * price
+			metrics.MonthlyRecurringRevenue += amount.Total
 		case models.SubscriptionCancelled:
 			metrics.OrganizationCancellations++
 		}

@@ -116,9 +116,17 @@ Todos los desarrolladores y agentes deberán:
 ### VI. Modelo comercial
 
 - Priorizar ingresos recurrentes B2B.
-- Ofrecer inicialmente 30 días de prueba gratuita a las empresas.
-- Establecer una tarifa inicial de Gs. 10.000 mensuales por empleado habilitado.
+- Ofrecer 30 días de prueba gratuita a las empresas.
+- Aplicar un modelo comercial híbrido: mínimo mensual de Gs. 150.000 por organización, que incluye hasta 15 colaboradores, más Gs. 10.000 mensuales por cada colaborador adicional.
+- Otorgar 10% de descuento por pago anual anticipado.
+- Proteger las condiciones comerciales contratadas por 12 meses desde la contratación.
 - Permitir configurar tarifas por empresa y programa.
+- Permitir descuentos por volumen y acuerdos comerciales particulares por organización.
+- Mantener gratuita la afiliación de comercios aliados durante el lanzamiento, sin comisiones por canje.
+- Versionar las tarifas con fecha de vigencia y preservar inmutables las facturas y períodos cerrados.
+- Tratar los valores comerciales como configuración inicial, no como constantes inmutables del código.
+- Cobrar por colaboradores activos y habilitados, no por uso efectivo de beneficios.
+- Utilizar importes enteros en guaraníes (PYG), sin punto flotante.
 - No cobrar directamente a los empleados por acceder a los beneficios.
 - No cobrar inicialmente afiliación, mensualidad ni comisiones a los comercios.
 - Cada comercio establece y financia sus propios descuentos.
@@ -295,4 +303,4 @@ Toda excepción deberá documentarse, justificarse y aprobarse.
 
 Los cambios deberán quedar versionados.
 
-**Versión**: 2.0.0 | **Ratificada**: 2026-12-06 | **Última modificación**: 2026-12-06
+**Versión**: 2.1.0 | **Ratificada**: 2026-12-06 | **Última modificación**: 2026-12-12

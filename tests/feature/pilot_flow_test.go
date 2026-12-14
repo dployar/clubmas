@@ -104,8 +104,8 @@ func TestPilotEndToEndFlow(t *testing.T) {
 	if record == nil || record.Status != models.BillingRecordIssued {
 		t.Fatalf("se esperaba un registro emitido: %+v", record)
 	}
-	if record.Amount != billing.InitialPricePerMember {
-		t.Fatalf("importe = %d, se esperaba %d", record.Amount, billing.InitialPricePerMember)
+	if record.Amount != billing.InitialMinimumFee {
+		t.Fatalf("importe = %d, se esperaba el mínimo de %d", record.Amount, billing.InitialMinimumFee)
 	}
 
 	// 5. Registro de la transferencia.

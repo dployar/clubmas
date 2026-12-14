@@ -10,6 +10,11 @@ const (
 	SubscriptionCancelled = "cancelled"
 	// SubscriptionExpired es un estado derivado: nunca se almacena.
 	SubscriptionExpired = "expired"
+
+	// BillingIntervalMonthly factura un período por mes.
+	BillingIntervalMonthly = "monthly"
+	// BillingIntervalAnnual factura un único período de doce meses.
+	BillingIntervalAnnual = "annual"
 )
 
 var subscriptionTransitions = map[string][]string{
@@ -30,6 +35,10 @@ type Subscription struct {
 	AcceptedBy             *int64     `json:"accepted_by"`
 	AcceptedPricePerMember *int64     `json:"accepted_price_per_member"`
 	BillingStartsOn        *time.Time `json:"billing_starts_on"`
+	BillingInterval        string     `json:"billing_interval" db:",default"`
+	ProtectedUntil         *time.Time `json:"protected_until"`
+	TermsSnapshot          *JSON      `json:"terms_snapshot"`
+	AnnualPrepaidAt        *time.Time `json:"annual_prepaid_at"`
 	CutoffDay              int        `json:"cutoff_day"`
 	CreatedAt              time.Time  `json:"created_at"`
 	UpdatedAt              time.Time  `json:"updated_at"`

@@ -14,9 +14,8 @@ import (
 )
 
 const (
-	// InitialPricePerMember es la tarifa inicial en guaraníes.
-	InitialPricePerMember int64 = 10000
-	trialDays                   = 30
+	// trialDays es la duración fija de la prueba gratuita.
+	trialDays = 30
 )
 
 var (
@@ -89,7 +88,14 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 		return err
 	}
 
+	terms, err := Resolve(ctx, subscription.OrganizationID, kind, now)
+	if err != nil {
+		return err
+	}
+
 	billingStart := FirstBillingStart(subscription.CutoffDay, subscription.TrialEndsAt, now)
+	protectedUntil := terms.ProtectsUntil(now)
+	snapshot := terms.Snapshot()
 
 	if err := model.Update(ctx, subscription, db.Values{
 		"status":                    models.SubscriptionActive,
@@ -97,6 +103,8 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 		"accepted_by":               actor.ID,
 		"accepted_price_per_member": price,
 		"billing_starts_on":         billingStart,
+		"terms_snapshot":            snapshot,
+		"protected_until":           protectedUntil,
 	}); err != nil {
 		return err
 	}
@@ -170,42 +178,68 @@ func Cancel(ctx context.Context, subscription *models.Subscription, actor *model
 
 // PricePerMember elige la tarifa vigente más específica para la organización.
 func PricePerMember(ctx context.Context, organizationID int64, programKind string, at time.Time) (int64, error) {
-	plans, err := model.Query[models.PricingPlan]().Get(ctx)
+	terms, err := Resolve(ctx, organizationID, programKind, at)
 	if err != nil {
 		return 0, err
 	}
 
-	best := InitialPricePerMember
-	specificity := 0
-	var bestStart *time.Time
-	for i := range plans {
-		plan := &plans[i]
-		if !plan.IsCurrent(at) {
+	return terms.PricePerMember, nil
+}
+
+// SetBillingInterval cambia el intervalo de facturación de la suscripción.
+func SetBillingInterval(ctx context.Context, subscription *models.Subscription, interval string, actor *models.User, ip string) error {
+	if interval != models.BillingIntervalMonthly && interval != models.BillingIntervalAnnual {
+		return ErrInvalidTransition
+	}
+
+	if err := model.Update(ctx, subscription, db.Values{"billing_interval": interval}); err != nil {
+		return err
+	}
+
+	return audit(ctx, actor, "subscription.billing_interval_changed", subscription.ID, ip)
+}
+
+// RecordAnnualPayment registra el pago anticipado completo del período anual y
+// habilita el descuento. Un pago parcial no llama a esta función.
+func RecordAnnualPayment(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
+	if subscription.BillingInterval != models.BillingIntervalAnnual {
+		return ErrInvalidTransition
+	}
+
+	now := date.Now(ctx)
+	if err := model.Update(ctx, subscription, db.Values{
+		"annual_prepaid_at": now,
+	}); err != nil {
+		return err
+	}
+
+	return audit(ctx, actor, "subscription.annual_prepaid", subscription.ID, ip)
+}
+
+// ExpireTrials suspende las suscripciones cuya prueba terminó sin aceptación.
+func ExpireTrials(ctx context.Context, at time.Time) error {
+	subscriptions, err := model.Query[models.Subscription]().
+		WhereEq("status", models.SubscriptionTrialing).
+		Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	for i := range subscriptions {
+		subscription := &subscriptions[i]
+		if subscription.TrialEndsAt == nil || subscription.TrialEndsAt.After(at) {
 			continue
 		}
-		if plan.OrganizationID != nil && *plan.OrganizationID != organizationID {
-			continue
-		}
-		if plan.BenefitProgramKind != nil && *plan.BenefitProgramKind != programKind {
+		if subscription.CommercialAcceptanceAt != nil {
 			continue
 		}
 
-		score := 1
-		if plan.BenefitProgramKind != nil {
-			score += 2
-		}
-		if plan.OrganizationID != nil {
-			score += 4
-		}
-		newer := plan.StartsAt != nil && (bestStart == nil || plan.StartsAt.After(*bestStart))
-		if score > specificity || (score == specificity && newer) {
-			specificity = score
-			best = plan.PricePerMember
-			bestStart = plan.StartsAt
+		if err := model.Update(ctx, subscription, db.Values{"status": models.SubscriptionSuspended}); err != nil {
+			return err
 		}
 	}
 
-	return best, nil
+	return nil
 }
 
 func audit(ctx context.Context, actor *models.User, action string, subscriptionID int64, ip string) error {

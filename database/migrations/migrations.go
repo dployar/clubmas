@@ -39,4 +39,7 @@ var All = []db.Migration{
 	{Name: "2026_12_12_000001_add_avatar_public_id_columns", Run: addAvatarPublicIDColumns},
 	{Name: "2026_12_12_000004_add_phone_to_users_table", Run: addPhoneToUsersTable},
 	{Name: "2026_12_12_000005_add_amount_charged_to_redemptions_table", Run: addAmountChargedToRedemptionsTable},
+	{Name: "2026_12_12_000006_add_commercial_terms_to_pricing_plans", Run: addCommercialTermsToPricingPlansTable},
+	{Name: "2026_12_12_000007_add_terms_and_annual_prepaid_to_subscriptions", Run: addTermsAndAnnualPrepaidToSubscriptionsTable},
+	{Name: "2026_12_12_000008_add_terms_snapshot_to_billing_records", Run: addTermsSnapshotToBillingRecordsTable},
 }
