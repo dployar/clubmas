@@ -1,6 +1,6 @@
 # Feature Specification: Club Más — Gestionar comercios y beneficios
 
-**Feature Branch**: `003-comercios-beneficios` | **Created**: 2026-12-06 | **Status**: Draft
+**Feature Branch**: `003-comercios-beneficios` | **Created**: 2026-12-06 | **Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-08
 
 **Input**: Historia de usuario 5 de la especificación del producto (`specs/001-clubmas-mvp/spec.md`).
 

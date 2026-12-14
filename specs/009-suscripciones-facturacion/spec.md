@@ -1,6 +1,6 @@
 # Feature Specification: Club Más — Gestionar suscripciones y pagos
 
-**Feature Branch**: `009-suscripciones-facturacion` | **Created**: 2026-12-06 | **Status**: Draft
+**Feature Branch**: `009-suscripciones-facturacion` | **Created**: 2026-12-06 | **Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-11
 
 **Input**: Historia de usuario 7 de la especificación del producto (`specs/001-clubmas-mvp/spec.md`).
 

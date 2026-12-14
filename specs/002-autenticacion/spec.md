@@ -1,6 +1,6 @@
 # Feature Specification: Club Más — Autenticación y cuentas
 
-**Feature Branch**: `002-autenticacion` | **Created**: 2026-12-06 | **Status**: Draft
+**Feature Branch**: `002-autenticacion` | **Created**: 2026-12-06 | **Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-08
 
 **Input**: Historia de usuario 8 de la especificación del producto (`specs/001-clubmas-mvp/spec.md`).
 

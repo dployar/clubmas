@@ -1,6 +1,6 @@
 # Feature Specification: Club Más — Gestionar promociones desde el comercio
 
-**Feature Branch**: `011-promociones-comercio` | **Created**: 2026-12-06 | **Status**: Draft
+**Feature Branch**: `011-promociones-comercio` | **Created**: 2026-12-06 | **Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-11
 
 **Input**: Historia de usuario 10 de la especificación del producto (`specs/001-clubmas-mvp/spec.md`).
 
