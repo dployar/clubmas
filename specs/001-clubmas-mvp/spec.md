@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-06
 
-**Status**: Draft
+**Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-11
 
 **Input**: User description: "Club Más — Product Specification" (especificación de producto del MVP)
 

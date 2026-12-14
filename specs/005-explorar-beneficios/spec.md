@@ -1,6 +1,6 @@
 # Feature Specification: Club Más — Explorar beneficios
 
-**Feature Branch**: `005-explorar-beneficios` | **Created**: 2026-12-06 | **Status**: Draft
+**Feature Branch**: `005-explorar-beneficios` | **Created**: 2026-12-06 | **Status**: Implemented | **Approved by**: mnsh | **Date**: 2026-12-09
 
 **Input**: Historia de usuario 1 de la especificación del producto (`specs/001-clubmas-mvp/spec.md`).
 
