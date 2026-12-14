@@ -6,11 +6,11 @@
     {{head}}
     {{vite "resources/css/app.css"}}
 </head>
-<body class="bg-surface text-text antialiased">
+<body class="bg-surface text-foreground antialiased">
     <header class="border-b bg-surface">
         <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-            <a href="/" class="text-lg font-bold text-brand-light">Nonify</a>
-            <a href="/login" class="text-sm text-brand-light hover:underline">Iniciar sesión</a>
+            <a href="/" class="text-lg font-bold text-primary">nonify<span class="text-brand-pink">.</span></a>
+            <a href="/login" class="text-sm text-primary hover:underline">Iniciar sesión</a>
         </div>
     </header>
 
@@ -22,16 +22,16 @@
                 {{else if .Merchant.LogoPath}}
                 <img src="/storage/{{.Merchant.LogoPath}}" alt="{{.Merchant.Name}}" class="h-16 w-16 rounded object-cover">
                 {{else}}
-                <div class="flex h-16 w-16 items-center justify-center rounded bg-brand/15 text-2xl text-brand-light">{{.Avatar.Initials}}</div>
+                <div class="flex h-16 w-16 items-center justify-center rounded bg-brand-primary/20 text-2xl text-primary">{{.Avatar.Initials}}</div>
                 {{end}}
                 <div>
                     <h1 class="text-2xl font-bold">{{.Merchant.Name}}</h1>
-                    <p class="text-sm text-muted">{{.Merchant.Description}}</p>
+                    <p class="text-sm text-muted-foreground">{{.Merchant.Description}}</p>
                 </div>
             </div>
             <dl class="mt-4 grid gap-2 text-sm sm:grid-cols-2">
-                {{with .Merchant.ContactPhone}}<div><dt class="inline text-muted">Teléfono: </dt><dd class="inline">{{.}}</dd></div>{{end}}
-                {{with .Merchant.ContactEmail}}<div><dt class="inline text-muted">Correo: </dt><dd class="inline">{{.}}</dd></div>{{end}}
+                {{with .Merchant.ContactPhone}}<div><dt class="inline text-muted-foreground">Teléfono: </dt><dd class="inline">{{.}}</dd></div>{{end}}
+                {{with .Merchant.ContactEmail}}<div><dt class="inline text-muted-foreground">Correo: </dt><dd class="inline">{{.}}</dd></div>{{end}}
             </dl>
         </section>
 
@@ -41,8 +41,8 @@
                 {{range .Branches}}
                 <li class="py-3">
                     <p class="font-medium">{{.Name}}</p>
-                    <p class="text-sm text-muted">{{.Address}} · {{.City}}</p>
-                    {{range $day, $hours := .WeeklySchedule}}<p class="text-xs text-muted">{{$day}}: {{$hours}}</p>{{end}}
+                    <p class="text-sm text-muted-foreground">{{.Address}} · {{.City}}</p>
+                    {{range $day, $hours := .WeeklySchedule}}<p class="text-xs text-muted-foreground">{{$day}}: {{$hours}}</p>{{end}}
                 </li>
                 {{end}}
             </ul>
@@ -52,9 +52,9 @@
             <h2 class="text-lg font-semibold">Beneficios disponibles</h2>
             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                 {{range .Benefits}}
-                <a href="/benefits/{{.ID}}" class="rounded border p-4 hover:border-brand-light">
+                <a href="/benefits/{{.ID}}" class="rounded border p-4 hover:border-focus-ring">
                     <p class="font-medium">{{.Title}}</p>
-                    <p class="mt-1 line-clamp-2 text-sm text-muted">{{.Description}}</p>
+                    <p class="mt-1 line-clamp-2 text-sm text-muted-foreground">{{.Description}}</p>
                 </a>
                 {{end}}
             </div>

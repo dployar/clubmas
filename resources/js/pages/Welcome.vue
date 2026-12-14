@@ -3,15 +3,15 @@ import { Link } from '@inertiajs/vue3';
 </script>
 
 <template>
-    <main class="min-h-screen bg-bg py-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-md mx-auto">
             <div class="bg-surface shadow rounded-lg p-6">
-                <h1 class="text-xl font-bold text-brand-light">Nonify</h1>
-                <p class="mt-2 text-muted">
+                <h1 class="text-xl font-bold text-primary">Nonify</h1>
+                <p class="mt-2 text-muted-foreground">
                     Bienvenido a Nonify — beneficios corporativos y fidelización.
                 </p>
                 <nav class="mt-6 space-y-2">
-                    <Link :href="route('login')" class="block w-full text-center bg-brand hover:bg-brand-hover text-on-brand px-4 py-2 rounded">
+                    <Link :href="route('login')" class="block w-full text-center bg-primary hover:bg-primary-hover text-primary-foreground px-4 py-2 rounded">
                         Iniciar sesión
                     </Link>
                 </nav>

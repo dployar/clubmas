@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="64" viewBox="0 0 240 64" role="img" aria-label="nonify">
+  <text x="0" y="49" font-family="'Space Grotesk', Inter, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5" fill="#7047C7">no</text>
+  <text x="69" y="49" font-family="'Space Grotesk', Inter, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5" fill="#60A5FA">ni</text>
+  <text x="121" y="49" font-family="'Space Grotesk', Inter, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.5" fill="#F472B6">fy</text>
+  <circle cx="184" cy="46" r="6.5" fill="#FBBF24"/>
+</svg>

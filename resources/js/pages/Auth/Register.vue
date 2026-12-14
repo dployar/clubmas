@@ -31,7 +31,8 @@ function submit() {
 <template>
     <main class="cm-auth">
         <aside class="cm-auth-aside">
-            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" /></Link>
+            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" signature /></Link>
+            <p class="text-sm font-medium text-muted-foreground">Conectá. Compartí. Fidelizá.</p>
 
             <div>
                 <h1 class="cm-auth-title">Sumate al club de tu empresa.</h1>

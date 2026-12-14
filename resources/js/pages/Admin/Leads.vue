@@ -83,7 +83,7 @@ defineOptions({ layout: PortalLayout });
                         <span :class="['cm-badge', statusBadges[lead.status] || 'cm-badge-neutral']">
                             {{ statusLabels[lead.status] || lead.status }}
                         </span>
-                        <div v-if="lead.rejection_reason" class="cm-muted" style="color: #F87171">{{ lead.rejection_reason }}</div>
+                        <div v-if="lead.rejection_reason" class="cm-muted" style="color: var(--color-danger)">{{ lead.rejection_reason }}</div>
                     </td>
                     <td style="text-align: right">
                         <template v-if="lead.status === 'new'">

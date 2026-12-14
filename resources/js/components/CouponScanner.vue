@@ -115,7 +115,7 @@ defineExpose({ start, stop });
         <video v-show="scanning" ref="video" class="w-full rounded-xl bg-black" playsinline muted />
         <canvas ref="canvas" class="hidden" />
 
-        <p v-if="message" class="text-sm text-[#FBBF24]">{{ message }}</p>
-        <p v-else class="text-sm text-[#A1A1AA]">Apuntá la cámara al QR del empleado o ingresá el código manualmente.</p>
+        <p v-if="message" class="text-sm text-warning">{{ message }}</p>
+        <p v-else class="text-sm text-muted-foreground">Apuntá la cámara al QR del empleado o ingresá el código manualmente.</p>
     </section>
 </template>

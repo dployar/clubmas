@@ -1,40 +1,66 @@
 <script setup lang="ts">
 withDefaults(
     defineProps<{
-        subtitle?: string;
+        variant?: 'main' | 'multicolor' | 'mono' | 'negative' | 'isotype';
         size?: 'sm' | 'md' | 'lg';
+        signature?: boolean;
+        slogan?: boolean;
+        subtitle?: string;
     }>(),
     {
-        subtitle: '',
+        variant: 'main',
         size: 'md',
+        signature: false,
+        slogan: false,
+        subtitle: '',
     },
 );
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-2 font-display font-bold tracking-tight text-text">
+    <span class="inline-flex items-center gap-2 font-display font-bold tracking-tight">
         <span
+            v-if="variant === 'isotype'"
             aria-hidden="true"
-            class="inline-flex items-center justify-center rounded-lg bg-brand"
+            class="relative inline-flex items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
             :class="{
-                'h-6 w-6 text-sm': size === 'sm',
-                'h-8 w-8 text-base': size === 'md',
-                'h-10 w-10 text-lg': size === 'lg',
+                'h-7 w-7 text-base': size === 'sm',
+                'h-9 w-9 text-xl': size === 'md',
+                'h-12 w-12 text-2xl': size === 'lg',
             }"
         >
-            <span class="block rounded-full bg-on-brand" :class="{
-                'h-2 w-2': size === 'sm',
-                'h-2.5 w-2.5': size === 'md',
-                'h-3 w-3': size === 'lg',
-            }"></span>
+            n
+            <span class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brand-pink"></span>
         </span>
-        <span class="inline-flex flex-col leading-tight">
-            <span :class="{
-                'text-base': size === 'sm',
-                'text-xl': size === 'md',
-                'text-2xl': size === 'lg',
-            }">Nonify</span>
-            <span v-if="subtitle" class="font-sans text-xs font-medium text-muted">{{ subtitle }}</span>
+
+        <span v-else class="inline-flex flex-col leading-none">
+            <span
+                :class="[
+                    {
+                        'text-base': size === 'sm',
+                        'text-xl': size === 'md',
+                        'text-3xl': size === 'lg',
+                    },
+                    variant === 'negative' ? 'text-primary-foreground' : '',
+                ]"
+            >
+                <template v-if="variant === 'multicolor'">
+                    <span class="text-primary">no</span><span class="text-brand-blue">ni</span><span class="text-brand-pink">fy</span><span class="text-brand-amber">.</span>
+                </template>
+                <template v-else>
+                    nonify<span :class="variant === 'negative' ? 'text-primary-foreground' : 'text-brand-pink'">.</span>
+                </template>
+            </span>
+            <span
+                v-if="signature"
+                class="mt-1 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
+                :class="variant === 'negative' ? 'text-primary-foreground/80' : 'text-muted-foreground'"
+            >
+                by dployar
+            </span>
+            <span v-if="subtitle" class="mt-1 font-sans text-xs font-medium text-muted-foreground">
+                {{ subtitle }}
+            </span>
         </span>
     </span>
 </template>

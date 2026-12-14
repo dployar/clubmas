@@ -45,60 +45,60 @@ defineOptions({ layout: PortalLayout });
                 <div class="flex items-center gap-3">
                     <Avatar :avatar="avatar" size="md" decorative />
                     <div>
-                    <h1 class="text-2xl font-bold text-brand-light">{{ organization.trade_name }}</h1>
-                    <p class="text-sm text-muted">Panel de la institución · {{ statusLabel[organization.status] || organization.status }}</p>
+                    <h1 class="text-2xl font-bold text-primary">{{ organization.trade_name }}</h1>
+                    <p class="text-sm text-muted-foreground">Panel de la institución · {{ statusLabel[organization.status] || organization.status }}</p>
                     </div>
                 </div>
                 <nav class="flex flex-wrap gap-2 text-sm">
-                    <Link href="/organization/members" class="rounded bg-surface px-3 py-2 shadow hover:bg-brand/10">Beneficiarios</Link>
-                    <Link href="/organization/invitations" class="rounded bg-surface px-3 py-2 shadow hover:bg-brand/10">Invitaciones</Link>
-                    <Link href="/organization/enrollment-requests" class="rounded bg-surface px-3 py-2 shadow hover:bg-brand/10">Solicitudes</Link>
-                    <Link href="/organization/subscription" class="rounded bg-surface px-3 py-2 shadow hover:bg-brand/10">Suscripción</Link>
+                    <Link href="/organization/members" class="rounded bg-surface px-3 py-2 shadow hover:bg-connect-surface hover:text-connect">Beneficiarios</Link>
+                    <Link href="/organization/invitations" class="rounded bg-surface px-3 py-2 shadow hover:bg-identity-surface hover:text-identity">Invitaciones</Link>
+                    <Link href="/organization/enrollment-requests" class="rounded bg-surface px-3 py-2 shadow hover:bg-primary/10">Solicitudes</Link>
+                    <Link href="/organization/subscription" class="rounded bg-surface px-3 py-2 shadow hover:bg-benefits-surface hover:text-benefits">Suscripción</Link>
                     <LogoutButton />
                 </nav>
             </header>
 
             <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Membresías</p>
-                    <p class="mt-2 text-3xl font-bold text-text">{{ members }}</p>
+                    <p class="text-sm text-muted-foreground">Membresías</p>
+                    <p class="mt-2 text-3xl font-bold text-foreground">{{ members }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Activas</p>
-                    <p class="mt-2 text-3xl font-bold text-brand-light">{{ activeMembers }}</p>
+                    <p class="text-sm text-muted-foreground">Activas</p>
+                    <p class="mt-2 text-3xl font-bold text-primary">{{ activeMembers }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Solicitudes pendientes</p>
+                    <p class="text-sm text-muted-foreground">Solicitudes pendientes</p>
                     <p class="mt-2 text-3xl font-bold text-warning">{{ pendingRequests }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Invitaciones emitidas</p>
-                    <p class="mt-2 text-3xl font-bold text-text">{{ pendingInvitations }}</p>
+                    <p class="text-sm text-muted-foreground">Invitaciones emitidas</p>
+                    <p class="mt-2 text-3xl font-bold text-foreground">{{ pendingInvitations }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Cupones utilizados</p>
-                    <p class="mt-2 text-3xl font-bold text-text">{{ usedCoupons }}</p>
+                    <p class="text-sm text-muted-foreground">Cupones utilizados</p>
+                    <p class="mt-2 text-3xl font-bold text-foreground">{{ usedCoupons }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Ahorro total verificable</p>
-                    <p class="mt-2 text-3xl font-bold text-brand-light">Gs. {{ savings.toLocaleString('es-PY') }}</p>
+                    <p class="text-sm text-muted-foreground">Ahorro total verificable</p>
+                    <p class="mt-2 text-3xl font-bold text-primary">Gs. {{ savings.toLocaleString('es-PY') }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Estado de suscripción</p>
-                    <p class="mt-2 text-xl font-bold text-text">{{ subscriptionStatus }}</p>
+                    <p class="text-sm text-muted-foreground">Estado de suscripción</p>
+                    <p class="mt-2 text-xl font-bold text-foreground">{{ subscriptionStatus }}</p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
-                    <p class="text-sm text-muted">Próxima facturación</p>
-                    <p class="mt-2 text-xl font-bold text-text">{{ new Date(nextBillingDate).toLocaleDateString('es-PY') }}</p>
+                    <p class="text-sm text-muted-foreground">Próxima facturación</p>
+                    <p class="mt-2 text-xl font-bold text-foreground">{{ new Date(nextBillingDate).toLocaleDateString('es-PY') }}</p>
                 </article>
             </section>
 
             <section class="rounded-lg bg-surface p-6 shadow">
-                <h2 class="text-lg font-semibold text-text">Enlace de afiliación</h2>
-                <p class="mt-1 text-sm text-muted">
+                <h2 class="text-lg font-semibold text-foreground">Enlace de afiliación</h2>
+                <p class="mt-1 text-sm text-muted-foreground">
                     Compartí este enlace con las personas que quieran sumarse. La solicitud queda pendiente de tu aprobación.
                 </p>
-                <code class="mt-3 block overflow-x-auto rounded bg-border px-3 py-2 text-sm text-text">
+                <code class="mt-3 block overflow-x-auto rounded bg-surface-elevated px-3 py-2 text-sm text-foreground">
                     /enroll/{{ organization.enrollment_token }}
                 </code>
             </section>

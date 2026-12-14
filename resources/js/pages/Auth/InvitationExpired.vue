@@ -25,7 +25,7 @@ const titles: Record<string, string> = {
             </p>
 
             <Link href="/login" class="cm-btn mt-6 w-full justify-center">Ir a iniciar sesión</Link>
-            <Link href="/" class="mt-4 inline-block text-sm text-[#A1A1AA] underline">Volver al inicio</Link>
+            <Link href="/" class="mt-4 inline-block text-sm text-muted-foreground underline">Volver al inicio</Link>
         </div>
     </main>
 </template>

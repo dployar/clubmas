@@ -43,10 +43,10 @@ defineOptions({ layout: PortalLayout });
         <div class="mx-auto max-w-5xl space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-bold text-brand-light">Vista previa de importación</h1>
-                    <p class="text-sm text-muted">{{ organization.trade_name }}</p>
+                    <h1 class="text-2xl font-bold text-primary">Vista previa de importación</h1>
+                    <p class="text-sm text-muted-foreground">{{ organization.trade_name }}</p>
                 </div>
-                <Link href="/organization/members/import" class="text-sm text-brand-light hover:underline">Subir otro archivo</Link>
+                <Link href="/organization/members/import" class="text-sm text-primary hover:underline">Subir otro archivo</Link>
             </div>
 
             <section v-if="preview.file_errors?.length" class="rounded-lg bg-danger/10 p-6 text-danger">
@@ -58,13 +58,13 @@ defineOptions({ layout: PortalLayout });
 
             <template v-else>
                 <section class="grid gap-4 sm:grid-cols-2">
-                    <article class="rounded-lg bg-surface p-5 shadow"><p class="text-sm text-muted">Filas válidas</p><p class="mt-2 text-3xl font-bold text-brand-light">{{ preview.valid_rows }}</p></article>
-                    <article class="rounded-lg bg-surface p-5 shadow"><p class="text-sm text-muted">Filas con errores</p><p class="mt-2 text-3xl font-bold text-danger">{{ preview.invalid_rows }}</p></article>
+                    <article class="rounded-lg bg-surface p-5 shadow"><p class="text-sm text-muted-foreground">Filas válidas</p><p class="mt-2 text-3xl font-bold text-primary">{{ preview.valid_rows }}</p></article>
+                    <article class="rounded-lg bg-surface p-5 shadow"><p class="text-sm text-muted-foreground">Filas con errores</p><p class="mt-2 text-3xl font-bold text-danger">{{ preview.invalid_rows }}</p></article>
                 </section>
 
                 <div class="overflow-hidden rounded-lg bg-surface shadow">
                     <table class="min-w-full divide-y divide-border text-sm">
-                        <thead class="bg-surface text-left text-muted">
+                        <thead class="bg-surface text-left text-muted-foreground">
                             <tr><th class="px-4 py-3">Fila</th><th class="px-4 py-3">Correo</th><th class="px-4 py-3">Nombre</th><th class="px-4 py-3">Estado</th></tr>
                         </thead>
                         <tbody class="divide-y divide-border">
@@ -73,19 +73,19 @@ defineOptions({ layout: PortalLayout });
                                 <td class="px-4 py-3">{{ row.email }}</td>
                                 <td class="px-4 py-3">{{ row.name }}</td>
                                 <td class="px-4 py-3">
-                                    <span v-if="row.valid" class="text-brand-light">Válida</span>
+                                    <span v-if="row.valid" class="text-primary">Válida</span>
                                     <ul v-else class="list-disc pl-4 text-danger">
                                         <li v-for="error in row.errors" :key="error">{{ errorLabels[error] || error }}</li>
                                     </ul>
                                 </td>
                             </tr>
-                            <tr v-if="!preview.rows?.length"><td colspan="4" class="px-4 py-8 text-center text-muted">No hay filas de datos.</td></tr>
+                            <tr v-if="!preview.rows?.length"><td colspan="4" class="px-4 py-8 text-center text-muted-foreground">No hay filas de datos.</td></tr>
                         </tbody>
                     </table>
                 </div>
 
                 <button v-if="preview.valid_rows > 0" type="button"
-                    class="rounded bg-brand px-5 py-3 font-medium text-on-brand hover:bg-brand-hover" @click="confirm">
+                    class="rounded bg-primary px-5 py-3 font-medium text-primary-foreground hover:bg-primary-hover" @click="confirm">
                     Confirmar importación de {{ preview.valid_rows }} fila(s)
                 </button>
             </template>
