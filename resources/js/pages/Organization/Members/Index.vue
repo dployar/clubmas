@@ -40,28 +40,28 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl mx-auto space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h1 class="text-2xl font-bold text-green-800">Beneficiarios</h1>
-                    <p class="text-sm text-gray-600">{{ organization.trade_name }}</p>
+                    <h1 class="text-2xl font-bold text-brand-light">Beneficiarios</h1>
+                    <p class="text-sm text-muted">{{ organization.trade_name }}</p>
                 </div>
-                <a href="/organization/invitations/create" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">
+                <a href="/organization/invitations/create" class="rounded bg-brand px-4 py-2 text-on-brand hover:bg-brand-hover">
                     Invitar beneficiario
                 </a>
-                <a href="/organization/members/import" class="rounded border border-green-800 px-4 py-2 text-green-800 hover:bg-green-50">
+                <a href="/organization/members/import" class="rounded border border-brand px-4 py-2 text-brand-light hover:bg-brand/10">
                     Importar
                 </a>
-                <a href="/organization/members/export" class="rounded border px-4 py-2 text-gray-700 hover:border-green-700">
+                <a href="/organization/members/export" class="rounded border px-4 py-2 text-text hover:border-brand">
                     Exportar CSV
                 </a>
             </div>
 
-            <form class="flex flex-wrap gap-2 rounded-lg bg-white p-4 shadow" @submit.prevent="filter">
+            <form class="flex flex-wrap gap-2 rounded-lg bg-surface p-4 shadow" @submit.prevent="filter">
                 <input v-model="search" type="search" placeholder="Buscar por correo"
-                    class="min-w-52 flex-1 rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                <select v-model="status" class="rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                    class="min-w-52 flex-1 rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
+                <select v-model="status" class="rounded border-border-strong focus:border-brand-light focus:ring-brand-light">
                     <option value="">Todos los estados</option>
                     <option value="pending">Pendiente</option>
                     <option value="active">Activa</option>
@@ -69,12 +69,12 @@ defineOptions({ layout: PortalLayout });
                     <option value="deactivated">Desactivada</option>
                     <option value="expired">Vencida</option>
                 </select>
-                <button type="submit" class="rounded bg-green-800 px-4 py-2 text-white hover:bg-green-700">Filtrar</button>
+                <button type="submit" class="rounded bg-brand px-4 py-2 text-on-brand hover:bg-brand-hover">Filtrar</button>
             </form>
 
-            <div class="overflow-hidden rounded-lg bg-white shadow">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-gray-600">
+            <div class="overflow-hidden rounded-lg bg-surface shadow">
+                <table class="min-w-full divide-y divide-border text-sm">
+                    <thead class="bg-surface text-left text-muted">
                         <tr>
                             <th class="px-4 py-3">Beneficiario</th>
                             <th class="px-4 py-3">Estado</th>
@@ -82,37 +82,37 @@ defineOptions({ layout: PortalLayout });
                             <th class="px-4 py-3 text-right">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-border">
                         <tr v-for="member in members" :key="member.id">
                             <td class="px-4 py-3">
-                                <p class="font-medium text-gray-900">{{ member.user?.name || member.email }}</p>
-                                <p class="text-gray-500">{{ member.email }}</p>
+                                <p class="font-medium text-text">{{ member.user?.name || member.email }}</p>
+                                <p class="text-muted">{{ member.email }}</p>
                             </td>
                             <td class="px-4 py-3">
-                                <span :class="member.status === 'active' ? 'text-green-700' : 'text-gray-600'">
+                                <span :class="member.status === 'active' ? 'text-brand-light' : 'text-muted'">
                                     {{ statusLabels[member.status] || member.status }}
                                 </span>
                             </td>
-                            <td class="px-4 py-3 text-gray-600">
+                            <td class="px-4 py-3 text-muted">
                                 {{ member.activated_at ? new Date(member.activated_at).toLocaleDateString('es-PY') : '—' }}
                             </td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button v-if="member.status !== 'active'" type="button"
-                                    class="rounded bg-green-800 px-3 py-1 text-white hover:bg-green-700" @click="act(member.id, 'activar')">
+                                    class="rounded bg-brand px-3 py-1 text-on-brand hover:bg-brand-hover" @click="act(member.id, 'activar')">
                                     Activar
                                 </button>
                                 <button v-if="member.status === 'active'" type="button"
-                                    class="rounded bg-amber-600 px-3 py-1 text-white hover:bg-amber-500" @click="act(member.id, 'suspender')">
+                                    class="rounded bg-warning px-3 py-1 text-on-brand hover:bg-[#f59e0b]" @click="act(member.id, 'suspender')">
                                     Suspender
                                 </button>
                                 <button v-if="member.status !== 'deactivated'" type="button"
-                                    class="rounded bg-gray-700 px-3 py-1 text-white hover:bg-gray-600" @click="act(member.id, 'desactivar')">
+                                    class="rounded bg-border-strong px-3 py-1 text-on-brand hover:bg-muted" @click="act(member.id, 'desactivar')">
                                     Desactivar
                                 </button>
                             </td>
                         </tr>
                         <tr v-if="members.length === 0">
-                            <td colspan="4" class="px-4 py-8 text-center text-gray-500">No hay beneficiarios que coincidan.</td>
+                            <td colspan="4" class="px-4 py-8 text-center text-muted">No hay beneficiarios que coincidan.</td>
                         </tr>
                     </tbody>
                 </table>

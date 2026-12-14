@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandWordmark from '../components/BrandWordmark.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 
@@ -94,8 +95,7 @@ function signOut(): void {
     <div v-if="portal" class="cm-shell">
         <aside class="cm-sidebar">
             <Link :href="portal.items[0]?.href ?? '/'" class="cm-brand">
-                Club Más
-                <div class="cm-brand-sub">{{ portal.label }}</div>
+                <BrandWordmark :subtitle="portal.label" />
             </Link>
 
             <nav class="cm-nav" aria-label="Navegación principal">

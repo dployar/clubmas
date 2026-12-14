@@ -46,8 +46,8 @@ const statusClasses: Record<string, string> = {
                     :class="[
                         'whitespace-nowrap rounded-full border-[1.5px] px-[18px] py-[9px] text-sm font-medium',
                         filter === tab.value
-                            ? 'border-[#101828] bg-[#101828] text-white'
-                            : 'border-[#D0D5DD] bg-white text-[#101828] hover:border-[#101828]',
+                            ? 'border-brand bg-brand text-on-brand'
+                            : 'border-[#A1A1AA] bg-surface text-text hover:border-brand-light',
                     ]">
                     {{ tab.label }}
                 </Link>
@@ -58,24 +58,24 @@ const statusClasses: Record<string, string> = {
 
             <div v-if="coupons.length" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Link v-for="coupon in coupons" :key="coupon.id" :href="`/app/coupons/${coupon.id}`"
-                    class="flex flex-col gap-2.5 rounded-2xl bg-white px-[22px] py-5 shadow-[0_1px_3px_#1018281a] transition hover:shadow-md">
+                    class="flex flex-col gap-2.5 rounded-2xl bg-surface px-[22px] py-5 shadow-[0_1px_3px_#00000066] transition hover:shadow-md">
                     <div class="flex items-center justify-between gap-2">
                         <b class="text-[17px]">{{ coupon.benefit?.title || 'Cupón' }}</b>
                         <span :class="['cm-badge', statusClasses[coupon.status] || 'cm-badge-neutral']">
                             {{ statusLabels[coupon.status] || coupon.status }}
                         </span>
                     </div>
-                    <p class="text-sm text-[#475467]">{{ coupon.benefit?.merchant?.name }}</p>
-                    <p class="text-sm text-[#475467]">Vence: {{ formatAsuncionDate(coupon.expires_at) }}</p>
+                    <p class="text-sm text-[#A1A1AA]">{{ coupon.benefit?.merchant?.name }}</p>
+                    <p class="text-sm text-[#A1A1AA]">Vence: {{ formatAsuncionDate(coupon.expires_at) }}</p>
                     <div v-if="coupon.status === 'generated'" class="mt-1">
                         <span class="cm-btn cm-btn-sm">Ver código</span>
                     </div>
                 </Link>
             </div>
-            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-white px-6 py-8 text-center shadow-[0_1px_3px_#1018281a]">
-                <span class="h-9 w-9 rounded-full border-2 border-[#98A2B3]"></span>
+            <div v-else class="flex flex-col items-center gap-2 rounded-2xl bg-surface px-6 py-8 text-center shadow-[0_1px_3px_#00000066]">
+                <span class="h-9 w-9 rounded-full border-2 border-[#A1A1AA]"></span>
                 <b class="text-base">No hay cupones</b>
-                <span class="text-sm text-[#475467]">Generá un cupón desde el catálogo de beneficios.</span>
+                <span class="text-sm text-[#A1A1AA]">Generá un cupón desde el catálogo de beneficios.</span>
             </div>
         </div>
     </BeneficiaryLayout>

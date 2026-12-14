@@ -11,7 +11,7 @@ type MerchantOnboarding struct {
 
 func (m MerchantOnboarding) Build() mail.Message {
 	return mail.Message{
-		Subject: "Tu comercio se sumó a Club Más",
+		Subject: "Tu comercio se sumó a Nonify",
 		View:    "mails.merchant-onboarding",
 		Data:    m,
 	}

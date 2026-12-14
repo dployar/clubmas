@@ -20,12 +20,12 @@ const titles: Record<string, string> = {
                 {{
                     reason === 'accepted'
                         ? 'La cuenta ya existe. Iniciá sesión con tu correo y contraseña.'
-                        : 'Pedile a la empresa que te invitó que reenvíe la invitación desde su panel de Club Más.'
+                        : 'Pedile a la empresa que te invitó que reenvíe la invitación desde su panel de Nonify.'
                 }}
             </p>
 
             <Link href="/login" class="cm-btn mt-6 w-full justify-center">Ir a iniciar sesión</Link>
-            <Link href="/" class="mt-4 inline-block text-sm text-[#475467] underline">Volver al inicio</Link>
+            <Link href="/" class="mt-4 inline-block text-sm text-[#A1A1AA] underline">Volver al inicio</Link>
         </div>
     </main>
 </template>

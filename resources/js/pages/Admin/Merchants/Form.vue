@@ -38,72 +38,72 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-2xl mx-auto bg-white shadow rounded-lg p-6">
-            <h1 class="text-xl font-bold text-green-800">
+    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mx-auto bg-surface shadow rounded-lg p-6">
+            <h1 class="text-xl font-bold text-brand-light">
                 {{ merchant ? 'Editar comercio' : 'Nuevo comercio' }}
             </h1>
 
             <form class="mt-6 space-y-4" @submit.prevent="submit">
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700">Nombre</label>
+                    <label for="name" class="block text-sm font-medium text-text">Nombre</label>
                     <input id="name" v-model="form.name" type="text" required
-                        class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                    <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
+                        class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
+                    <p v-if="form.errors.name" class="mt-1 text-sm text-danger">{{ form.errors.name }}</p>
                 </div>
 
                 <div>
-                    <label for="slug" class="block text-sm font-medium text-gray-700">Slug</label>
+                    <label for="slug" class="block text-sm font-medium text-text">Slug</label>
                     <input id="slug" v-model="form.slug" type="text" required
-                        class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                    <p v-if="form.errors.slug" class="mt-1 text-sm text-red-600">{{ form.errors.slug }}</p>
+                        class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
+                    <p v-if="form.errors.slug" class="mt-1 text-sm text-danger">{{ form.errors.slug }}</p>
                 </div>
 
                 <div>
-                    <label for="description" class="block text-sm font-medium text-gray-700">Descripción</label>
+                    <label for="description" class="block text-sm font-medium text-text">Descripción</label>
                     <textarea id="description" v-model="form.description" rows="3" required
-                        class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                    <p v-if="form.errors.description" class="mt-1 text-sm text-red-600">{{ form.errors.description }}</p>
+                        class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
+                    <p v-if="form.errors.description" class="mt-1 text-sm text-danger">{{ form.errors.description }}</p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="contact_phone" class="block text-sm font-medium text-gray-700">Teléfono</label>
+                        <label for="contact_phone" class="block text-sm font-medium text-text">Teléfono</label>
                         <input id="contact_phone" v-model="form.contact_phone" type="text"
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
+                            class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
                     </div>
                     <div>
-                        <label for="contact_email" class="block text-sm font-medium text-gray-700">Correo de contacto</label>
+                        <label for="contact_email" class="block text-sm font-medium text-text">Correo de contacto</label>
                         <input id="contact_email" v-model="form.contact_email" type="email"
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700" />
-                        <p v-if="form.errors.contact_email" class="mt-1 text-sm text-red-600">{{ form.errors.contact_email }}</p>
+                            class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light" />
+                        <p v-if="form.errors.contact_email" class="mt-1 text-sm text-danger">{{ form.errors.contact_email }}</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="status" class="block text-sm font-medium text-gray-700">Estado</label>
+                        <label for="status" class="block text-sm font-medium text-text">Estado</label>
                         <select id="status" v-model="form.status"
-                            class="mt-1 block w-full rounded border-gray-300 focus:border-green-700 focus:ring-green-700">
+                            class="mt-1 block w-full rounded border-border-strong focus:border-brand-light focus:ring-brand-light">
                             <option value="active">Activo</option>
                             <option value="inactive">Inactivo</option>
                         </select>
                     </div>
                     <div>
-                        <label for="logo" class="block text-sm font-medium text-gray-700">Logotipo</label>
+                        <label for="logo" class="block text-sm font-medium text-text">Logotipo</label>
                         <input id="logo" type="file" accept="image/*"
-                            class="mt-1 block w-full text-sm text-gray-600"
+                            class="mt-1 block w-full text-sm text-muted"
                             @change="(event) => (form.logo = (event.target as HTMLInputElement).files?.[0] ?? null)" />
-                        <p v-if="form.errors.logo" class="mt-1 text-sm text-red-600">{{ form.errors.logo }}</p>
+                        <p v-if="form.errors.logo" class="mt-1 text-sm text-danger">{{ form.errors.logo }}</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3">
                     <button type="submit" :disabled="form.processing"
-                        class="bg-green-800 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded">
+                        class="bg-brand hover:bg-brand-hover disabled:opacity-50 text-on-brand px-4 py-2 rounded">
                         Guardar
                     </button>
-                    <Link href="/admin/merchants" class="text-sm text-gray-600 hover:underline">Cancelar</Link>
+                    <Link href="/admin/merchants" class="text-sm text-muted hover:underline">Cancelar</Link>
                 </div>
             </form>
         </div>

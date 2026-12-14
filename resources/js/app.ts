@@ -6,7 +6,7 @@ import FlashHost from './components/FlashHost.vue';
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#1a7a3d',
+        color: '#10B981',
     },
     resolve: (name) => {
         const pages = import.meta.glob<{ default: DefineComponent }>('./pages/**/*.vue');

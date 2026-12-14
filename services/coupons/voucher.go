@@ -48,7 +48,7 @@ func VoucherPDF(ctx context.Context, voucher Voucher) ([]byte, error) {
 		pdf.MultiCell(0, 5, text, "", "L", false)
 	}
 
-	line("Club Mas", 16, "B")
+	line("Nonify", 16, "B")
 	line("Voucher de beneficio", 9, "")
 
 	if voucher.Status != "" && voucher.Status != models.CouponGenerated {

@@ -43,13 +43,13 @@ defineOptions({ layout: PortalLayout });
 </script>
 
 <template>
-    <main class="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
+    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
         <div class="max-w-5xl mx-auto space-y-4">
-            <h1 class="text-2xl font-bold text-green-800">Revisión de beneficios</h1>
+            <h1 class="text-2xl font-bold text-brand-light">Revisión de beneficios</h1>
 
-            <div class="bg-white shadow rounded-lg overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-gray-600">
+            <div class="bg-surface shadow rounded-lg overflow-hidden">
+                <table class="min-w-full divide-y divide-border text-sm">
+                    <thead class="bg-surface text-left text-muted">
                         <tr>
                             <th class="px-4 py-3">Beneficio</th>
                             <th class="px-4 py-3">Precio habitual</th>
@@ -58,36 +58,36 @@ defineOptions({ layout: PortalLayout });
                             <th class="px-4 py-3">Acciones</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <tbody class="divide-y divide-border">
                         <tr v-for="item in benefits" :key="item.id">
                             <td class="px-4 py-3">
-                                <p class="font-medium text-gray-900">{{ item.title }}</p>
-                                <p class="text-xs text-gray-500">{{ item.description }}</p>
+                                <p class="font-medium text-text">{{ item.title }}</p>
+                                <p class="text-xs text-muted">{{ item.description }}</p>
                             </td>
-                            <td class="px-4 py-3 text-gray-600">{{ formatGs(item.regular_price) }}</td>
-                            <td class="px-4 py-3 text-gray-600">{{ item.discount_value ?? '—' }}</td>
+                            <td class="px-4 py-3 text-muted">{{ formatGs(item.regular_price) }}</td>
+                            <td class="px-4 py-3 text-muted">{{ item.discount_value ?? '—' }}</td>
                             <td class="px-4 py-3">{{ labels[item.status] ?? item.status }}</td>
                             <td class="px-4 py-3 space-x-2">
                                 <button v-if="item.status === 'pending_approval'" type="button"
-                                    class="text-green-700 hover:underline" @click="act(item, 'aprobar')">
+                                    class="text-brand-light hover:underline" @click="act(item, 'aprobar')">
                                     Aprobar
                                 </button>
                                 <button v-if="item.status === 'pending_approval'" type="button"
-                                    class="text-red-600 hover:underline" @click="act(item, 'rechazar')">
+                                    class="text-danger hover:underline" @click="act(item, 'rechazar')">
                                     Rechazar
                                 </button>
                                 <button v-if="item.status === 'published'" type="button"
-                                    class="text-amber-700 hover:underline" @click="act(item, 'suspender')">
+                                    class="text-warning hover:underline" @click="act(item, 'suspender')">
                                     Suspender
                                 </button>
                                 <button v-if="item.status === 'suspended'" type="button"
-                                    class="text-green-700 hover:underline" @click="act(item, 'reactivar')">
+                                    class="text-brand-light hover:underline" @click="act(item, 'reactivar')">
                                     Reactivar
                                 </button>
                             </td>
                         </tr>
                         <tr v-if="benefits.length === 0">
-                            <td colspan="5" class="px-4 py-8 text-center text-gray-500">No hay beneficios.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted">No hay beneficios.</td>
                         </tr>
                     </tbody>
                 </table>

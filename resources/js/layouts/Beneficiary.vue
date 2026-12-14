@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandWordmark from '../components/BrandWordmark.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import Avatar from '../components/Avatar.vue';
@@ -35,8 +36,7 @@ function signOut(): void {
     <div class="cm-shell">
         <aside class="cm-sidebar" style="display: none" id="beneficiary-sidebar">
             <Link href="/app" class="cm-brand">
-                Club Más
-                <div class="cm-brand-sub">Beneficiario</div>
+                <BrandWordmark subtitle="Beneficiario" />
             </Link>
             <nav class="cm-nav" aria-label="Navegación principal">
                 <Link v-for="link in links" :key="link.href" :href="link.href" class="cm-nav-item"
@@ -57,12 +57,12 @@ function signOut(): void {
             <slot />
         </main>
 
-        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#EAECF0] bg-white md:hidden" aria-label="Navegación principal">
+        <nav class="fixed inset-x-0 bottom-0 z-20 border-t border-[#27272A] bg-surface md:hidden" aria-label="Navegación principal">
             <div class="grid grid-cols-5">
                 <Link v-for="link in links" :key="link.href" :href="link.href"
                     :aria-current="isActive(link.href) ? 'page' : undefined"
-                    :class="['flex flex-col items-center gap-1 py-2 text-xs', isActive(link.href) ? 'font-semibold text-[#101828]' : 'text-[#475467]']">
-                    <span class="text-lg leading-none" :style="isActive(link.href) ? { color: '#FF8A6B' } : undefined">{{ link.icon }}</span>
+                    :class="['flex flex-col items-center gap-1 py-2 text-xs', isActive(link.href) ? 'font-semibold text-text' : 'text-[#A1A1AA]']">
+                    <span class="text-lg leading-none" :style="isActive(link.href) ? { color: '#10B981' } : undefined">{{ link.icon }}</span>
                     {{ link.label }}
                 </Link>
             </div>

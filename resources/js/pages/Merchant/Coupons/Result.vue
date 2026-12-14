@@ -49,21 +49,21 @@ defineOptions({ layout: PortalLayout });
 
 <template>
     <div class="flex flex-col gap-6 pb-24 lg:pb-0">
-        <Link href="/merchant/coupons" class="text-sm font-semibold text-[#9A3412]">← Validar otro cupón</Link>
+        <Link href="/merchant/coupons" class="text-sm font-semibold text-[#FBBF24]">← Validar otro cupón</Link>
 
-        <section v-if="redeemed" class="cm-card cm-card-body border-l-4 border-[#067647]">
+        <section v-if="redeemed" class="cm-card cm-card-body border-l-4 border-[#34D399]">
             <h1 class="cm-title-sm">Canje confirmado</h1>
-            <p class="mt-1 text-sm text-[#475467]">El cupón quedó utilizado de forma permanente.</p>
+            <p class="mt-1 text-sm text-[#A1A1AA]">El cupón quedó utilizado de forma permanente.</p>
         </section>
 
-        <section v-else-if="result.valid" class="cm-card cm-card-body border-l-4 border-[#FF8A6B]">
+        <section v-else-if="result.valid" class="cm-card cm-card-body border-l-4 border-[#10B981]">
             <h1 class="cm-title-sm">Cupón válido</h1>
-            <p class="mt-1 text-sm text-[#475467]">Revisá los datos del empleado y confirmá la entrega.</p>
+            <p class="mt-1 text-sm text-[#A1A1AA]">Revisá los datos del empleado y confirmá la entrega.</p>
         </section>
 
-        <section v-else class="cm-card cm-card-body border-l-4 border-[#B42318]">
-            <h1 class="cm-title-sm text-[#B42318]">Cupón no válido</h1>
-            <p class="mt-1 text-sm text-[#475467]">{{ reasonLabels[result.reason || ''] || 'No se pudo validar el cupón.' }}</p>
+        <section v-else class="cm-card cm-card-body border-l-4 border-[#F87171]">
+            <h1 class="cm-title-sm text-[#F87171]">Cupón no válido</h1>
+            <p class="mt-1 text-sm text-[#A1A1AA]">{{ reasonLabels[result.reason || ''] || 'No se pudo validar el cupón.' }}</p>
         </section>
 
         <section v-if="result.valid && result.employee && !redeemed" class="cm-card cm-card-body flex flex-col gap-4">
@@ -77,10 +77,10 @@ defineOptions({ layout: PortalLayout });
                     <dt class="cm-muted">WhatsApp</dt>
                     <dd class="font-semibold">
                         <a v-if="result.employee.phone" :href="`https://wa.me/${result.employee.phone.replace(/[^0-9]/g, '')}`"
-                            target="_blank" rel="noopener" class="text-[#067647] underline">
+                            target="_blank" rel="noopener" class="text-[#34D399] underline">
                             {{ result.employee.phone }}
                         </a>
-                        <span v-else class="text-[#98A2B3]">No informado</span>
+                        <span v-else class="text-[#A1A1AA]">No informado</span>
                     </dd>
                 </div>
                 <div>
@@ -97,7 +97,7 @@ defineOptions({ layout: PortalLayout });
         <section v-if="result.benefit && (result.valid || redeemed)" class="cm-card cm-card-body flex flex-col gap-4">
             <div>
                 <h2 class="cm-title-sm">{{ result.benefit.title }}</h2>
-                <p class="text-sm text-[#475467]">{{ result.merchant?.name }}</p>
+                <p class="text-sm text-[#A1A1AA]">{{ result.merchant?.name }}</p>
             </div>
 
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
@@ -107,7 +107,7 @@ defineOptions({ layout: PortalLayout });
                 </div>
                 <div v-if="result.prices && result.prices.final_price != null">
                     <dt class="cm-muted">Precio final a pagar</dt>
-                    <dd class="text-lg font-bold text-[#067647]">{{ formatGuaranies(result.prices.final_price ?? 0) }}</dd>
+                    <dd class="text-lg font-bold text-[#34D399]">{{ formatGuaranies(result.prices.final_price ?? 0) }}</dd>
                 </div>
                 <div v-if="result.prices">
                     <dt class="cm-muted">Ahorro</dt>
@@ -119,7 +119,7 @@ defineOptions({ layout: PortalLayout });
                 </div>
             </dl>
 
-            <p v-if="result.conditions" class="whitespace-pre-line text-sm text-[#475467]">{{ result.conditions }}</p>
+            <p v-if="result.conditions" class="whitespace-pre-line text-sm text-[#A1A1AA]">{{ result.conditions }}</p>
 
             <div v-if="result.valid && !redeemed">
                 <label v-if="!result.branch" for="branch" class="cm-label">Sucursal</label>
@@ -129,7 +129,7 @@ defineOptions({ layout: PortalLayout });
                         {{ branch.name }} · {{ branch.city }}
                     </option>
                 </select>
-                <p v-else class="text-sm text-[#475467]">
+                <p v-else class="text-sm text-[#A1A1AA]">
                     Sucursal: <strong>{{ result.branch.name }} · {{ result.branch.city }}</strong>
                 </p>
 

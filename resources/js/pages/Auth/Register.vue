@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BrandWordmark from '../../components/BrandWordmark.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 
 const props = defineProps<{
@@ -30,15 +31,12 @@ function submit() {
 <template>
     <main class="cm-auth">
         <aside class="cm-auth-aside">
-            <Link href="/" class="cm-auth-brand">
-                Club Más
-                <div class="cm-auth-brand-sub">Beneficios para equipos</div>
-            </Link>
+            <Link href="/" class="cm-auth-brand"><BrandWordmark subtitle="Beneficios para equipos" size="lg" /></Link>
 
             <div>
                 <h1 class="cm-auth-title">Sumate al club de tu empresa.</h1>
                 <p class="cm-auth-lead">
-                    Fuiste invitado a Club Más. Creá tu cuenta y empezá a usar los beneficios de tu equipo.
+                    Fuiste invitado a Nonify. Creá tu cuenta y empezá a usar los beneficios de tu equipo.
                 </p>
 
                 <ul class="cm-auth-chips" style="margin-top: 24px">
@@ -46,7 +44,7 @@ function submit() {
                 </ul>
             </div>
 
-            <p class="cm-auth-foot">Club Más · Paraguay</p>
+            <p class="cm-auth-foot">Nonify · Paraguay</p>
         </aside>
 
         <section class="cm-auth-panel">
@@ -54,7 +52,7 @@ function submit() {
                 <template v-if="!token">
                     <h2 class="cm-title-sm">Registro por invitación</h2>
                     <p class="cm-subtitle">
-                        El registro en Club Más es solo por invitación. Revisá el enlace de tu correo de invitación o
+                        El registro en Nonify es solo por invitación. Revisá el enlace de tu correo de invitación o
                         iniciá sesión si ya tenés cuenta.
                     </p>
                     <div style="margin-top: 24px">
