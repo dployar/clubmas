@@ -26,13 +26,15 @@ func TestClosePeriodBillsEachProgramWithItsOwnRate(t *testing.T) {
 	}
 
 	orgID := organization.ID
-	if err := model.Create(client.Context(), &models.PricingPlan{OrganizationID: &orgID, PricePerMember: 10000}); err != nil {
+	if err := model.Create(client.Context(), &models.PricingPlan{OrganizationID: &orgID, MinimumFee: 150000, IncludedMembers: 15, PricePerMember: 10000}); err != nil {
 		t.Fatal(err)
 	}
 	customersKind := models.ProgramCustomers
 	if err := model.Create(client.Context(), &models.PricingPlan{
 		OrganizationID:     &orgID,
 		BenefitProgramKind: &customersKind,
+		MinimumFee:         150000,
+		IncludedMembers:    15,
 		PricePerMember:     15000,
 	}); err != nil {
 		t.Fatal(err)
@@ -41,7 +43,7 @@ func TestClosePeriodBillsEachProgramWithItsOwnRate(t *testing.T) {
 	for i := range 2 {
 		pilotMembership(t, client, organization.ID, employees.ID, fmt.Sprintf("empleado-%d@example.com", i), models.MembershipActive, nil)
 	}
-	for i := range 3 {
+	for i := range 20 {
 		pilotMembership(t, client, organization.ID, customers.ID, fmt.Sprintf("cliente-%d@example.com", i), models.MembershipActive, nil)
 	}
 
@@ -60,19 +62,23 @@ func TestClosePeriodBillsEachProgramWithItsOwnRate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if record == nil || record.LineItems == nil || len(*record.LineItems) != 2 {
-		t.Fatalf("se esperaban dos líneas de facturación: %+v", record)
+	if record == nil || record.LineItems == nil || len(*record.LineItems) != 3 {
+		t.Fatalf("se esperaban mínimo y dos líneas de programa: %+v", record)
 	}
-	if record.BillableMembers != 5 {
-		t.Fatalf("miembros facturables = %d, se esperaban 5", record.BillableMembers)
+	if record.BillableMembers != 22 {
+		t.Fatalf("miembros facturables = %d, se esperaban 22", record.BillableMembers)
 	}
-	if record.Amount != 65000 {
-		t.Fatalf("importe = %d, se esperaba 65000", record.Amount)
+	// Mínimo Gs. 150.000 (15 incluidos) + clientes 5 × 15.000 + empleados 2 × 10.000.
+	if record.Amount != 245000 {
+		t.Fatalf("importe = %d, se esperaba 245000", record.Amount)
 	}
 
 	byKind := map[string]models.BillingLineItem{}
 	for _, line := range *record.LineItems {
 		byKind[line.Kind] = line
+	}
+	if byKind[billing.LineKindMinimum].Subtotal != 150000 {
+		t.Fatalf("línea mínima = %+v, se esperaba 150000", byKind[billing.LineKindMinimum])
 	}
 	if byKind[models.ProgramEmployees].PricePerMember != 10000 {
 		t.Fatalf("tarifa de empleados = %d, se esperaba 10000", byKind[models.ProgramEmployees].PricePerMember)
@@ -111,7 +117,7 @@ func TestClosePeriodBillsEachProgramWithItsOwnRate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fresh.Amount != 65000 || fresh.BillableMembers != 5 {
+	if fresh.Amount != 245000 || fresh.BillableMembers != 22 {
 		t.Fatalf("el registro cambió después del cierre: %+v", fresh)
 	}
 }
