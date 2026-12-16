@@ -10,7 +10,7 @@ Este runbook reemplaza las instrucciones operativas de `v0.1.0-rc.1` para el can
 - Publicación en GHCR al empujar una etiqueta `v*.*.*`: `linux/amd64`, etiquetas de release y commit, digest inmutable, SBOM y provenance. Las imágenes son privadas en `ghcr.io/dployar/clubmas`; nunca se construyen desde PR no confiables.
 - Aprobación de producción: `.github/workflows/deploy-production.yml` es manual (`workflow_dispatch`), usa el environment `production` y acepta una versión `vX.Y.Z` o un digest `sha256:...`. Valida la referencia contra GHCR y emite un artefacto `deployment-manifest-<run_id>`; no abre SSH, no ejecuta despliegues remotos ni corre runners en el VPS.
 - Producción sin PostgreSQL local: `compose.production.yml` ya no define el servicio `postgres`, el volumen `pgdata` ni `NONIFY_DB_ENV_FILE`. La aplicación, worker y scheduler usan la URL pooled de Neon mediante `DATABASE_URL` en el archivo de entorno de la app.
-- Migraciones y respaldos usan la conexión directa a Neon (sin `-pooler`) desde un archivo de operador separado. El cliente PostgreSQL corre en un contenedor efímero `postgres:16-alpine`; no se crea una base local ni un volumen persistente.
+- Migraciones y respaldos usan la conexión directa a Neon (sin `-pooler`) desde un archivo de operador separado. El cliente PostgreSQL corre en un contenedor efímero `postgres:18-alpine`; no se crea una base local ni un volumen persistente.
 - Horarios comerciales: editor visual reutilizable en Vue con días de lunes a domingo, apertura/cierre en formato 24 h (`America/Asuncion`), copia de horarios y validación en cliente y servidor. El formato almacenado continúa siendo `{"lunes":"08:00-18:00", ...}`; no requiere migración de base de datos.
 
 ## Neon PostgreSQL (producción)
@@ -24,7 +24,7 @@ Datos verificados del proyecto configurado:
 | Versión | PostgreSQL 18.7 |
 | Rama | `production` (`br-late-night-bdwgfzwt`) |
 | Base | `nonify_prod` |
-| Estado | Vacía: 0 tablas al momento de la configuración; no se ejecutó cutover ni migración de producción |
+| Estado | Producción inicializada y cutover ejecutado el 2026-12-16; ver `neon-production-migration.md` |
 | Rol de ejecución | `nonify_app` por conexión pooled (host terminado en `-pooler`), con permisos por defecto sobre tablas y secuencias futuras |
 | Rol de migraciones/backups | `neondb_owner` por conexión directa (sin `-pooler`) |
 | TLS | `sslmode=require` y `channel_binding=require` |
@@ -110,7 +110,7 @@ sh docker/scripts/rollback-production.sh
 
 ## Backup y restauración con Neon
 
-`docker/scripts/postgres.sh` ya no usa `docker compose exec postgres`: exige una URL directa de Neon (rechaza `-pooler`) y usa un contenedor efímero del cliente PostgreSQL 16. El dump lógico conserva el formato custom de `pg_dump`.
+`docker/scripts/postgres.sh` ya no usa `docker compose exec postgres`: exige una URL directa de Neon (rechaza `-pooler`) y usa un contenedor efímero del cliente PostgreSQL 18. El dump lógico conserva el formato custom de `pg_dump`.
 
 ```bash
 # Backup (usar la URL directa de neondb_owner; no imprimirla en logs).
@@ -155,7 +155,7 @@ bun run types:check
 bun audit
 
 # Compose, migraciones descartables e imagen
-# (los jobs de CI levantan PostgreSQL 16 descartable para pruebas y migraciones)
+# (los jobs de CI levantan PostgreSQL 18 descartable para pruebas y migraciones)
 docker compose -f compose.production.yml config --quiet
 docker build --platform linux/amd64 -f docker/Dockerfile -t nonify-ci:test .
 ```
@@ -164,7 +164,7 @@ Las pruebas de CI nunca se conectan a Neon producción; usan únicamente Postgre
 
 ## Pendientes para habilitar clientes reales
 
-- Autorización expresa para el cutover de producción a Neon, backup verificado previo y migración controlada; decidir si se conserva o descarta la base local anterior.
+- ~~Autorización expresa para el cutover de producción a Neon, backup verificado previo y migración controlada~~ (ejecutado el 2026-12-16; la base local anterior se conserva).
 - Confirmar y autorizar un destino externo duradero para backups cifrados y probar una restauración completa.
 - Configurar la clave de Resend en producción y verificar envío real de correos.
 - Validar el túnel WireGuard desde el equipo operador antes de restringir el acceso administrativo.
