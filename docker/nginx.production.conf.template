@@ -23,8 +23,16 @@ server {
 server {
     listen 80;
     server_name ${NONIFY_HOST} ${NONIFY_PUBLIC_HOST} ${NONIFY_WWW_HOST};
-    if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
-    return 308 https://$host$request_uri;
+    location ^~ /.well-known/acme-challenge/ {
+        root /etc/nginx/tls/acme-webroot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
+    location / {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
+        return 308 https://$host$request_uri;
+    }
 }
 
 server {
@@ -35,18 +43,24 @@ server {
 server {
     listen 443 ssl;
     server_name ${NONIFY_HOST} ${NONIFY_PUBLIC_HOST} ${NONIFY_WWW_HOST};
-    ssl_certificate /etc/nginx/tls/fullchain.pem;
-    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    ssl_certificate /etc/nginx/tls/cloudflare-fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/cloudflare-privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 16m;
 
-    if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
-    if ($nonify_public_block) { return 404; }
+    location ^~ /.well-known/acme-challenge/ {
+        root /etc/nginx/tls/acme-webroot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
 
     # Re-resolve app after Compose replaces the container.
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $backend http://app:8000;
     location / {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
+        if ($nonify_public_block) { return 404; }
+
         proxy_pass $backend;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
