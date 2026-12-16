@@ -18,7 +18,7 @@ case "$NONIFY_DIRECT_DATABASE_URL" in
         ;;
 esac
 
-client_image=postgres:16-alpine
+client_image=postgres:18-alpine
 
 case "${1:-}" in
     backup)
