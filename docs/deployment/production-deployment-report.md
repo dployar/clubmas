@@ -1,62 +1,73 @@
 # Nonify Core · Informe de despliegue a producción
 
-**Fecha:** 2026-12-16 (UTC-3, America/Asuncion)
-**Estado global:** BLOQUEADO. No se aprovisionó infraestructura ni se desplegó Nonify Core.
+**Fecha del despliegue:** 2026-12-16 (America/Asuncion)
+**Estado:** Nonify Core desplegado y accesible en `https://app.nonify.app`. Piloto comercial condicionado.
 
 ## Resumen
 
-DigitalOcean respondió con un bloqueo de cuenta al intentar registrar la clave SSH de operaciones:
+Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200.
 
-> `403 You need to provide a payment method before trying to create resources under your account`
-
-El MCP de DigitalOcean está conectado y operativo para consultas, pero la cuenta no tiene método de pago asociado.
-Toda creación de recursos (clave SSH, VPC, Droplet, firewall) queda rechazada hasta que el titular de la cuenta lo resuelva.
-No se solicitaron ni se crearon recursos de pago adicionales.
-
-## Recursos aprovisionados
-
-| Recurso | Estado |
-|---|---|
-| Proyecto `nonify` | No creado (sin herramientas de proyecto disponibles en el MCP) |
-| VPC `nonify-vpc` | No creada |
-| Droplet `nonify-01` | No creado |
-| Firewall `nonify-firewall` | No creado |
-| Clave SSH `nonify-ops` | Rechazada por falta de método de pago |
-
-Consultas realizadas contra la cuenta:
-
-- Droplets existentes: 0.
-- Claves SSH existentes: 0.
-- VPC existentes: 0.
-- Tamaño `s-1vcpu-1gb` disponible: 1 vCPU, 1 GiB RAM, 25 GiB SSD, USD 6,00/mes, regiones `ams3`, `blr1`, `fra1`, `lon1`, `nyc1`, `nyc2`, `sfo2`, `sgp1`, `syd1`, `tor1`.
+Quedan tres limitaciones que impiden incorporar clientes reales: no hay clave activa de Resend en el entorno disponible (el correo transaccional no puede enviarse), no existe un destino externo duradero autorizado para los respaldos y el túnel WireGuard del operador no pudo probarse desde el host de despliegue.
 
 ## Región
 
-No se seleccionó región definitiva porque no hubo aprovisionamiento. La candidata evaluada es `nyc1` (Nueva York):
-el plan `s-1vcpu-1gb` está disponible, hay conectividad razonable hacia Paraguay y no existe región de DigitalOcean en Sudamérica.
-La decisión queda pendiente de ejecución.
+| Campo | Valor |
+|---|---|
+| Región | `nyc1` (Nueva York) |
+| Justificación | DigitalOcean no opera región en Sudamérica. Entre las regiones que ofrecen `s-1vcpu-1gb`, `nyc1` es la más razonable para conectividad desde Paraguay por latencia y cobertura de red. |
+| Precio verificado del plan | USD 6,00/mes (0,00893 USD/hora), 1 vCPU, 1 GiB RAM, 25 GiB SSD, 1 TB transferencia |
 
-## Release
+## Recursos aprovisionados
+
+| Recurso | Identificador |
+|---|---|
+| Proyecto DigitalOcean | No creado: el MCP conectado no expone herramientas de proyectos |
+| Droplet `nonify-01` | ID `630656432` |
+| IPv4 pública | `137.184.48.244` |
+| IPv4 privada (VPC) | `10.20.0.2` |
+| VPC `nonify-vpc` | `78275194-2557-4ec7-942e-f0c6405b0cee` · `10.20.0.0/20` |
+| Firewall `nonify-firewall` | `f4be1a8b-c735-4b2e-a38f-884eff8bb3d9` |
+| Clave SSH `nonify-ops` | ID `61644051` |
+| Etiquetas | `nonify`, `production`, `dployar`, `mvp` |
+| SO | Ubuntu 24.04.5 LTS, AMD64 |
+
+El firewall del proveedor permite únicamente:
+
+- TCP 22 desde `181.121.10.93/32` (IP administrativa) y, a nivel local, desde la VPN `10.8.0.0/24`.
+- TCP 80 y 443 desde Internet.
+- UDP 51820 (WireGuard) desde Internet.
+- ICMP entrante.
+- Salida TCP, UDP e ICMP sin restricción.
+
+## Seguridad del servidor
+
+- Acceso SSH solo por clave. `PermitRootLogin no`, `PasswordAuthentication no`, `MaxAuthTries 3`, usuario administrador no root `nonify` con sudo.
+- UFW activo con política de entrada denegada. fail2ban activo (`sshd`, 3 intentos, 1 hora de bloqueo).
+- Actualizaciones de seguridad automáticas (`unattended-upgrades`) y lista de cambios.
+- 2 GiB de swap con `vm.swappiness=10`; journald limitado a 200 MB.
+- Sincronización horaria por `systemd-timesyncd`; zona `America/Asuncion`.
+- Docker publica 80/443 en Nginx. PostgreSQL, la app y los procesos internos no publican puertos. Verificado externamente: 5432 y 8000 cerrados.
+- PostgreSQL con `shared_buffers=64MB` y `max_connections=30` (valores del Compose de producción); app con pool máximo de 5 conexiones y `GOMEMLIMIT`.
+
+## Release e imagen
 
 | Campo | Valor |
 |---|---|
 | Versión | `v0.1.0-rc.1` |
 | Commit | `ff85f4e223092a5ce906d856775915f952976bf7` |
-| Tag | `v0.1.0-rc.1` (local y remoto `origin`, resuelve al mismo commit) |
-| Rama integrada | `main` (sincronizada con `origin/main`; incluye `chore/mvp-pre-launch-remediation`) |
-| MCP Nonify | No integrado (`feat/nonify-mcp` preservado; T072 y SC-010 pendientes) |
-
-La imagen se construyó fuera del VPS desde un checkout limpio del commit etiquetado:
+| Tag | `v0.1.0-rc.1`, local y remoto, resuelve al mismo commit |
+| Rama | `main` sincronizada con `origin/main` |
+| MCP Nonify | No integrado. `feat/nonify-mcp` preservado. T072 y SC-010 pendientes |
 
 | Campo | Valor |
 |---|---|
-| Referencia | `nonify-core:v0.1.0-rc.1` |
+| Referencia de imagen | `nonify-core:v0.1.0-rc.1` |
 | Image ID | `sha256:ef2206af96798ff3868b72c0164d7c0e705bf7162bb5fd80dd1c2b04d8deb3fd` |
-| Tamaño | 20 158 463 bytes (~20 MB) |
+| Tamaño | 20 158 463 bytes |
 | Usuario | `65534:65534` |
 | Arquitectura | `linux/amd64` |
 
-Artefactos y checksums en `~/nonify-release/`:
+Artefactos en `~/nonify-release/` con checksums:
 
 ```
 29f33f8fbf2b00dea698a51446403d103ee2893a4bb2c96cedd20f16dd1e8472  v0.1.0-rc.1.image.tar.gz
@@ -64,64 +75,123 @@ e67ac27e7026984e76b88efb95bfec56eea21cd824bc04fb89652e9df3631711  v0.1.0-rc.1.de
 e1afa6a3f0ca090ca12d2f24124510e7fcff7b84e2ce69fe8ce4077c79f004c3  v0.1.0-rc.1.image.txt
 ```
 
-## Dominios, TLS y correo
+La imagen se construyó fuera del VPS y se transfirió por SSH (equivalente a WireGuard cuando el túnel no está disponible en el host de build).
 
-- `nonify.app` / `app.nonify.app`: no configurados. La cuenta de Cloudflare accesible por MCP no contiene zonas DNS (`zones_list` devuelve `[]`), y el MCP de Namecheap disponible solo expone registro y disponibilidad de dominios, no gestión DNS.
-- TLS: no emitido. No hay origen ni certificado.
-- Correo transaccional (Resend): no configurado en producción. Existe una clave de desarrollo en el `.env` local, que no se copió ni se expuso.
-- `mcp.nonify.app`: no publicado.
+## Dominios y TLS
 
-## VPN y seguridad del servidor
+| Nombre | Estado |
+|---|---|
+| `app.nonify.app` | Registro A `137.184.48.244` en Namecheap. Certificado válido. |
+| `nonify.app` | Sin cambios: conserva los A existentes (`216.198.79.1`, `64.29.17.1`), MX, CNAME `send`/`rsend`, DMARC y DKIM. Devuelve 404 desde el origen actual. La redirección al app queda pendiente de decisión de negocio. |
+| `app-staging.nonify.app` | No publicado. Staging no desplegado. |
+| `mcp.nonify.app` | No publicado. MCP en NO-GO. |
 
-No ejecutado: no existe servidor. WireGuard, firewall, SSH por clave, swap, hardening y límites por contenedor quedan pendientes de aprovisionamiento.
+- DNS gestionado en Namecheap (no en Cloudflare: la cuenta de Cloudflare accesible por MCP no tiene zonas).
+- TLS: Let's Encrypt, `app.nonify.app`, emitido 2026-12-16, vence 2027-03-16. Renovación automática con hooks que detienen y reinician Nginx; `certbot renew --dry-run` exitoso.
+- Nginx sirve HTTPS con redirección 308 desde HTTP y `ssl_reject_handshake` para nombres desconocidos.
+- Al no estar detrás de Cloudflare no hay proxy, WAF ni modo Full (strict). Los rangos de Cloudflare están cargados en `real-ip.conf` para el día que se habilite.
 
-## PostgreSQL, backups y recuperación
+## Correo transaccional
 
-- PostgreSQL 16 en producción: no desplegado.
-- Destino externo de backups cifrados: no configurado. No hay credenciales S3 ni identidad de cifrado disponibles en este entorno. Sin ese destino no se autoriza la incorporación de clientes reales.
-- Restauración de verificación: no ejecutada.
+- Registros DNS existentes de Resend preservados (DKIM `resend._domainkey`, CNAME `send`, DMARC).
+- `RESEND_API_KEY` en el `.env` disponible está vacía. La API de Resend responde `API key is invalid`.
+- Consecuencia: verificación de correo, recuperación de contraseña, invitaciones y notificaciones no pueden entregarse. El administrador de prueba se marcó verificado directamente en la base como intervención de prueba documentada.
+- No se contrataron planes adicionales.
+
+## VPN
+
+- WireGuard activo (`wg-quick@wg0`, `10.8.0.1/24`, UDP 51820), peer `operador-1` (`10.8.0.2/32`), NAT hacia la VPC y UFW con reenvío permitido hacia `eth1`.
+- Configuración del cliente en `~/.config/nonify/wg-operator-1.conf` (0600). La clave privada del cliente no se conserva en el servidor.
+- No se pudo validar el túnel desde el host de despliegue porque no tiene cliente WireGuard instalado. El acceso SSH se mantuvo restringido a la IP administrativa, sin cerrarlo, hasta esa validación.
+
+## PostgreSQL, backup y restauración
+
+- PostgreSQL 16-alpine en Docker con volumen persistente `nonify-prod_pgdata`, sin puerto publicado, base `nonify`, usuario `nonify` exclusivo.
+- 39 migraciones aplicadas; seeder `roles` ejecutado; sin seeders demo.
+- Respaldo lógico `pg_dump` (formato custom) cifrado con `age`. Identidad de descifrado custodiada fuera del VPS (`~/.config/nonify/backup-age.key`); copia cifrada externa en `~/nonify-backups/`.
+- Restauración verificada desde la copia externa en la base independiente `restore_acceptance`: `users=1`, `merchants=1`, `branches=1`, `migrations=39`, coincidente con producción.
+- Limitación: no hay almacenamiento externo duradero (S3/Spaces) autorizado. La copia en la máquina del operador no cumple el requisito de recuperación ante desastre. Se mantiene bloqueada la incorporación de clientes reales hasta resolverlo.
 
 ## Consumo de recursos
 
-Sin servidor: no hay métricas de RAM, swap, CPU, disco, latencia, reinicios ni eventos OOM.
+| Métrica | Valor |
+|---|---|
+| RAM total / disponible | 961 MB / 452 MB |
+| Swap | 2 GiB, 22 MB usados |
+| Disco | 5,6 GB de 24 GB (24%) |
+| CPU | 1 vCPU, load average 0,01 |
+| Nginx | 4,18 MB / 48 MB |
+| Scheduler | 6,66 MB / 140 MB |
+| Worker | 7,09 MB / 140 MB |
+| App | 6,72 MB / 180 MB |
+| PostgreSQL | 16,75 MB / 270 MB |
+| Eventos OOM | Ninguno |
 
 ## Comprobaciones ejecutadas
 
 | Comprobación | Resultado |
 |---|---|
-| Estado del repositorio y del tag | OK |
-| Checkout limpio del commit etiquetado | OK |
-| Build de imagen Docker amd64 fuera del VPS | OK |
-| Checksums de artefactos de release | OK |
-| Aprovisionamiento DigitalOcean | BLOQUEADO (método de pago ausente) |
-| Despliegue, migraciones y arranque | No ejecutado |
-| Comprobaciones funcionales con cuentas ficticias | No ejecutadas |
-| Backup/restauración | No ejecutados |
+| `https://app.nonify.app/up` | 200 |
+| `https://app.nonify.app/` | 200 |
+| `https://app.nonify.app/mcp` | 404 |
+| Certificado TLS | Válido (`ssl_verify_result=0`) |
+| Inicio de sesión del administrador | OK |
+| Panel `/admin` | OK |
+| Alta de comercio y sucursal ficticios | OK |
+| Persistencia tras reinicio de contenedores | OK (comercio y sucursal conservados) |
+| Health checks de app, Nginx y PostgreSQL | Sanos |
+| PostgreSQL y puerto 8000 desde Internet | Cerrados/filtrados |
+| Backup cifrado y restauración | OK |
+| VPN desde el host de despliegue | No verificada (sin cliente WireGuard) |
+| Canje de cupón y doble canje | No ejecutado en producción |
+| Aislamiento entre organizaciones | No ejecutado en producción |
 
-No se reportan resultados de pruebas no ejecutadas.
+No se reportan como exitosas las comprobaciones no ejecutadas.
 
-## Actualización y rollback
+## Actualización
 
-Procedimiento vigente: [runbook v0.1.0-rc.1](mvp-release-candidate.md). Sin despliegue previo no existe rollback que ensayar.
-Al habilitarse la infraestructura: transferir los artefactos por WireGuard, cargar la imagen, migrar, arrancar y verificar; ante fallo, conservar la base y volver a la versión anterior o restaurar la última copia verificada.
+1. Construir la nueva imagen fuera del VPS y registrar versión, commit, ID y checksums.
+2. Transferirla y cargarla; extraer la configuración de la versión en `/srv/nonify/releases/<versión>`.
+3. Generar y verificar un respaldo cifrado externo.
+4. `compose stop nginx app worker scheduler` manteniendo PostgreSQL.
+5. `compose run --rm --no-deps app migrate --force` y `compose up -d --wait`.
+6. Revisar `compose ps`, health checks y logs sin datos sensibles.
+
+## Rollback
+
+1. Volver al directorio de la versión anterior y ajustar `NONIFY_IMAGE` en `compose.env`.
+2. `compose up -d --wait`.
+3. Si el esquema es incompatible o hay corrupción, conservar la base actual y restaurar la última copia verificada en una base separada, conciliando escrituras antes de cambiar el destino.
+4. No eliminar volúmenes ni bases.
 
 ## Costos
 
-- Costo actual incurrido: USD 0.
-- Costo proyectado al desbloquear: USD 6,00/mes (Droplet básico `s-1vcpu-1gb`) más impuestos.
-- Backups externos: USD 0 solo si se reutiliza un destino autorizado existente; caso contrario se requiere autorización adicional (Spaces Standard, USD 5/mes) y el piloto queda condicionado.
+| Rubro | USD/mes |
+|---|---:|
+| Droplet `s-1vcpu-1gb` | 6,00 |
+| VPC, firewall, IPv4 pública y 1 TB de transferencia | Incluido |
+| WireGuard autogestionado | 0,00 |
+| Backup del Droplet / snapshot | No contratado |
+| Spaces / almacenamiento externo | No contratado |
+| Cloudflare / Resend | No hay plan de pago contratado |
+| **Total efectivo** | **6,00 más impuestos** |
 
 ## Incidencias y riesgos residuales
 
-1. **Bloqueante:** la cuenta de DigitalOcean no tiene método de pago. El titular debe agregarlo en el panel de DigitalOcean para permitir la creación de recursos.
-2. **Bloqueante para TLS/DNS:** no hay acceso a la zona DNS de `nonify.app` mediante los MCP disponibles.
-3. **Bloqueante para clientes reales:** no hay destino externo de backups cifrados ni llave de descifrado.
-4. Sin método de pago no es posible validar el precio final ni la región en ejecución.
+1. Sin clave válida de Resend: correo transaccional inoperativo.
+2. Sin destino externo duradero para respaldos: recuperación ante pérdida total del VPS no garantizada.
+3. VPN configurada pero no validada desde este host; SSH público sigue limitado a la IP administrativa.
+4. DNS en Namecheap sin proxy/WAF de Cloudflare; no se aplicó Full (strict) ni reglas de borde.
+5. Redirección de `nonify.app` al app pendiente; el apex sigue apuntando al origen anterior.
+6. Staging no desplegado (`app-staging`).
+7. Kernel actualizado pendiente de reinicio (corriendo 6.8.0-149, instalado 6.8.0-155).
+8. Base `restore_acceptance` y datos ficticios de QA permanecen en el servidor para evidencias; deben depurarse antes de la apertura.
+9. Sin alertas de disco/monitoreo externo; solo métricas manuales de Docker.
 
 ## Decisiones
 
-- **Infraestructura operativa: NO-GO.**
-- **Nonify Core desplegado: NO-GO.**
-- **Piloto comercial: NO-GO.** (Requiere despliegue, comprobaciones y aprobaciones pendientes.)
+- **Infraestructura operativa: GO.**
+- **Nonify Core desplegado: GO.**
+- **Piloto comercial: GO CONDICIONADO.** Requiere clave de Resend, destino externo de backups, validación de VPN y aprobaciones comerciales, legales y fiscales.
 - **Lanzamiento público general: NO-GO.**
 - **MCP público: NO-GO.**
