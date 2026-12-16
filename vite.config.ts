@@ -1,5 +1,5 @@
 import inertia from '@inertiajs/vite';
-import tailwindcss from '@tailwindcss/vite';
+import ui from '@nuxt/ui/vite';
 import vue from '@vitejs/plugin-vue';
 import wgsl from '@vgpu/wgsl/loader-vite';
 import laravel from 'laravel-vite-plugin';
@@ -25,7 +25,16 @@ export default defineConfig({
         inertia(),
         vue(),
         wgsl(),
-        tailwindcss(),
+        ui({
+            router: 'inertia',
+            ui: {
+                colors: {
+                    primary: 'nonify',
+                    neutral: 'slate',
+                },
+            },
+            icon: { clientBundle: { scan: true } },
+        }),
     ]),
     server: {
         host: 'localhost',

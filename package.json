@@ -13,11 +13,13 @@
         "check": "bun run format:check && vp check --no-fmt",
         "check:fix": "bun run format && vp check --no-fmt --fix",
         "format": "prettier --write resources/js resources/css",
-        "format:check": "prettier --check resources/js resources/css"
+        "format:check": "prettier --check resources/js resources/css",
+        "test:frontend": "bun test tests/frontend"
     },
     "dependencies": {
         "@inertiajs/vite": "^3.8.0",
         "@inertiajs/vue3": "^3.8.0",
+        "@nuxt/ui": "^4.13.3",
         "@tailwindcss/vite": "^4.3.3",
         "@vitejs/plugin-vue": "^5.2.0",
         "jsqr": "^1.4.0",
@@ -28,6 +30,8 @@
         "vue": "^3.5.0"
     },
     "devDependencies": {
+        "@iconify-json/lucide": "1.2.80",
+        "@types/bun": "^1.4.5",
         "@types/node": "^22.13.5",
         "@vgpu/wgsl": "^0.6.0",
         "@vue/tsconfig": "^0.5.0",

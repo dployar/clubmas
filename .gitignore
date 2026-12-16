@@ -3,6 +3,8 @@
 /node_modules
 /.vite
 /public/build
+/auto-imports.d.ts
+/components.d.ts
 /public/hot
 /bootstrap/ssr
 .env
