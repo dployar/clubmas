@@ -1,0 +1,105 @@
+name: Approve production deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Etiqueta de release a desplegar (por ejemplo v0.1.0-rc.2). Dejar vacío si se usa digest.'
+        required: false
+        type: string
+      digest:
+        description: 'Digest inmutable sha256:... de la imagen. Dejar vacío si se usa version.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-approval
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    name: Resolve and approve immutable image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Validate request and emit deployment manifest
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_DIGEST: ${{ inputs.digest }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(printf '%s' "$INPUT_VERSION" | tr -d '[:space:]')"
+          digest="$(printf '%s' "$INPUT_DIGEST" | tr -d '[:space:]')"
+          if [ -z "$version" ] && [ -z "$digest" ]; then
+            echo 'Indicá version o digest para autorizar el despliegue.' >&2
+            exit 64
+          fi
+          if [ "$version" = "latest" ]; then
+            echo 'La etiqueta latest está prohibida como referencia de despliegue.' >&2
+            exit 64
+          fi
+          if [ -n "$version" ] && ! printf '%s' "$version" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo 'La versión debe ser una etiqueta semver vX.Y.Z, sin latest.' >&2
+            exit 64
+          fi
+          if [ -n "$digest" ] && ! printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$'; then
+            echo 'El digest debe tener formato sha256:<64 hexadecimales>.' >&2
+            exit 64
+          fi
+
+          image="ghcr.io/dployar/clubmas"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null 2>&1
+
+          resolved_digest=""
+          if [ -n "$version" ]; then
+            inspect="$(docker buildx imagetools inspect "${image}:${version}")"
+            resolved_digest="$(printf '%s\n' "$inspect" | awk '/^Digest:/ {print $2; exit}')"
+            if [ -z "$resolved_digest" ]; then
+              echo 'No se pudo resolver el digest de la imagen en GHCR.' >&2
+              exit 1
+            fi
+            if [ -n "$digest" ] && [ "$resolved_digest" != "$digest" ]; then
+              echo 'El digest indicado no coincide con la etiqueta solicitada.' >&2
+              exit 1
+            fi
+          else
+            resolved_digest="$digest"
+            docker buildx imagetools inspect "${image}@${resolved_digest}" >/dev/null
+          fi
+
+          commit=""
+          if [ -n "$version" ]; then
+            commit="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${version}^{}" | awk '{print $1}')"
+            if [ -z "$commit" ]; then
+              commit="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${version}" | awk '{print $1}')"
+            fi
+          fi
+
+          {
+            echo "version=${version}"
+            echo "commit=${commit}"
+            echo "image=${image}"
+            echo "digest=${resolved_digest}"
+            echo "ref=${image}@${resolved_digest}"
+            echo "requested_by=${{ github.actor }}"
+            echo "requested_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "workflow_run=${{ github.run_id }}"
+            echo "workflow_ref=${{ github.ref }}"
+          } > deployment-manifest.env
+          cat deployment-manifest.env >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload deployment manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deployment-manifest-${{ github.run_id }}
+          path: deployment-manifest.env
+          retention-days: 90
