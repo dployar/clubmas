@@ -1,6 +1,7 @@
 package public
 
 import (
+	"fmt"
 	"net/http"
 
 	"go.laravel.com/date"
@@ -22,17 +23,19 @@ type CategoryCard struct {
 }
 
 type LandingData struct {
-	Settings   site.Landing
-	Categories []CategoryCard
-	Featured   *models.Benefit
-	Merchants  []models.Merchant
-	Status     string
+	PlatformURL string
+	Settings    site.Landing
+	Categories  []CategoryCard
+	Featured    *models.Benefit
+	Merchants   []models.Merchant
+	Status      string
 }
 
 // Home renderiza la landing pública.
 func Home(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{
 		Title:       "Beneficios reales para tu equipo",
+		Canonical:   head.CanonicalURL(publicBase(r) + "/"),
 		Description: "Nonify conecta empresas, beneficiarios y comercios con beneficios y cupones digitales.",
 		Type:        "website",
 	})
@@ -67,11 +70,12 @@ func Home(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.home", LandingData{
-		Settings:   settings,
-		Categories: categories,
-		Featured:   featured,
-		Merchants:  merchants,
-		Status:     status,
+		PlatformURL: platformBase(r),
+		Settings:    settings,
+		Categories:  categories,
+		Featured:    featured,
+		Merchants:   merchants,
+		Status:      status,
 	})
 }
 
@@ -87,6 +91,7 @@ func MerchantShow(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{
 		Title:       merchant.Name,
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/merchants/%d", publicBase(r), merchant.ID)),
 		Description: merchant.Description,
 		Type:        "website",
 	})
@@ -102,11 +107,13 @@ func MerchantShow(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.merchant", struct {
-		Merchant models.Merchant
-		Branches []models.MerchantBranch
-		Benefits []models.Benefit
-		Avatar   avatars.Avatar
+		PlatformURL string
+		Merchant    models.Merchant
+		Branches    []models.MerchantBranch
+		Benefits    []models.Benefit
+		Avatar      avatars.Avatar
 	}{
+		platformBase(r),
 		merchant,
 		branches,
 		available,
@@ -140,6 +147,7 @@ func BenefitShow(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{
 		Title:       benefit.Title,
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/benefits/%d", publicBase(r), benefit.ID)),
 		Description: benefit.Description,
 		Type:        "article",
 	})
@@ -157,9 +165,10 @@ func BenefitShow(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.benefit", struct {
-		Benefit  models.Benefit
-		Branches []models.MerchantBranch
-	}{benefit, branches})
+		PlatformURL string
+		Benefit     models.Benefit
+		Branches    []models.MerchantBranch
+	}{platformBase(r), benefit, branches})
 }
 
 func availableCategories(r *web.Request) ([]CategoryCard, error) {

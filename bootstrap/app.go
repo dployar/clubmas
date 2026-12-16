@@ -20,6 +20,7 @@ import (
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
+	publichandlers "app/handlers/public"
 	"app/jobs"
 	"app/listeners"
 	"app/models"
@@ -40,7 +41,11 @@ func Options() laravel.Options {
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			if cfg.App.Env == config.Production {
 				if appURL, err := url.Parse(cfg.App.URL); err == nil {
-					m.Replace(middleware.TrustHosts{Hosts: []string{appURL.Hostname(), "127.0.0.1"}})
+					hosts := []string{appURL.Hostname(), "127.0.0.1"}
+					if publicURL, err := url.Parse(publichandlers.SiteURL()); err == nil && publicURL.Hostname() != "" {
+						hosts = append(hosts, publicURL.Hostname())
+					}
+					m.Replace(middleware.TrustHosts{Hosts: hosts})
 				}
 				for _, candidate := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
 					candidate = strings.TrimSpace(candidate)

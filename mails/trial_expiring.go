@@ -16,6 +16,7 @@ type TrialExpiring struct {
 
 func (m TrialExpiring) Build() mail.Message {
 	return mail.Message{
+		ReplyTo: []mail.Address{{Email: transactionalReplyTo}},
 		Subject: "Tu prueba de Nonify está por terminar",
 		View:    "mails.trial-expiring",
 		Data:    m,
