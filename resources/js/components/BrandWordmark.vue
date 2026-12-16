@@ -1,11 +1,11 @@
 <script setup lang="ts">
 withDefaults(
     defineProps<{
-        variant?: 'main' | 'multicolor' | 'mono' | 'negative' | 'isotype';
-        size?: 'sm' | 'md' | 'lg';
-        signature?: boolean;
-        slogan?: boolean;
-        subtitle?: string;
+        variant?: 'main' | 'multicolor' | 'mono' | 'negative' | 'isotype'
+        size?: 'sm' | 'md' | 'lg'
+        signature?: boolean
+        slogan?: boolean
+        subtitle?: string
     }>(),
     {
         variant: 'main',
@@ -14,11 +14,13 @@ withDefaults(
         slogan: false,
         subtitle: '',
     },
-);
+)
 </script>
 
 <template>
-    <span class="inline-flex items-center gap-2 font-display font-bold tracking-tight">
+    <span
+        class="inline-flex items-center gap-2 font-display font-bold tracking-tight"
+    >
         <span
             v-if="variant === 'isotype'"
             aria-hidden="true"
@@ -30,7 +32,9 @@ withDefaults(
             }"
         >
             n
-            <span class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brand-pink"></span>
+            <span
+                class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-brand-pink"
+            ></span>
         </span>
 
         <span v-else class="inline-flex flex-col leading-none">
@@ -45,20 +49,37 @@ withDefaults(
                 ]"
             >
                 <template v-if="variant === 'multicolor'">
-                    <span class="text-primary">no</span><span class="text-brand-blue">ni</span><span class="text-brand-pink">fy</span><span class="text-brand-amber">.</span>
+                    <span class="text-primary">no</span
+                    ><span class="text-brand-blue">ni</span
+                    ><span class="text-brand-pink">fy</span
+                    ><span class="text-brand-amber">.</span>
                 </template>
                 <template v-else>
-                    nonify<span :class="variant === 'negative' ? 'text-primary-foreground' : 'text-brand-pink'">.</span>
+                    nonify<span
+                        :class="
+                            variant === 'negative'
+                                ? 'text-primary-foreground'
+                                : 'text-brand-pink'
+                        "
+                        >.</span
+                    >
                 </template>
             </span>
             <span
                 v-if="signature"
                 class="mt-1 font-sans text-[10px] font-medium uppercase tracking-[0.18em]"
-                :class="variant === 'negative' ? 'text-primary-foreground/80' : 'text-muted-foreground'"
+                :class="
+                    variant === 'negative'
+                        ? 'text-primary-foreground/80'
+                        : 'text-muted-foreground'
+                "
             >
                 by dployar
             </span>
-            <span v-if="subtitle" class="mt-1 font-sans text-xs font-medium text-muted-foreground">
+            <span
+                v-if="subtitle"
+                class="mt-1 font-sans text-xs font-medium text-muted-foreground"
+            >
                 {{ subtitle }}
             </span>
         </span>

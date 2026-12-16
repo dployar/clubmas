@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3'
 
 interface Props {
-    status?: number;
-    message?: string;
+    status?: number
+    message?: string
 }
-const props = defineProps<Props>();
+const props = defineProps<Props>()
 </script>
 
 <template>
@@ -15,8 +15,14 @@ const props = defineProps<Props>();
                 <h1 class="text-xl font-bold text-danger">
                     {{ props.status ? 'Error ' + props.status : 'Error' }}
                 </h1>
-                <p class="mt-2 text-muted-foreground">{{ props.message || 'Ocurrió un error inesperado.' }}</p>
-                <Link class="mt-4 inline-block text-primary hover:underline" href="/">Volver al inicio</Link>
+                <p class="mt-2 text-muted-foreground">
+                    {{ props.message || 'Ocurrió un error inesperado.' }}
+                </p>
+                <Link
+                    class="mt-4 inline-block text-primary hover:underline"
+                    href="/"
+                    >Volver al inicio</Link
+                >
             </div>
         </div>
     </main>

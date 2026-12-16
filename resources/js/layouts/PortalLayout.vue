@@ -1,28 +1,34 @@
 <script setup lang="ts">
-import BrandWordmark from '../components/BrandWordmark.vue';
-import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import BrandWordmark from '../components/BrandWordmark.vue'
+import { Link, router, usePage } from '@inertiajs/vue3'
+import { computed } from 'vue'
 
 interface NavItem {
-    href: string;
-    label: string;
+    href: string
+    label: string
     /** Capacidad que debe estar habilitada para mostrar el ítem. */
-    capability?: string;
+    capability?: string
 }
 
 interface Portal {
-    label: string;
-    items: NavItem[];
+    label: string
+    items: NavItem[]
 }
 
-const page = usePage();
+const page = usePage()
 
-const component = computed(() => page.component ?? '');
-const current = computed(() => (typeof page.url === 'string' ? page.url.split('?')[0] : ''));
-const user = computed(() => (page.props.auth as { user?: { email: string } } | undefined)?.user);
+const component = computed(() => page.component ?? '')
+const current = computed(() =>
+    typeof page.url === 'string' ? page.url.split('?')[0] : '',
+)
+const user = computed(
+    () => (page.props.auth as { user?: { email: string } } | undefined)?.user,
+)
 const capabilities = computed(
-    () => (page.props as { capabilities?: Record<string, boolean> }).capabilities ?? {},
-);
+    () =>
+        (page.props as { capabilities?: Record<string, boolean> })
+            .capabilities ?? {},
+)
 
 const portals: Record<string, Portal> = {
     Admin: {
@@ -53,41 +59,61 @@ const portals: Record<string, Portal> = {
         label: 'Comercios',
         items: [
             { href: '/merchant', label: 'Resumen' },
-            { href: '/merchant/coupons', label: 'Cupones', capability: 'can_redeem_coupons' },
-            { href: '/merchant/benefits', label: 'Beneficios', capability: 'can_manage_benefits' },
-            { href: '/merchant/branches', label: 'Sucursales', capability: 'can_manage_profile' },
-            { href: '/merchant/profile', label: 'Perfil', capability: 'can_manage_profile' },
+            {
+                href: '/merchant/coupons',
+                label: 'Cupones',
+                capability: 'can_redeem_coupons',
+            },
+            {
+                href: '/merchant/benefits',
+                label: 'Beneficios',
+                capability: 'can_manage_benefits',
+            },
+            {
+                href: '/merchant/branches',
+                label: 'Sucursales',
+                capability: 'can_manage_profile',
+            },
+            {
+                href: '/merchant/profile',
+                label: 'Perfil',
+                capability: 'can_manage_profile',
+            },
         ],
     },
-};
+}
 
 const portal = computed<Portal | null>(() => {
-    const found = portals[component.value.split('/')[0] ?? ''];
+    const found = portals[component.value.split('/')[0] ?? '']
     if (!found) {
-        return null;
+        return null
     }
 
     return {
         ...found,
-        items: found.items.filter((item) => !item.capability || capabilities.value[item.capability] === true),
-    };
-});
+        items: found.items.filter(
+            (item) =>
+                !item.capability ||
+                capabilities.value[item.capability] === true,
+        ),
+    }
+})
 
 function isActive(href: string): boolean {
     if (current.value === href) {
-        return true;
+        return true
     }
 
     // Las rutas raíz de cada portal solo se marcan exactas.
     if (href === '/admin' || href === '/organization' || href === '/merchant') {
-        return false;
+        return false
     }
 
-    return current.value.startsWith(`${href}/`);
+    return current.value.startsWith(`${href}/`)
 }
 
 function signOut(): void {
-    router.post('/logout');
+    router.post('/logout')
 }
 </script>
 
@@ -99,15 +125,22 @@ function signOut(): void {
             </Link>
 
             <nav class="cm-nav" aria-label="Navegación principal">
-                <Link v-for="item in portal.items" :key="item.href" :href="item.href" class="cm-nav-item"
-                    :aria-current="isActive(item.href) ? 'page' : undefined">
+                <Link
+                    v-for="item in portal.items"
+                    :key="item.href"
+                    :href="item.href"
+                    class="cm-nav-item"
+                    :aria-current="isActive(item.href) ? 'page' : undefined"
+                >
                     {{ item.label }}
                 </Link>
             </nav>
 
             <div class="cm-sidebar-footer">
                 <span v-if="user" class="cm-user-email">{{ user.email }}</span>
-                <button type="button" class="cm-nav-item" @click="signOut">Cerrar sesión</button>
+                <button type="button" class="cm-nav-item" @click="signOut">
+                    Cerrar sesión
+                </button>
             </div>
         </aside>
 
