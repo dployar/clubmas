@@ -1,6 +1,6 @@
 declare module '*.wgsl' {
-    import type { ShaderSource } from '@vgpu/wgsl';
+    import type { ShaderSource } from '@vgpu/wgsl'
 
-    const shader: ShaderSource;
-    export default shader;
+    const shader: ShaderSource
+    export default shader
 }

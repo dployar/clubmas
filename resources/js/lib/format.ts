@@ -4,7 +4,7 @@ export function formatGuaranies(amount: number): string {
         currency: 'PYG',
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
-    }).format(amount);
+    }).format(amount)
 }
 
 export function formatAsuncionDate(iso: string): string {
@@ -15,5 +15,5 @@ export function formatAsuncionDate(iso: string): string {
         day: '2-digit',
         hour: '2-digit',
         minute: '2-digit',
-    });
+    })
 }

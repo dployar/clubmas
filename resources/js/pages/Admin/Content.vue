@@ -1,27 +1,27 @@
 <script setup lang="ts">
-import { useForm } from '@inertiajs/vue3';
-import PortalLayout from '../../layouts/PortalLayout.vue';
+import { useForm } from '@inertiajs/vue3'
+import PortalLayout from '../../layouts/PortalLayout.vue'
 
 interface LandingSettings {
-    contact_email: string;
-    contact_phone: string;
-    instagram: string;
-    facebook: string;
-    terms_url: string;
-    privacy_url: string;
-    faq_url: string;
-    featured_benefit_id: number;
+    contact_email: string
+    contact_phone: string
+    instagram: string
+    facebook: string
+    terms_url: string
+    privacy_url: string
+    faq_url: string
+    featured_benefit_id: number
 }
 
 interface BenefitOption {
-    id: number;
-    title: string;
+    id: number
+    title: string
 }
 
 const props = defineProps<{
-    settings: LandingSettings;
-    benefits: BenefitOption[];
-}>();
+    settings: LandingSettings
+    benefits: BenefitOption[]
+}>()
 
 const form = useForm({
     contact_email: props.settings.contact_email,
@@ -32,35 +32,55 @@ const form = useForm({
     privacy_url: props.settings.privacy_url,
     faq_url: props.settings.faq_url,
     featured_benefit_id: props.settings.featured_benefit_id || '',
-});
+})
 
 function submit(): void {
-    form.put('/admin/content');
+    form.put('/admin/content')
 }
 
-defineOptions({ layout: PortalLayout });
+defineOptions({ layout: PortalLayout })
 </script>
 
 <template>
     <header class="cm-page-header">
         <div>
             <h1 class="cm-title">Contenido público</h1>
-            <p class="cm-subtitle">Datos de contacto, redes y enlaces que se muestran en la landing</p>
+            <p class="cm-subtitle">
+                Datos de contacto, redes y enlaces que se muestran en la landing
+            </p>
         </div>
-        <a href="/admin/leads" class="cm-btn cm-btn-outline">Solicitudes comerciales</a>
+        <a href="/admin/leads" class="cm-btn cm-btn-outline"
+            >Solicitudes comerciales</a
+        >
     </header>
 
     <form class="cm-card cm-card-body" @submit.prevent="submit">
-        <div class="cm-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+        <div
+            class="cm-grid"
+            style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))"
+        >
             <label>
                 <span class="cm-label">Correo de contacto</span>
-                <input v-model="form.contact_email" type="email" class="cm-input" />
-                <span v-if="form.errors.contact_email" class="cm-muted" style="color: var(--color-danger)">{{ form.errors.contact_email }}</span>
+                <input
+                    v-model="form.contact_email"
+                    type="email"
+                    class="cm-input"
+                />
+                <span
+                    v-if="form.errors.contact_email"
+                    class="cm-muted"
+                    style="color: var(--color-danger)"
+                    >{{ form.errors.contact_email }}</span
+                >
             </label>
 
             <label>
                 <span class="cm-label">Teléfono de contacto</span>
-                <input v-model="form.contact_phone" type="text" class="cm-input" />
+                <input
+                    v-model="form.contact_phone"
+                    type="text"
+                    class="cm-input"
+                />
             </label>
 
             <label>
@@ -80,7 +100,11 @@ defineOptions({ layout: PortalLayout });
 
             <label>
                 <span class="cm-label">Política de privacidad (URL)</span>
-                <input v-model="form.privacy_url" type="text" class="cm-input" />
+                <input
+                    v-model="form.privacy_url"
+                    type="text"
+                    class="cm-input"
+                />
             </label>
 
             <label>
@@ -92,7 +116,13 @@ defineOptions({ layout: PortalLayout });
                 <span class="cm-label">Beneficio destacado</span>
                 <select v-model="form.featured_benefit_id" class="cm-input">
                     <option value="">Sin beneficio destacado</option>
-                    <option v-for="benefit in benefits" :key="benefit.id" :value="benefit.id">{{ benefit.title }}</option>
+                    <option
+                        v-for="benefit in benefits"
+                        :key="benefit.id"
+                        :value="benefit.id"
+                    >
+                        {{ benefit.title }}
+                    </option>
                 </select>
             </label>
         </div>
