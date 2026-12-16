@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
 import { Link, router, useForm } from '@inertiajs/vue3'
+import BusinessHoursEditor from '../../../components/BusinessHoursEditor.vue'
+import { formatScheduleText } from '../../../lib/schedule'
+import { roleLabel } from '../../../lib/labels'
 
 interface Branch {
     id: number
     name: string
     address: string
     city: string
+    weekly_schedule: Record<string, string> | null
 }
 
 interface AssignedUser {
@@ -30,11 +34,14 @@ const props = defineProps<{
     users: AssignedUser[]
 }>()
 
+const defaultSchedule =
+    '{"lunes":"08:00-18:00","martes":"08:00-18:00","miercoles":"08:00-18:00","jueves":"08:00-18:00","viernes":"08:00-18:00"}'
+
 const branchForm = useForm({
     name: '',
     address: '',
     city: '',
-    weekly_schedule: '',
+    weekly_schedule: defaultSchedule,
 })
 
 const userForm = useForm({
@@ -78,186 +85,208 @@ defineOptions({ layout: PortalLayout })
 </script>
 
 <template>
-    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-4xl mx-auto space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-2xl font-bold text-primary">
-                        {{ merchant.name }}
-                    </h1>
-                    <p class="text-sm text-muted-foreground">
-                        {{ merchant.slug }} ·
-                        {{
-                            merchant.status === 'active' ? 'Activo' : 'Inactivo'
-                        }}
-                    </p>
-                </div>
-                <div class="flex gap-3 text-sm">
-                    <Link
-                        :href="`/admin/merchants/${merchant.id}/edit`"
-                        class="text-primary hover:underline"
-                        >Editar</Link
-                    >
-                    <Link
-                        href="/admin/merchants"
-                        class="text-muted-foreground hover:underline"
-                        >Volver</Link
-                    >
-                </div>
+    <div class="mx-auto max-w-4xl space-y-6">
+        <header class="cm-page-header">
+            <div>
+                <h1 class="cm-title">{{ merchant.name }}</h1>
+                <p class="cm-subtitle">
+                    {{ merchant.status === 'active' ? 'Activo' : 'Inactivo' }}
+                </p>
             </div>
+            <div class="flex flex-wrap gap-3 text-sm">
+                <Link
+                    :href="`/admin/merchants/${merchant.id}/edit`"
+                    class="text-primary hover:underline"
+                    >Editar</Link
+                >
+                <Link
+                    href="/admin/merchants"
+                    class="text-muted-foreground hover:underline"
+                    >Volver</Link
+                >
+            </div>
+        </header>
 
-            <section class="bg-surface shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-foreground">
-                    Datos del comercio
-                </h2>
-                <p class="mt-2 text-sm text-muted-foreground">
-                    {{ merchant.description }}
-                </p>
-                <p class="mt-1 text-sm text-muted-foreground">
-                    {{ merchant.contact_phone || 'Sin teléfono' }} ·
-                    {{ merchant.contact_email || 'Sin correo' }}
-                </p>
-            </section>
+        <UCard>
+            <h2 class="text-lg font-semibold text-foreground">
+                Datos del comercio
+            </h2>
+            <p class="mt-2 text-sm text-muted-foreground">
+                {{ merchant.description }}
+            </p>
+            <p class="mt-1 text-sm text-muted-foreground">
+                {{ merchant.contact_phone || 'Sin teléfono' }} ·
+                {{ merchant.contact_email || 'Sin correo' }}
+            </p>
+        </UCard>
 
-            <section class="bg-surface shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-foreground">
-                    Sucursales
-                </h2>
+        <UCard>
+            <h2 class="text-lg font-semibold text-foreground">Sucursales</h2>
 
-                <ul class="mt-3 divide-y divide-border text-sm">
-                    <li
-                        v-for="branch in branches"
-                        :key="branch.id"
-                        class="flex items-center justify-between py-2"
-                    >
-                        <span
+            <ul class="mt-3 divide-y divide-border text-sm">
+                <li
+                    v-for="branch in branches"
+                    :key="branch.id"
+                    class="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                    <span class="min-w-0 flex-1">
+                        <span class="block font-medium text-foreground"
                             >{{ branch.name }} — {{ branch.address }},
                             {{ branch.city }}</span
                         >
-                        <button
-                            type="button"
-                            class="text-danger hover:underline"
-                            @click="removeBranch(branch)"
-                        >
-                            Eliminar
-                        </button>
-                    </li>
-                    <li
-                        v-if="branches.length === 0"
-                        class="py-2 text-muted-foreground"
+                        <span class="block text-xs text-muted-foreground">{{
+                            formatScheduleText(
+                                branch.weekly_schedule,
+                                'Siempre disponible',
+                            )
+                        }}</span>
+                    </span>
+                    <UButton
+                        type="button"
+                        color="error"
+                        variant="ghost"
+                        size="sm"
+                        @click="removeBranch(branch)"
                     >
-                        Sin sucursales.
-                    </li>
-                </ul>
-
-                <form
-                    class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3"
-                    @submit.prevent="addBranch"
+                        Eliminar
+                    </UButton>
+                </li>
+                <li
+                    v-if="branches.length === 0"
+                    class="py-3 text-muted-foreground"
                 >
-                    <input
+                    Sin sucursales.
+                </li>
+            </ul>
+
+            <form
+                class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2"
+                @submit.prevent="addBranch"
+            >
+                <UFormField label="Nombre" :error="branchForm.errors.name">
+                    <UInput
                         v-model="branchForm.name"
                         type="text"
-                        placeholder="Nombre"
-                        required
-                        class="rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
+                        placeholder="Nombre de la sucursal"
+                        class="w-full"
                     />
-                    <input
+                </UFormField>
+                <UFormField label="Ciudad" :error="branchForm.errors.city">
+                    <UInput
                         v-model="branchForm.city"
                         type="text"
                         placeholder="Ciudad"
-                        required
-                        class="rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
+                        class="w-full"
                     />
-                    <input
+                </UFormField>
+                <UFormField
+                    label="Dirección"
+                    class="sm:col-span-2"
+                    :error="branchForm.errors.address"
+                >
+                    <UInput
                         v-model="branchForm.address"
                         type="text"
                         placeholder="Dirección"
-                        required
-                        class="sm:col-span-2 rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
+                        class="w-full"
                     />
-                    <input
+                </UFormField>
+                <div class="sm:col-span-2">
+                    <BusinessHoursEditor
                         v-model="branchForm.weekly_schedule"
-                        type="text"
-                        placeholder='Horario JSON, ej. {"lunes":"08:00-18:00"}'
-                        class="sm:col-span-2 rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
+                        id-prefix="admin-merchant-branch"
+                        :error="branchForm.errors.weekly_schedule ?? ''"
                     />
-                    <p
-                        v-if="branchForm.errors.weekly_schedule"
-                        class="sm:col-span-2 text-sm text-danger"
-                    >
-                        {{ branchForm.errors.weekly_schedule }}
-                    </p>
-                    <button
-                        type="submit"
-                        :disabled="branchForm.processing"
-                        class="sm:col-span-2 justify-self-start bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground px-4 py-2 rounded"
-                    >
+                </div>
+                <div class="sm:col-span-2">
+                    <UButton type="submit" :loading="branchForm.processing">
                         Agregar sucursal
-                    </button>
-                </form>
-            </section>
+                    </UButton>
+                </div>
+            </form>
+        </UCard>
 
-            <section class="bg-surface shadow rounded-lg p-6">
-                <h2 class="text-lg font-semibold text-foreground">
-                    Usuarios del comercio
-                </h2>
+        <UCard>
+            <h2 class="text-lg font-semibold text-foreground">
+                Usuarios del comercio
+            </h2>
 
-                <ul class="mt-3 divide-y divide-border text-sm">
-                    <li
-                        v-for="user in users"
-                        :key="user.user_id"
-                        class="flex items-center justify-between py-2"
-                    >
-                        <span
-                            >{{ user.name }} ({{ user.email }}) —
-                            {{ user.role }}</span
-                        >
-                        <button
-                            type="button"
-                            class="text-danger hover:underline"
-                            @click="removeUser(user)"
-                        >
-                            Quitar
-                        </button>
-                    </li>
-                    <li
-                        v-if="users.length === 0"
-                        class="py-2 text-muted-foreground"
-                    >
-                        Sin usuarios asignados.
-                    </li>
-                </ul>
-
-                <form
-                    class="mt-4 flex flex-col sm:flex-row gap-3"
-                    @submit.prevent="assignUser"
+            <ul class="mt-3 divide-y divide-border text-sm">
+                <li
+                    v-for="user in users"
+                    :key="user.user_id"
+                    class="flex flex-wrap items-center justify-between gap-2 py-3"
                 >
-                    <input
+                    <span
+                        ><span class="font-medium text-foreground">{{
+                            user.name
+                        }}</span>
+                        ({{ user.email }}) · {{ roleLabel(user.role) }}</span
+                    >
+                    <UButton
+                        type="button"
+                        color="error"
+                        variant="ghost"
+                        size="sm"
+                        @click="removeUser(user)"
+                    >
+                        Quitar
+                    </UButton>
+                </li>
+                <li
+                    v-if="users.length === 0"
+                    class="py-3 text-muted-foreground"
+                >
+                    Sin usuarios asignados.
+                </li>
+            </ul>
+
+            <form
+                class="mt-4 grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
+                @submit.prevent="assignUser"
+            >
+                <UFormField
+                    label="Correo del usuario"
+                    :error="userForm.errors.email"
+                >
+                    <UInput
                         v-model="userForm.email"
                         type="email"
-                        placeholder="Correo del usuario"
-                        required
-                        class="flex-1 rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
+                        placeholder="correo@ejemplo.com"
+                        class="w-full"
                     />
-                    <select
+                </UFormField>
+                <UFormField label="Rol">
+                    <USelect
                         v-model="userForm.role"
-                        class="rounded border-border-interactive focus:border-focus-ring focus:ring-focus-ring"
-                    >
-                        <option value="merchant_admin">Administrador</option>
-                        <option value="merchant_operator">Operador</option>
-                    </select>
-                    <button
-                        type="submit"
-                        :disabled="userForm.processing"
-                        class="bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-foreground px-4 py-2 rounded"
-                    >
-                        Asignar
-                    </button>
-                    <p v-if="userForm.errors.email" class="text-sm text-danger">
-                        {{ userForm.errors.email }}
-                    </p>
-                </form>
-            </section>
-        </div>
-    </main>
+                        :items="[
+                            {
+                                label: 'Administrador',
+                                value: 'merchant_admin',
+                            },
+                            {
+                                label: 'Operador',
+                                value: 'merchant_operator',
+                            },
+                        ]"
+                        class="w-full"
+                    />
+                </UFormField>
+                <UButton
+                    type="submit"
+                    :loading="userForm.processing"
+                    class="justify-center"
+                >
+                    Asignar
+                </UButton>
+                <p
+                    v-for="(error, field) in userForm.errors"
+                    :key="field"
+                    class="text-sm text-danger sm:col-span-3"
+                >
+                    {{ error }}
+                </p>
+            </form>
+        </UCard>
+    </div>
 </template>

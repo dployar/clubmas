@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
+import BusinessHoursEditor from '../../components/BusinessHoursEditor.vue'
 import { Link, router, useForm } from '@inertiajs/vue3'
 import { reactive } from 'vue'
+import { formatScheduleText } from '../../lib/schedule'
 
 interface Branch {
     id: number
@@ -9,6 +11,22 @@ interface Branch {
     address: string
     city: string
     weekly_schedule: Record<string, string>
+}
+
+interface BranchErrors {
+    name?: string
+    address?: string
+    city?: string
+    weekly_schedule?: string
+}
+
+interface BranchEdit {
+    name: string
+    address: string
+    city: string
+    weekly_schedule: string
+    errors: BranchErrors
+    processing: boolean
 }
 
 const props = defineProps<{
@@ -20,15 +38,11 @@ const form = useForm({
     name: '',
     address: '',
     city: '',
-    weekly_schedule: '{"lunes":"08:00-18:00"}',
+    weekly_schedule:
+        '{"lunes":"08:00-18:00","martes":"08:00-18:00","miercoles":"08:00-18:00","jueves":"08:00-18:00","viernes":"08:00-18:00"}',
 })
 
-const edits = reactive<
-    Record<
-        number,
-        { name: string; address: string; city: string; weekly_schedule: string }
-    >
->(
+const edits = reactive<Record<number, BranchEdit>>(
     Object.fromEntries(
         props.branches.map((branch) => [
             branch.id,
@@ -37,6 +51,8 @@ const edits = reactive<
                 address: branch.address,
                 city: branch.city,
                 weekly_schedule: JSON.stringify(branch.weekly_schedule ?? {}),
+                errors: {},
+                processing: false,
             },
         ]),
     ),
@@ -44,158 +60,251 @@ const edits = reactive<
 
 function createBranch() {
     form.post('/merchant/branches', {
+        preserveScroll: true,
         onSuccess: () => form.reset(),
     })
 }
 
 function updateBranch(id: number) {
-    router.put(`/merchant/branches/${id}`, edits[id])
+    const edit = edits[id]
+    if (!edit) {
+        return
+    }
+    edit.processing = true
+    edit.errors = {}
+    router.put(
+        `/merchant/branches/${id}`,
+        {
+            name: edit.name,
+            address: edit.address,
+            city: edit.city,
+            weekly_schedule: edit.weekly_schedule,
+        },
+        {
+            preserveScroll: true,
+            onError: (errors) => {
+                edit.errors = errors
+            },
+            onFinish: () => {
+                edit.processing = false
+            },
+        },
+    )
 }
 
 function removeBranch(id: number) {
-    router.delete(`/merchant/branches/${id}`)
+    if (confirm('¿Eliminar esta sucursal?')) {
+        router.delete(`/merchant/branches/${id}`, { preserveScroll: true })
+    }
 }
 
 defineOptions({ layout: PortalLayout })
 </script>
 
 <template>
-    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-4xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
+    <main class="min-h-screen bg-background py-8 px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-4xl space-y-6">
+            <header class="cm-page-header">
                 <div>
-                    <h1 class="text-2xl font-bold text-primary">Sucursales</h1>
-                    <p class="text-sm text-muted-foreground">
-                        {{ merchant.name }}
-                    </p>
+                    <h1 class="cm-title">Sucursales</h1>
+                    <p class="cm-subtitle">{{ merchant.name }}</p>
                 </div>
                 <Link
                     href="/merchant/profile"
-                    class="text-sm text-primary hover:underline"
+                    class="text-sm font-medium text-primary hover:underline"
                     >Volver al perfil</Link
                 >
-            </div>
+            </header>
 
-            <section class="space-y-3">
-                <form
+            <section class="space-y-4">
+                <UCard
                     v-for="branch in branches"
                     :key="branch.id"
-                    class="grid gap-3 rounded-lg bg-surface p-5 shadow sm:grid-cols-2"
-                    @submit.prevent="updateBranch(branch.id)"
+                    class="border border-border"
                 >
-                    <label class="text-sm"
-                        ><span class="font-medium text-foreground">Nombre</span
-                        ><input
-                            v-model="edits[branch.id].name"
-                            type="text"
-                            class="mt-1 w-full rounded border-border-interactive"
-                    /></label>
-                    <label class="text-sm"
-                        ><span class="font-medium text-foreground">Ciudad</span
-                        ><input
-                            v-model="edits[branch.id].city"
-                            type="text"
-                            class="mt-1 w-full rounded border-border-interactive"
-                    /></label>
-                    <label class="text-sm sm:col-span-2"
-                        ><span class="font-medium text-foreground"
-                            >Dirección</span
-                        ><input
-                            v-model="edits[branch.id].address"
-                            type="text"
-                            class="mt-1 w-full rounded border-border-interactive"
-                    /></label>
-                    <label class="text-sm sm:col-span-2"
-                        ><span class="font-medium text-foreground"
-                            >Horarios (JSON)</span
-                        ><textarea
-                            v-model="edits[branch.id].weekly_schedule"
-                            rows="2"
-                            class="mt-1 w-full rounded border-border-interactive font-mono text-sm"
-                        />
-                    </label>
-                    <div class="flex gap-3 sm:col-span-2">
-                        <button
-                            type="submit"
-                            class="rounded bg-primary px-4 py-2 text-sm text-primary-foreground"
+                    <template #header>
+                        <div
+                            class="flex flex-wrap items-start justify-between gap-3"
                         >
-                            Guardar
-                        </button>
-                        <button
-                            type="button"
-                            class="rounded border border-danger px-4 py-2 text-sm text-danger"
-                            @click="removeBranch(branch.id)"
-                        >
-                            Eliminar
-                        </button>
-                    </div>
-                </form>
-                <p
-                    v-if="branches.length === 0"
-                    class="rounded-lg bg-surface p-6 text-center text-sm text-muted-foreground shadow"
-                >
-                    Sin sucursales.
-                </p>
+                            <div>
+                                <h2
+                                    class="text-lg font-semibold text-foreground"
+                                >
+                                    {{ branch.name }}
+                                </h2>
+                                <p class="mt-1 text-sm text-muted-foreground">
+                                    {{ branch.address }} · {{ branch.city }}
+                                </p>
+                                <p class="mt-1 text-sm text-foreground">
+                                    <span class="font-medium">Horario:</span>
+                                    {{
+                                        formatScheduleText(
+                                            branch.weekly_schedule,
+                                            'Siempre disponible',
+                                        )
+                                    }}
+                                </p>
+                            </div>
+                        </div>
+                    </template>
+
+                    <form
+                        class="grid gap-4 sm:grid-cols-2"
+                        @submit.prevent="updateBranch(branch.id)"
+                    >
+                        <UFormField label="Nombre">
+                            <UInput
+                                v-model="edits[branch.id].name"
+                                type="text"
+                                class="w-full"
+                                :aria-invalid="
+                                    Boolean(edits[branch.id].errors.name) ||
+                                    undefined
+                                "
+                            />
+                            <p
+                                v-if="edits[branch.id].errors.name"
+                                class="mt-1 text-sm text-danger"
+                            >
+                                {{ edits[branch.id].errors.name }}
+                            </p>
+                        </UFormField>
+                        <UFormField label="Ciudad">
+                            <UInput
+                                v-model="edits[branch.id].city"
+                                type="text"
+                                class="w-full"
+                                :aria-invalid="
+                                    Boolean(edits[branch.id].errors.city) ||
+                                    undefined
+                                "
+                            />
+                            <p
+                                v-if="edits[branch.id].errors.city"
+                                class="mt-1 text-sm text-danger"
+                            >
+                                {{ edits[branch.id].errors.city }}
+                            </p>
+                        </UFormField>
+                        <UFormField label="Dirección" class="sm:col-span-2">
+                            <UInput
+                                v-model="edits[branch.id].address"
+                                type="text"
+                                class="w-full"
+                                :aria-invalid="
+                                    Boolean(edits[branch.id].errors.address) ||
+                                    undefined
+                                "
+                            />
+                            <p
+                                v-if="edits[branch.id].errors.address"
+                                class="mt-1 text-sm text-danger"
+                            >
+                                {{ edits[branch.id].errors.address }}
+                            </p>
+                        </UFormField>
+
+                        <div class="sm:col-span-2">
+                            <BusinessHoursEditor
+                                v-model="edits[branch.id].weekly_schedule"
+                                :id-prefix="`branch-${branch.id}`"
+                                :error="
+                                    edits[branch.id].errors.weekly_schedule ??
+                                    ''
+                                "
+                            />
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 sm:col-span-2">
+                            <UButton
+                                type="submit"
+                                :loading="edits[branch.id].processing"
+                            >
+                                Guardar cambios
+                            </UButton>
+                            <UButton
+                                type="button"
+                                color="error"
+                                variant="outline"
+                                @click="removeBranch(branch.id)"
+                            >
+                                Eliminar
+                            </UButton>
+                        </div>
+                    </form>
+                </UCard>
+
+                <UCard v-if="branches.length === 0">
+                    <p class="text-center text-sm text-muted-foreground">
+                        Todavía no tenés sucursales cargadas.
+                    </p>
+                </UCard>
             </section>
 
-            <form
-                class="grid gap-3 rounded-lg bg-surface p-6 shadow sm:grid-cols-2"
-                @submit.prevent="createBranch"
-            >
-                <h2 class="text-lg font-semibold text-foreground sm:col-span-2">
-                    Nueva sucursal
-                </h2>
-                <label class="text-sm"
-                    ><span class="font-medium text-foreground">Nombre</span
-                    ><input
-                        v-model="form.name"
-                        type="text"
-                        class="mt-1 w-full rounded border-border-interactive"
-                    /><span v-if="form.errors.name" class="text-danger">{{
-                        form.errors.name
-                    }}</span></label
+            <UCard>
+                <form
+                    class="grid gap-4 sm:grid-cols-2"
+                    @submit.prevent="createBranch"
                 >
-                <label class="text-sm"
-                    ><span class="font-medium text-foreground">Ciudad</span
-                    ><input
-                        v-model="form.city"
-                        type="text"
-                        class="mt-1 w-full rounded border-border-interactive"
-                    /><span v-if="form.errors.city" class="text-danger">{{
-                        form.errors.city
-                    }}</span></label
-                >
-                <label class="text-sm sm:col-span-2"
-                    ><span class="font-medium text-foreground">Dirección</span
-                    ><input
-                        v-model="form.address"
-                        type="text"
-                        class="mt-1 w-full rounded border-border-interactive"
-                    /><span v-if="form.errors.address" class="text-danger">{{
-                        form.errors.address
-                    }}</span></label
-                >
-                <label class="text-sm sm:col-span-2"
-                    ><span class="font-medium text-foreground"
-                        >Horarios (JSON)</span
-                    ><textarea
-                        v-model="form.weekly_schedule"
-                        rows="2"
-                        class="mt-1 w-full rounded border-border-interactive font-mono text-sm"
-                    /><span
-                        v-if="form.errors.weekly_schedule"
-                        class="text-danger"
-                        >{{ form.errors.weekly_schedule }}</span
-                    ></label
-                >
-                <button
-                    type="submit"
-                    :disabled="form.processing"
-                    class="rounded bg-primary px-5 py-3 font-medium text-primary-foreground sm:col-span-2"
-                >
-                    Agregar sucursal
-                </button>
-            </form>
+                    <div class="sm:col-span-2">
+                        <h2 class="text-lg font-semibold text-foreground">
+                            Nueva sucursal
+                        </h2>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            Configurá los días y horarios de atención.
+                        </p>
+                    </div>
+
+                    <UFormField label="Nombre" :error="form.errors.name">
+                        <UInput
+                            v-model="form.name"
+                            type="text"
+                            class="w-full"
+                            :aria-invalid="
+                                Boolean(form.errors.name) || undefined
+                            "
+                        />
+                    </UFormField>
+                    <UFormField label="Ciudad" :error="form.errors.city">
+                        <UInput
+                            v-model="form.city"
+                            type="text"
+                            class="w-full"
+                            :aria-invalid="
+                                Boolean(form.errors.city) || undefined
+                            "
+                        />
+                    </UFormField>
+                    <UFormField
+                        label="Dirección"
+                        class="sm:col-span-2"
+                        :error="form.errors.address"
+                    >
+                        <UInput
+                            v-model="form.address"
+                            type="text"
+                            class="w-full"
+                            :aria-invalid="
+                                Boolean(form.errors.address) || undefined
+                            "
+                        />
+                    </UFormField>
+
+                    <div class="sm:col-span-2">
+                        <BusinessHoursEditor
+                            v-model="form.weekly_schedule"
+                            id-prefix="new-branch"
+                            :error="form.errors.weekly_schedule ?? ''"
+                        />
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <UButton type="submit" :loading="form.processing" block>
+                            Agregar sucursal
+                        </UButton>
+                    </div>
+                </form>
+            </UCard>
         </div>
     </main>
 </template>

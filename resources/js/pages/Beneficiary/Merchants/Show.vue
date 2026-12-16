@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3'
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue'
 import Status from '../../../components/Status.vue'
+import { formatScheduleSegments } from '../../../lib/schedule'
 import type { Benefit, Merchant, MerchantBranch } from '../../../types/catalog'
 
 defineProps<{
@@ -73,11 +74,22 @@ defineProps<{
                             {{ branch.address }} · {{ branch.city }}
                         </p>
                         <p
-                            v-for="(hours, day) in branch.weekly_schedule"
-                            :key="day"
+                            v-for="segment in formatScheduleSegments(
+                                branch.weekly_schedule,
+                            )"
+                            :key="segment.label"
                             class="text-xs text-muted-foreground"
                         >
-                            {{ day }}: {{ hours }}
+                            {{ segment.label }}: {{ segment.hours }}
+                        </p>
+                        <p
+                            v-if="
+                                formatScheduleSegments(branch.weekly_schedule)
+                                    .length === 0
+                            "
+                            class="text-xs text-muted-foreground"
+                        >
+                            Horario no definido
                         </p>
                     </li>
                 </ul>
