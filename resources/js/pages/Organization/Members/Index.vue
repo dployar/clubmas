@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../../lib/labels'
+import { formatDate } from '../../../lib/format'
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
@@ -132,20 +134,11 @@ defineOptions({ layout: PortalLayout })
                                             : 'text-muted-foreground'
                                     "
                                 >
-                                    {{
-                                        statusLabels[member.status] ||
-                                        member.status
-                                    }}
+                                    {{ statusLabel(member.status) }}
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">
-                                {{
-                                    member.activated_at
-                                        ? new Date(
-                                              member.activated_at,
-                                          ).toLocaleDateString('es-PY')
-                                        : '—'
-                                }}
+                                {{ formatDate(member.activated_at) }}
                             </td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button

@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/vue3'
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue'
 import Pagination from '../../../components/Pagination.vue'
 import { formatAsuncionDate } from '../../../lib/format'
+import { statusLabel } from '../../../lib/labels'
 import type { CouponListItem } from '../../../types/coupon'
 
 defineProps<{
@@ -85,7 +86,7 @@ const statusClasses: Record<string, string> = {
                                     'cm-badge-neutral',
                             ]"
                         >
-                            {{ statusLabels[coupon.status] || coupon.status }}
+                            {{ statusLabel(coupon.status) }}
                         </span>
                     </div>
                     <p class="text-sm text-muted-foreground">

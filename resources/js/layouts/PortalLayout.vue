@@ -138,9 +138,16 @@ function signOut(): void {
 
             <div class="cm-sidebar-footer">
                 <span v-if="user" class="cm-user-email">{{ user.email }}</span>
-                <button type="button" class="cm-nav-item" @click="signOut">
+                <UButton
+                    type="button"
+                    color="neutral"
+                    variant="ghost"
+                    block
+                    class="justify-start"
+                    @click="signOut"
+                >
                     Cerrar sesión
-                </button>
+                </UButton>
             </div>
         </aside>
 

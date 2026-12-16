@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../../lib/labels'
+import { formatDate, formatGuaranies } from '../../../lib/format'
 import PricingForm from './Form.vue'
 
 interface Organization {
@@ -76,7 +78,7 @@ const statusBadges: Record<string, string> = {
 }
 
 function formatGs(amount: number): string {
-    return `Gs. ${amount.toLocaleString('es-PY')}`
+    return formatGuaranies(amount)
 }
 
 function act(organizationID: number, action: string): void {
@@ -141,7 +143,7 @@ defineOptions({ layout: PortalLayout })
                                 statusBadges[row.status] || 'cm-badge-neutral',
                             ]"
                         >
-                            {{ statusLabels[row.status] || row.status }}
+                            {{ statusLabel(row.status) }}
                         </span>
                         <div class="cm-muted">
                             {{
@@ -155,22 +157,14 @@ defineOptions({ layout: PortalLayout })
                             class="cm-muted"
                         >
                             Prueba hasta
-                            {{
-                                new Date(
-                                    row.subscription.trial_ends_at,
-                                ).toLocaleDateString('es-PY')
-                            }}
+                            {{ formatDate(row.subscription.trial_ends_at) }}
                         </div>
                         <div
                             v-if="row.subscription?.protected_until"
                             class="cm-muted"
                         >
                             Protegida hasta
-                            {{
-                                new Date(
-                                    row.subscription.protected_until,
-                                ).toLocaleDateString('es-PY')
-                            }}
+                            {{ formatDate(row.subscription.protected_until) }}
                         </div>
                         <div
                             class="cm-muted"

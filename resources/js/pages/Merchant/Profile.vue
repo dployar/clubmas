@@ -4,6 +4,7 @@ import { Link, router, useForm } from '@inertiajs/vue3'
 import Avatar from '../../components/Avatar.vue'
 import AvatarField from '../../components/AvatarField.vue'
 import type { AvatarProps } from '../../types/avatar'
+import { roleLabel } from '../../lib/labels'
 
 interface Merchant {
     id: number
@@ -39,10 +40,10 @@ const operator = useForm({
     role: 'merchant_operator',
 })
 
-const roleLabels: Record<string, string> = {
-    merchant_admin: 'Administrador',
-    merchant_operator: 'Operador',
-}
+const roleItems = [
+    { label: 'Operador', value: 'merchant_operator' },
+    { label: 'Administrador', value: 'merchant_admin' },
+]
 
 function saveProfile() {
     profile.put('/merchant/profile', { forceFormData: true })
@@ -55,7 +56,9 @@ function addOperator() {
 }
 
 function removeOperator(id: number) {
-    router.delete(`/merchant/operators/${id}`)
+    if (confirm('¿Quitar el acceso de este operador?')) {
+        router.delete(`/merchant/operators/${id}`)
+    }
 }
 
 function onLogo(event: Event) {
@@ -67,178 +70,188 @@ defineOptions({ layout: PortalLayout })
 </script>
 
 <template>
-    <main class="min-h-screen bg-surface py-8 px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-4xl space-y-5">
         <AvatarField
             :avatar="props.avatar"
             upload-url="/merchant/avatar"
             label="Imagen del comercio"
         />
-        <div class="mx-auto max-w-4xl space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <h1 class="text-2xl font-bold text-primary">
-                    Perfil del comercio
-                </h1>
-                <div class="flex gap-3 text-sm">
-                    <Link href="/merchant" class="text-primary hover:underline"
-                        >Inicio</Link
-                    >
-                    <Link
-                        href="/merchant/branches"
-                        class="text-primary hover:underline"
-                        >Sucursales</Link
-                    >
-                </div>
-            </div>
 
+        <header class="cm-page-header">
+            <div>
+                <h1 class="cm-title">Perfil del comercio</h1>
+                <p class="cm-subtitle">
+                    Datos comerciales, logotipo y operadores
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-3 text-sm">
+                <Link href="/merchant" class="text-primary hover:underline"
+                    >Inicio</Link
+                >
+                <Link
+                    href="/merchant/branches"
+                    class="text-primary hover:underline"
+                    >Sucursales</Link
+                >
+            </div>
+        </header>
+
+        <UCard>
             <form
-                class="grid gap-4 rounded-lg bg-surface p-6 shadow sm:grid-cols-2"
+                class="grid gap-4 sm:grid-cols-2"
                 @submit.prevent="saveProfile"
             >
-                <label class="block text-sm">
-                    <span class="font-medium text-foreground"
-                        >Nombre del comercio</span
-                    >
-                    <input
+                <UFormField
+                    label="Nombre del comercio"
+                    :error="profile.errors.name"
+                >
+                    <UInput
                         v-model="profile.name"
                         type="text"
-                        class="mt-1 w-full rounded border-border-interactive"
+                        class="w-full"
+                        :aria-invalid="
+                            Boolean(profile.errors.name) || undefined
+                        "
                     />
-                    <span v-if="profile.errors.name" class="text-danger">{{
-                        profile.errors.name
-                    }}</span>
-                </label>
+                </UFormField>
 
-                <label class="block text-sm">
-                    <span class="font-medium text-foreground"
-                        >Correo de contacto</span
-                    >
-                    <input
+                <UFormField
+                    label="Correo de contacto"
+                    :error="profile.errors.contact_email"
+                >
+                    <UInput
                         v-model="profile.contact_email"
                         type="email"
-                        class="mt-1 w-full rounded border-border-interactive"
+                        class="w-full"
+                        :aria-invalid="
+                            Boolean(profile.errors.contact_email) || undefined
+                        "
                     />
-                    <span
-                        v-if="profile.errors.contact_email"
-                        class="text-danger"
-                        >{{ profile.errors.contact_email }}</span
-                    >
-                </label>
+                </UFormField>
 
-                <label class="block text-sm">
-                    <span class="font-medium text-foreground">Teléfono</span>
-                    <input
+                <UFormField
+                    label="Teléfono"
+                    :error="profile.errors.contact_phone"
+                >
+                    <UInput
                         v-model="profile.contact_phone"
                         type="text"
-                        class="mt-1 w-full rounded border-border-interactive"
+                        class="w-full"
                     />
-                </label>
+                </UFormField>
 
-                <label class="block text-sm">
-                    <span class="font-medium text-foreground">Logotipo</span>
+                <UFormField label="Logotipo" :error="profile.errors.logo">
                     <input
                         type="file"
                         accept="image/*"
-                        class="mt-1 w-full text-sm"
+                        class="mt-1 block w-full text-sm"
+                        aria-label="Logotipo del comercio"
                         @change="onLogo"
                     />
-                    <span v-if="profile.errors.logo" class="text-danger">{{
-                        profile.errors.logo
-                    }}</span>
-                </label>
+                </UFormField>
 
-                <label class="block text-sm sm:col-span-2">
-                    <span class="font-medium text-foreground">Descripción</span>
-                    <textarea
-                        v-model="profile.description"
-                        rows="3"
-                        class="mt-1 w-full rounded border-border-interactive"
-                    />
-                    <span
-                        v-if="profile.errors.description"
-                        class="text-danger"
-                        >{{ profile.errors.description }}</span
-                    >
-                </label>
-
-                <button
-                    type="submit"
-                    :disabled="profile.processing"
-                    class="rounded bg-primary px-5 py-3 font-medium text-primary-foreground hover:bg-primary-hover disabled:opacity-50 sm:col-span-2"
+                <UFormField
+                    label="Descripción"
+                    class="sm:col-span-2"
+                    :error="profile.errors.description"
                 >
-                    Guardar perfil
-                </button>
-            </form>
+                    <UTextarea
+                        v-model="profile.description"
+                        :rows="3"
+                        class="w-full"
+                        :aria-invalid="
+                            Boolean(profile.errors.description) || undefined
+                        "
+                    />
+                </UFormField>
 
-            <section class="rounded-lg bg-surface p-6 shadow">
-                <h2 class="text-lg font-semibold text-foreground">
-                    Operadores
-                </h2>
-                <ul class="mt-3 divide-y">
-                    <li
-                        v-for="item in operators"
-                        :key="item.id"
-                        class="flex flex-wrap items-center justify-between gap-2 py-3"
-                    >
-                        <div>
-                            <p class="font-medium">
+                <div class="sm:col-span-2">
+                    <UButton type="submit" :loading="profile.processing">
+                        Guardar perfil
+                    </UButton>
+                </div>
+            </form>
+        </UCard>
+
+        <UCard>
+            <h2 class="text-lg font-semibold text-foreground">Operadores</h2>
+            <ul class="mt-3 divide-y divide-border">
+                <li
+                    v-for="item in operators"
+                    :key="item.id"
+                    class="flex flex-wrap items-center justify-between gap-2 py-3"
+                >
+                    <div class="flex min-w-0 items-center gap-3">
+                        <Avatar
+                            :avatar="
+                                item.user
+                                    ? {
+                                          kind: 'user' as const,
+                                          name: item.user.name,
+                                      }
+                                    : null
+                            "
+                            size="sm"
+                            decorative
+                        />
+                        <div class="min-w-0">
+                            <p class="font-medium text-foreground">
                                 {{ item.user?.name || 'Usuario' }}
                             </p>
-                            <p class="text-sm text-muted-foreground">
+                            <p class="truncate text-sm text-muted-foreground">
                                 {{ item.user?.email }} ·
-                                {{
-                                    roleLabels[item.role?.name || ''] ||
-                                    item.role?.name
-                                }}
+                                {{ roleLabel(item.role?.name) }}
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            class="text-sm text-danger hover:underline"
-                            @click="removeOperator(item.id)"
-                        >
-                            Quitar
-                        </button>
-                    </li>
-                    <li
-                        v-if="operators.length === 0"
-                        class="py-4 text-sm text-muted-foreground"
+                    </div>
+                    <UButton
+                        type="button"
+                        color="error"
+                        variant="ghost"
+                        size="sm"
+                        @click="removeOperator(item.id)"
                     >
-                        Sin operadores asignados.
-                    </li>
-                </ul>
-
-                <form
-                    class="mt-4 flex flex-wrap gap-2"
-                    @submit.prevent="addOperator"
+                        Quitar
+                    </UButton>
+                </li>
+                <li
+                    v-if="operators.length === 0"
+                    class="py-4 text-sm text-muted-foreground"
                 >
-                    <input
+                    Sin operadores asignados.
+                </li>
+            </ul>
+
+            <form
+                class="mt-4 grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end"
+                @submit.prevent="addOperator"
+            >
+                <UFormField label="Correo" :error="operator.errors.email">
+                    <UInput
                         v-model="operator.email"
                         type="email"
                         placeholder="correo@ejemplo.com"
-                        class="min-w-52 flex-1 rounded border-border-interactive text-sm"
+                        class="w-full"
+                        :aria-invalid="
+                            Boolean(operator.errors.email) || undefined
+                        "
                     />
-                    <select
+                </UFormField>
+                <UFormField label="Rol" :error="operator.errors.role">
+                    <USelect
                         v-model="operator.role"
-                        class="rounded border-border-interactive text-sm"
-                    >
-                        <option value="merchant_operator">Operador</option>
-                        <option value="merchant_admin">Administrador</option>
-                    </select>
-                    <button
-                        type="submit"
-                        :disabled="operator.processing"
-                        class="rounded bg-primary px-4 py-2 text-sm text-primary-foreground"
-                    >
-                        Asignar
-                    </button>
-                </form>
-                <p
-                    v-if="operator.errors.email"
-                    class="mt-1 text-sm text-danger"
+                        :items="roleItems"
+                        class="w-full"
+                    />
+                </UFormField>
+                <UButton
+                    type="submit"
+                    :loading="operator.processing"
+                    class="justify-center"
                 >
-                    {{ operator.errors.email }}
-                </p>
-            </section>
-        </div>
-    </main>
+                    Asignar
+                </UButton>
+            </form>
+        </UCard>
+    </div>
 </template>

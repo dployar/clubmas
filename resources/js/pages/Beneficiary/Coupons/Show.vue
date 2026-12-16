@@ -2,6 +2,7 @@
 import { Link, router } from '@inertiajs/vue3'
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue'
 import { formatAsuncionDate } from '../../../lib/format'
+import { statusLabel } from '../../../lib/labels'
 import type { CouponProps } from '../../../types/coupon'
 
 const props = defineProps<CouponProps>()
@@ -40,7 +41,7 @@ function cancel() {
                     <span
                         class="rounded-full bg-brand-primary/20 px-3 py-1 text-sm text-primary"
                     >
-                        {{ statusLabels[status] || status }}
+                        {{ statusLabel(status) }}
                     </span>
                 </div>
 

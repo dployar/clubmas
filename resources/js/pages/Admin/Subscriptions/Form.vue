@@ -189,7 +189,10 @@ function submit(): void {
             <button type="submit" class="cm-btn cm-btn-success">
                 Guardar tarifa
             </button>
-            <span class="cm-muted">Moneda: {{ form.currency }}</span>
+            <span class="cm-muted"
+                >Moneda: {{ currencyLabel(form.currency) }}</span
+            >
         </div>
     </form>
 </template>
+import { currencyLabel } from '../../../lib/labels'

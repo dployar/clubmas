@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../../lib/labels'
+import { formatGuaranies } from '../../../lib/format'
 import { router } from '@inertiajs/vue3'
 
 interface Benefit {
@@ -39,8 +41,7 @@ function act(benefit: Benefit, action: string) {
 }
 
 function formatGs(value: number | null): string {
-    if (value === null) return '—'
-    return 'Gs. ' + new Intl.NumberFormat('es-PY').format(value)
+    return value === null ? '—' : formatGuaranies(value)
 }
 
 defineOptions({ layout: PortalLayout })
@@ -85,7 +86,7 @@ defineOptions({ layout: PortalLayout })
                                 {{ item.discount_value ?? '—' }}
                             </td>
                             <td class="px-4 py-3">
-                                {{ labels[item.status] ?? item.status }}
+                                {{ statusLabel(item.status) }}
                             </td>
                             <td class="px-4 py-3 space-x-2">
                                 <button

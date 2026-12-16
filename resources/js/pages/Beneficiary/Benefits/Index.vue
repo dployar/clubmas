@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3'
+import { benefitTypeLabel } from '../../../lib/labels'
 import BeneficiaryLayout from '../../../layouts/Beneficiary.vue'
 import MerchantAvatar from '../../../components/MerchantAvatar.vue'
 import Pagination from '../../../components/Pagination.vue'
@@ -24,15 +25,6 @@ defineProps<{
         import('../../../types/avatar').AvatarProps
     >
 }>()
-
-const typeLabels: Record<string, string> = {
-    percentage: 'Descuento',
-    fixed_amount: 'Monto fijo',
-    preferred_price: 'Precio preferencial',
-    promotion: 'Promoción',
-    free: 'Gratis',
-    courtesy: 'Cortesía',
-}
 </script>
 
 <template>
@@ -171,7 +163,7 @@ const typeLabels: Record<string, string> = {
                         </p>
                     </div>
                     <p class="text-[13px] text-muted-foreground">
-                        {{ typeLabels[benefit.type] || benefit.type }}
+                        {{ benefitTypeLabel(benefit.type) }}
                     </p>
                     <div class="mt-2">
                         <span class="cm-btn cm-btn-outline cm-btn-sm"
