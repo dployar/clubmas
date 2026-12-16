@@ -1,0 +1,121 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+x-runtime: &runtime
+  image: ${NONIFY_IMAGE:?set an approved image reference}
+  env_file: ${NONIFY_APP_ENV_FILE:?set the app environment file}
+  environment: &app-environment
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_URL: https://${NONIFY_HOST:?set the canonical host}
+    APP_TIMEZONE: America/Asuncion
+    SESSION_DRIVER: database
+    SESSION_SECURE_COOKIE: "true"
+    SESSION_SAME_SITE: lax
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    TRUSTED_PROXIES: ${NONIFY_PROXY_IP:-172.30.19.2}
+    SERVER_HOST: 0.0.0.0
+    SERVER_PORT: "8000"
+    INERTIA_SSR: "false"
+    DB_MAX_CONNECTIONS: "5"
+    GOMEMLIMIT: 112MiB
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=32m,mode=1777"]
+  networks: [backend, egress]
+  logging: *logging
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    env_file: ${NONIFY_DB_ENV_FILE:?set the PostgreSQL environment file}
+    restart: unless-stopped
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30"]
+    mem_limit: 270m
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    logging: *logging
+
+  app:
+    <<: *runtime
+    mem_limit: 180m
+    environment:
+      <<: *app-environment
+      GOMEMLIMIT: 128MiB
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8000/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  worker:
+    <<: *runtime
+    command: ["queue:work"]
+    mem_limit: 140m
+    depends_on:
+      app:
+        condition: service_healthy
+
+  scheduler:
+    <<: *runtime
+    command: ["schedule:work"]
+    mem_limit: 140m
+    depends_on:
+      app:
+        condition: service_healthy
+
+  nginx:
+    image: nginx:1.28-alpine
+    restart: unless-stopped
+    mem_limit: 48m
+    ports:
+      - "${NONIFY_BIND:-0.0.0.0}:${NONIFY_HTTP_PORT:-80}:80"
+      - "${NONIFY_BIND:-0.0.0.0}:${NONIFY_HTTPS_PORT:-443}:443"
+    environment:
+      NONIFY_HOST: ${NONIFY_HOST:?set the canonical host}
+      NGINX_ENVSUBST_FILTER: ^NONIFY_HOST$
+    volumes:
+      - ./docker/nginx.production.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${NONIFY_TLS_DIR:?set the certificate directory}:/etc/nginx/tls:ro
+      - ${NONIFY_REAL_IP_CONF:?set the trusted edge config file}:/etc/nginx/conf.d/real-ip.conf:ro
+    networks:
+      backend:
+        ipv4_address: ${NONIFY_PROXY_IP:-172.30.19.2}
+      edge:
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *logging
+
+networks:
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${NONIFY_BACKEND_SUBNET:-172.30.19.0/24}
+          ip_range: ${NONIFY_BACKEND_DYNAMIC_RANGE:-172.30.19.128/25}
+  egress: {}
+  edge: {}
+
+volumes:
+  pgdata:

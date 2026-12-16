@@ -1,5 +1,6 @@
 # Git
 .git/
+.git
 .gitignore
 .dockerignore
 .worktrees/
@@ -41,3 +42,18 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local state, credentials and recovery material
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.dump
+**/*.sql.gz
+.aws/
+.agents/
+.codex/
+storage/
+backups/
+certs/

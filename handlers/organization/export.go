@@ -3,7 +3,9 @@ package organization
 import (
 	"encoding/csv"
 	"io"
+	"net/http"
 	"strings"
+	"unicode"
 
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
@@ -16,7 +18,8 @@ import (
 
 // MembersExport descarga en CSV los beneficiarios de la institución.
 func MembersExport(r *web.Request) *web.Response {
-	organization, err := tenancy.CurrentOrganization(r, models.CurrentUser(r))
+	user := models.CurrentUser(r.Context())
+	organization, err := tenancy.CurrentOrganization(r, user)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -38,8 +41,16 @@ func MembersExport(r *web.Request) *web.Response {
 		query = query.WhereEq("status", status)
 	}
 
-	members, err := query.Get(r)
+	const maxRows = 5000
+	members, err := query.Limit(maxRows + 1).Get(r)
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if len(members) > maxRows {
+		return web.Abortf(http.StatusUnprocessableEntity, "Acotá la búsqueda para exportar hasta 5000 beneficiarios.")
+	}
+	if err := tenancy.Write(r.Context(), &user.ID, "organization.members.exported", "organization", organization.ID, map[string]any{"rows": len(members)}, r.IP()); err != nil {
 		return web.Fail(err)
 	}
 
@@ -58,12 +69,27 @@ func MembersExport(r *web.Request) *web.Response {
 			if member.ActivatedAt != nil {
 				activated = member.ActivatedAt.Format("2006-01-02")
 			}
-			if err := writer.Write([]string{member.Email, name, member.Status, activated}); err != nil {
+			if err := writer.Write([]string{safeCSVText(member.Email), safeCSVText(name), member.Status, activated}); err != nil {
 				return err
 			}
 		}
 
 		writer.Flush()
 		return writer.Error()
-	})
+	}).WithHeader("Cache-Control", "no-store")
+}
+
+// safeCSVText keeps untrusted values as text in spreadsheet applications.
+func safeCSVText(value string) string {
+	value = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) {
+			return -1
+		}
+		return r
+	}, value)
+	switch text := strings.TrimLeftFunc(value, unicode.IsSpace); {
+	case strings.HasPrefix(text, "="), strings.HasPrefix(text, "+"), strings.HasPrefix(text, "-"), strings.HasPrefix(text, "@"):
+		return "'" + value
+	}
+	return value
 }

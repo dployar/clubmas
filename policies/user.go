@@ -22,13 +22,3 @@ func HasRole(roleName string) auth.Ability[models.User] {
 		return auth.Allow(user.HasRole(roleName))
 	}
 }
-
-// orAdmin envuelve una habilidad concediéndola también a los superadministradores.
-func orAdmin(ability auth.Ability[models.User]) auth.Ability[models.User] {
-	return func(ctx context.Context, user *models.User) error {
-		if user.IsSuperadmin {
-			return nil
-		}
-		return ability(ctx, user)
-	}
-}

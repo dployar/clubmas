@@ -1,6 +1,11 @@
 package bootstrap
 
 import (
+	"net/netip"
+	"net/url"
+	"os"
+	"strings"
+
 	laravel "go.laravel.com"
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
@@ -8,6 +13,7 @@ import (
 	"go.laravel.com/db/postgres"
 	"go.laravel.com/head"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -32,6 +38,17 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			if cfg.App.Env == config.Production {
+				if appURL, err := url.Parse(cfg.App.URL); err == nil {
+					m.Replace(middleware.TrustHosts{Hosts: []string{appURL.Hostname(), "127.0.0.1"}})
+				}
+				for _, candidate := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
+					candidate = strings.TrimSpace(candidate)
+					if address, err := netip.ParseAddr(candidate); err == nil {
+						m.Proxies = append(m.Proxies, address.String())
+					}
+				}
+			}
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{

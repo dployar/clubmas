@@ -85,6 +85,10 @@ defineOptions({ layout: PortalLayout })
                 <h1 class="text-2xl font-bold text-primary">
                     {{ benefit ? 'Editar beneficio' : 'Nuevo beneficio' }}
                 </h1>
+                <p class="mt-2 text-sm text-muted-foreground">
+                    Este beneficio se publica en el catálogo compartido. Las
+                    condiciones no deben prometer exclusividad por organización.
+                </p>
                 <Link
                     href="/merchant/benefits"
                     class="text-sm text-primary hover:underline"

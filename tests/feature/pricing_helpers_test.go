@@ -12,7 +12,6 @@ import (
 
 	"app/models"
 	"app/services/billing"
-	"app/tests"
 )
 
 // pricingOrganization crea una institución con programa y el número indicado de
@@ -132,11 +131,4 @@ func pricingClosePeriod(t *testing.T, client *laraveltest.Client, subscription m
 	}
 
 	return *record
-}
-
-// pricingFeatureClient prepara un cliente con un superadministrador.
-func pricingFeatureClient(t *testing.T) *laraveltest.Client {
-	t.Helper()
-
-	return tests.New(t)
 }

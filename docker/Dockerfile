@@ -1,20 +1,25 @@
-# Stage 1: Go + Node build
-FROM golang:1.27-alpine AS build
+FROM oven/bun:1.4.0 AS frontend
 WORKDIR /app
-RUN apk add --no-cache nodejs npm make gcc g++ sqlite-dev
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY vite.config.ts tsconfig.json ./
+COPY resources resources
+COPY public public
+RUN bun run build
+
+FROM golang:1.27.5-alpine AS backend
+WORKDIR /app
+ENV GOTOOLCHAIN=local
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN go build -o /app/bin/app .
-RUN npm ci && npm run build
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/nonify .
 
-# Stage 2: runtime
-FROM alpine:3.19
-RUN apk add --no-cache ca-certificates tzdata postgresql-client
+FROM alpine:3.23
+RUN apk add --no-cache ca-certificates tzdata
 WORKDIR /app
-COPY --from=build /app/bin/app /app/bin/app
-COPY --from=build /app/public/build /app/public/build
-COPY .env.example /app/.env.example
+COPY --from=backend /out/nonify /usr/local/bin/nonify
+COPY --from=frontend /app/public /app/public
+USER 65534:65534
 EXPOSE 8000
-USER nobody
-CMD ["/app/bin/app"]
+ENTRYPOINT ["/usr/local/bin/nonify"]

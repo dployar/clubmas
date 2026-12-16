@@ -52,6 +52,10 @@ defineOptions({ layout: PortalLayout })
             <h1 class="text-2xl font-bold text-primary">
                 Revisión de beneficios
             </h1>
+            <p class="mt-2 text-sm text-muted-foreground">
+                Este beneficio se publica en el catálogo compartido. Las
+                condiciones no deben prometer exclusividad por organización.
+            </p>
 
             <div class="bg-surface shadow rounded-lg overflow-hidden">
                 <table class="min-w-full divide-y divide-border text-sm">
