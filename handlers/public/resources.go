@@ -70,7 +70,7 @@ func ResourceShow(r *web.Request) *web.Response {
 		Canonical:   head.CanonicalURL(site.OfficialURL + "/recursos/" + article.Slug),
 		Schemas: []head.Schema{
 			site.OrganizationSchema(settings.SameAs()),
-			site.WebPageSchema(article.Title, article.Description, baseURL(r)+"/recursos/"+article.Slug),
+			site.WebPageSchema(article.Title, article.Description, site.OfficialURL+"/recursos/"+article.Slug),
 		},
 	})
 

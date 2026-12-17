@@ -6,16 +6,19 @@ Estado: **report-only**. No se aplica en modo *enforce* todavía.
 
 ```text
 default-src 'self';
-script-src 'self';
-style-src 'self' 'unsafe-inline' https://fonts.bunny.net;
-font-src 'self' https://fonts.bunny.net;
+script-src 'self' https://www.googletagmanager.com;
+style-src 'self' 'unsafe-inline';
+font-src 'self';
 img-src 'self' data:;
-connect-src 'self';
+connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com;
 frame-ancestors 'self';
 base-uri 'self';
 form-action 'self';
 object-src 'none'
 ```
+
+Los dominios de Google solo se permiten en report-only para el Consent Mode preparado; con GA4
+desactivado por defecto no se cargan scripts ni se envían solicitudes.
 
 ## Por qué no se aplica aún
 

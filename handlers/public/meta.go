@@ -17,7 +17,7 @@ func applyHead(r *web.Request, path string, settings site.Landing) {
 
 	schemas := []head.Schema{
 		site.OrganizationSchema(settings.SameAs()),
-		site.WebPageSchema(meta.Title, meta.Description, baseURL(r)+meta.Path),
+		site.WebPageSchema(meta.Title, meta.Description, site.OfficialURL+meta.Path),
 	}
 
 	head.Merge(r, head.Head{
@@ -29,9 +29,4 @@ func applyHead(r *web.Request, path string, settings site.Landing) {
 		Canonical:     head.CanonicalURL(site.OfficialURL + meta.Path),
 		Schemas:       schemas,
 	})
-}
-
-// baseURL devuelve el dominio oficial, sin confiar en el Host de la petición.
-func baseURL(*web.Request) string {
-	return site.OfficialURL
 }

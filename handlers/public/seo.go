@@ -17,19 +17,15 @@ import (
 // Es una declaración de preferencia, no un control de seguridad ni una
 // garantía de exclusión del entrenamiento.
 func robotsGroups() []struct{ Agent, Directive string } {
-	return []struct{ Agent, Directive string }{
-		{"*", "Allow: /"},
-		{"OAI-SearchBot", "Allow: /"},
-		{"ChatGPT-User", "Allow: /"},
-		{"PerplexityBot", "Allow: /"},
-		{"Claude-SearchBot", "Allow: /"},
-		{"Claude-User", "Allow: /"},
-		{"GPTBot", "Disallow: /"},
-		{"ClaudeBot", "Disallow: /"},
-		{"Google-Extended", "Disallow: /"},
-		{"Applebot-Extended", "Disallow: /"},
-		{"CCBot", "Disallow: /"},
+	groups := []struct{ Agent, Directive string }{{"*", "Allow: /"}}
+	for _, agent := range aiSearchAgents {
+		groups = append(groups, struct{ Agent, Directive string }{agent, "Allow: /"})
 	}
+	for _, agent := range aiTrainingAgents {
+		groups = append(groups, struct{ Agent, Directive string }{agent, "Disallow: /"})
+	}
+
+	return groups
 }
 
 // Robots publica el fichero robots.txt. No bloquea rutas HTML privadas que ya

@@ -115,7 +115,7 @@ func Precios(r *web.Request) *web.Response {
 	}
 
 	head.Merge(r, head.Head{Schemas: []head.Schema{
-		site.PricingSoftwareApplicationSchema(baseURL(r), pricing),
+		site.PricingSoftwareApplicationSchema(site.OfficialURL, pricing),
 	}})
 
 	initial, err := pricing.Calculate(pricing.IncludedCollaborators, false)

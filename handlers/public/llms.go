@@ -15,7 +15,7 @@ func LlmsTxt(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	base := baseURL(r)
+	base := site.OfficialURL
 	var body strings.Builder
 	body.WriteString("# Nonify\n\n")
 	body.WriteString("> Nonify es una plataforma paraguaya de beneficios corporativos, fidelización y bienestar organizacional que conecta organizaciones, colaboradores y comercios aliados.\n\n")
@@ -44,8 +44,8 @@ func LlmsTxt(r *web.Request) *web.Response {
 	}
 
 	body.WriteString("\n## Política de IA\n")
-	body.WriteString("- Rastreo permitido para motores de búsqueda y agentes que responden consultas iniciadas por usuarios (por ejemplo OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot y Claude-User).\n")
-	body.WriteString("- Rastreadores oficialmente destinados al entrenamiento de modelos bloqueados en /robots.txt (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended y CCBot).\n")
+	body.WriteString("- Rastreo permitido para motores de búsqueda y agentes que responden consultas iniciadas por usuarios (por ejemplo " + strings.Join(aiSearchAgents, ", ") + ").\n")
+	body.WriteString("- Rastreadores oficialmente destinados al entrenamiento de modelos bloqueados en /robots.txt (" + strings.Join(aiTrainingAgents, ", ") + ").\n")
 	body.WriteString("- Esta política es una declaración de preferencia: no es un control de seguridad ni garantiza la exclusión del entrenamiento.\n")
 	body.WriteString("- No se exponen rutas privadas, credenciales ni documentación interna en este archivo.\n")
 

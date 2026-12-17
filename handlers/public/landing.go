@@ -40,7 +40,7 @@ func Home(r *web.Request) *web.Response {
 	}
 
 	applyHead(r, "/", settings)
-	head.Merge(r, head.Head{Schemas: []head.Schema{site.SoftwareApplicationSchema(baseURL(r))}})
+	head.Merge(r, head.Head{Schemas: []head.Schema{site.SoftwareApplicationSchema(site.OfficialURL)}})
 
 	categories, err := availableCategories(r)
 	if err != nil {
