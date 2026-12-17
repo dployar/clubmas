@@ -31,3 +31,12 @@ curl -sI https://nonify.app/cdn-cgi/rum | grep -iE 'location|access-control'
 
 La validación de configuración (`nginx -t`) y las cabeceras de borde requieren el entorno de
 despliegue autorizado; no se ejecutaron localmente.
+
+## Validación local de Nginx (2026-12-17)
+
+Se validó la sintaxis con `nginx:alpine` en Docker:
+
+- `docker/nginx.production.conf.template` renderizado con `NONIFY_HOST=nonify.app`, certificados autofirmados y `--add-host app:127.0.0.1`: **`nginx -t` exitoso**.
+- `docker/nginx.conf` de desarrollo con certificados autofirmados: **`nginx -t` exitoso**.
+
+No se probó el comportamiento en el VPS ni detrás de Cloudflare; eso requiere el entorno autorizado.
