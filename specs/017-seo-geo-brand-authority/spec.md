@@ -595,3 +595,19 @@ para evaluar Nonify antes de solicitar una demo.
 - **SC-021**: La calculadora coincide con los cálculos del servidor para los casos mínimo, 15, 20 y límite.
 - **SC-022**: El CSV, el registro y el HTML son consistentes para las nueve rutas.
 - **SC-023**: La página no se indexa ni aparece en el sitemap mientras no esté aprobada.
+
+
+## Ampliaciones autorizadas (historial)
+
+El propietario autorizó, con posterioridad a la redacción original, las siguientes extensiones. Se
+registran como historial para preservar trazabilidad; los requisitos originales FR-001–FR-101 y
+NFR-001–NFR-012 no fueron modificados retroactivamente.
+
+| Fecha | Ampliación | Alcance |
+|---|---|---|
+| 2026-12-16 | Página de precios `/precios` con calculadora y CSV aprobado | FR-102–FR-110, SC-021–SC-023 (ya en este documento) |
+| 2026-12-17 | Consentimiento de cookies propio y GA4 deshabilitado por defecto | `resources/js/consent.ts`, política NONIFY-LEG-003; T087 bloqueada |
+| 2026-12-17 | Nueve documentos legales embebidos y paquetes de revisión | `resources/content/legal/`, `docs/legal/`; todos `approved=false` |
+| 2026-12-17 | Optimización móvil y migración de tipografías a WOFF2 locales | `public/fonts/`, `docs/reviews/mobile-optimization-report.md`; Bunny Fonts discontinuado |
+| 2026-12-17 | Integración continua GitHub Actions | `.github/workflows/{ci,security,lighthouse}.yml`, `docs/development/ci.md` |
+| 2026-12-17 | Remediación de revisión de código | Compuerta única de publicación, canonical oficial, paridad de precios Go/TS, política de IA en robots/llms; ver `docs/reviews/code-review-remediation.md` |

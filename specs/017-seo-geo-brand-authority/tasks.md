@@ -67,7 +67,7 @@ Monolito Laravel Go: `handlers/`, `services/`, `middleware/`, `routes/`, `resour
 
 ### Tests for User Story 1
 
-- [x] T018 [P] [US1] Escribir pruebas de rutas legales, 404 sin aprobación, footer y aviso en `tests/feature/seo_legal_test.go`
+- [x] T018 [P] [US1] Escribir pruebas de rutas legales, 404 sin aprobación, footer y aviso en `tests/feature/seo_content_test.go` y `tests/feature/seo_publication_gates_test.go`
 
 ### Implementation for User Story 1
 
@@ -157,7 +157,7 @@ Monolito Laravel Go: `handlers/`, `services/`, `middleware/`, `routes/`, `resour
 
 ### Tests for User Story 5
 
-- [x] T044 [P] [US5] Escribir pruebas de cabeceras, ausencia de `includeSubDomains`, `noindex` y regresión de auth/CSRF en `tests/feature/seo_security_headers_test.go`
+- [x] T044 [P] [US5] Escribir pruebas de cabeceras, ausencia de `includeSubDomains`, `noindex` y regresión de auth/CSRF en `tests/feature/seo_geo_test.go` y `tests/feature/seo_canonical_test.go`
 
 ### Implementation for User Story 5
 
@@ -202,7 +202,7 @@ Monolito Laravel Go: `handlers/`, `services/`, `middleware/`, `routes/`, `resour
 
 ### Tests for User Story 7
 
-- [x] T057 [P] [US7] Escribir pruebas de carga única de fuentes, cabeceras de caché y `no-store`/`private` en respuestas privadas en `tests/feature/seo_performance_test.go`
+- [x] T057 [P] [US7] Escribir pruebas de carga única de fuentes, cabeceras de caché y `no-store`/`private` en respuestas privadas en `tests/feature/seo_regression_test.go` y `tests/feature/seo_geo_test.go`
 
 ### Implementation for User Story 7
 
@@ -224,7 +224,7 @@ Monolito Laravel Go: `handlers/`, `services/`, `middleware/`, `routes/`, `resour
 
 ### Tests for User Story 8
 
-- [x] T063 [P] [US8] Escribir pruebas de ausencia de placeholders/testimonios no autorizados, FAQ comercial y funcionamiento de CTA en `tests/feature/seo_trust_test.go`
+- [x] T063 [P] [US8] Escribir pruebas de ausencia de placeholders/testimonios no autorizados, FAQ comercial y funcionamiento de CTA en `tests/feature/seo_regression_test.go` y `tests/feature/seo_publication_gates_test.go`
 
 ### Implementation for User Story 8
 
@@ -268,7 +268,7 @@ Monolito Laravel Go: `handlers/`, `services/`, `middleware/`, `routes/`, `resour
 
 ### Tests for User Story 10
 
-- [x] T075 [P] [US10] Escribir pruebas de índice, artículos, 404 no aprobado, metadata, sitemap y enlaces comerciales en `tests/feature/seo_resources_test.go`
+- [x] T075 [P] [US10] Escribir pruebas de índice, artículos, 404 no aprobado, metadata, sitemap y enlaces comerciales en `tests/feature/seo_publication_gates_test.go` y `tests/feature/seo_content_test.go`
 
 ### Implementation for User Story 10
 
@@ -411,7 +411,7 @@ Task: "Redactar /colaboradores en resources/views/public/colaboradores.html"
 
 ```bash
 # Las pruebas y los borradores legales no comparten archivo:
-Task: "Escribir pruebas legales en tests/feature/seo_legal_test.go"
+Task: "Escribir pruebas legales en tests/feature/seo_content_test.go"
 Task: "Redactar borradores en resources/content/legal/"
 ```
 
@@ -479,3 +479,26 @@ Con varios agentes/desarrolladores:
 - [x] T110 Añadir SoftwareApplication + Offer (PYG) y excluir la página del sitemap mientras no esté aprobada
 - [x] T111 Añadir pruebas unitarias, de feature y E2E en `tests/unit/site_pricing_test.go`, `tests/feature/pricing_page_test.go` y `tests/e2e/pricing.spec.ts`
 - [x] T112 Generar capturas móvil y escritorio en `docs/reviews/pricing/`
+
+
+---
+
+## Historial de ampliaciones autorizadas (2026-12-17)
+
+Estas extensiones fueron autorizadas por el propietario después del plan inicial. No se
+modificaron retroactivamente los requisitos originales; cada ampliación conserva su origen.
+
+| Ampliación | Origen | Artefactos |
+|---|---|---|
+| Página de precios y calculadora | Instrucción 2026-12-17 | T104–T112, `services/site/pricing.go`, `tests/unit/site_pricing_test.go` |
+| Consentimiento de cookies y GA4 preparado | Instrucción 2026-12-17 | `resources/js/consent.ts`, `tests/e2e/consent.spec.ts`; T087 bloqueada |
+| Nueve documentos legales y paquetes de revisión | Instrucción 2026-12-17 | `resources/content/legal/`, `docs/legal/` |
+| Optimización móvil y fuentes locales | Instrucción 2026-12-17 | `public/fonts/`, `docs/reviews/mobile-optimization-report.md` |
+| Workflows GitHub Actions CI/Security/Lighthouse | Instrucción 2026-12-17 | `.github/workflows/`, `docs/development/ci.md` |
+| Remediación de revisión de código (compuertas, canonical, paridad de precios, política de IA) | Instrucción 2026-12-17 | `docs/reviews/code-review-remediation.md` |
+
+### Trazabilidad de pruebas consolidadas
+
+Las pruebas de las tareas T018, T044, T057, T063 y T075 se consolidaron en archivos por área en
+lugar de un archivo por tarea. El detalle de cada remediación y su evidencia está en
+`docs/reviews/code-review-remediation.md`.

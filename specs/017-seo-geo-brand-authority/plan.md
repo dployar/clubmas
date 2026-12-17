@@ -193,3 +193,24 @@ Sin violaciones. Las decisiones que podrían parecer complejidad adicional se ju
 | Layout público compartido y migración de la landing a `app.css` | Evita duplicar CSS inline en cada página nueva y centraliza las correcciones de overflow móvil | Copiar el bloque `<style>` de 140 líneas en cada página: rompe la consistencia y multiplica los defectos móviles |
 | Contenido editorial embebido con compuerta de aprobación | Permite versionar textos legales y comerciales sin publicar borradores y sin migración de base de datos | Guardar los textos en PostgreSQL: requiere migración y permite publicar contenido no aprobado desde el panel |
 | Playwright como dependencia de desarrollo | Los criterios P1 exigen demostrar ausencia de overflow a 320/375/390 px; una inspección manual no es reproducible | Verificación manual: no es automatizable ni comparable entre ejecuciones |
+
+
+## Ampliaciones e historial de decisiones (2026-12-17)
+
+- **CI**: workflows `ci.yml` (backend, frontend, E2E Chromium+WebKit), `security.yml` y
+  `lighthouse.yml` manual; acciones fijadas por SHA; PostgreSQL 18 en CI.
+- **Documentos legales**: nueve borradores embebidos con compuerta doble `approved` + `published_pages`.
+- **Precios**: `services/site/pricing.go` como fuente única; el frontend consume atributos `data-*`
+  sin fallbacks con importes; fixture de vectores compartido con E2E.
+- **Consentimiento**: gestor propio en `localStorage`; GA4 solo con bandera explícita y consentimiento;
+  Consent Mode v2 básico.
+- **Tipografías**: WOFF2 locales en `public/fonts/` (Inter 400/600/700, Space Grotesk 700; OFL);
+  `font-display: optional`; preload selectivo; CSP `font-src 'self'`.
+- **Publicación**: `services/site/publishing.go` resuelve disponibilidad, enlazabilidad e indexabilidad
+  para sitemap, `llms.txt`, navegación y footer.
+- **Canonical**: dominio oficial `https://nonify.app` independiente del Host recibido.
+- **Política de IA**: búsqueda/consultas permitidas; tokens de entrenamiento bloqueados en robots.txt;
+  no se presenta como control de seguridad.
+- **CSP**: permanece Report-Only hasta validar staging; requisitos documentados en
+  `docs/reviews/seo-csp-evaluation.md`.
+- **LCP**: objetivo de la especificación ≤2,5 s; objetivo aspiracional posterior ≤1,8 s.
