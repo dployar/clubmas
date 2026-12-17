@@ -119,11 +119,17 @@ limitan el consumo.
 
 ## 9. Ejecución real
 
-- URL de la ejecución: **pendiente** hasta el push.
-- Resultado por job: **pendiente**.
-- HEAD local/remoto: **pendiente** de actualizar al hacer el push.
+- **CI**: https://github.com/dployar/clubmas/actions/runs/50110901886 · commit `a2aeb0c` · **success**
+  - Backend (Go + PostgreSQL): ✅
+  - Frontend (Bun + Vite): ✅
+  - E2E (Chromium + WebKit): ✅
+- **Security**: https://github.com/dployar/clubmas/actions/runs/50110902124 · commit `a2aeb0c` · **success**
+  - Go vulnerabilities: ✅
+  - JavaScript dependencies: ✅
+  - Secret scan: ✅
+- **Primera ejecución** (`d1a8749`): falló el formato Go (dos archivos preexistentes) y el secret scan (el patrón se detectaba a sí mismo). Ambos se corrigieron en `a2aeb0c`.
+- **HEAD local y remoto**: `a2aeb0c45778e5b1a3f8d10d2283d1ee2db33f07` en ambas ejecuciones.
 
 ## 10. Dictamen
 
-**CI: NO-GO hasta que exista una ejecución real exitosa en GitHub Actions.** La sintaxis fue
-validada con `actionlint v1.7.12`; la validación de ejecución queda pendiente del push autorizado.
+**CI: GO.** Existe una ejecución real exitosa en GitHub Actions para backend, frontend, E2E con Chromium y WebKit, y seguridad. El workflow de Lighthouse es manual y no fue ejecutado en esta validación; su sintaxis está validada con `actionlint v1.7.12` y queda pendiente de una ejecución manual cuando se requiera el informe de rendimiento.
