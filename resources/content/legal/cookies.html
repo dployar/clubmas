@@ -1,0 +1,110 @@
+<section class="doc-control">
+    <p><strong>Documento:</strong> NONIFY-LEG-003 · <strong>Título:</strong> Política de cookies · <strong>Versión:</strong> 0.2-borrador</p>
+    <p><strong>Elaborado:</strong> 2026-12-17 · <strong>Última modificación:</strong> 2026-12-17 · <strong>Entrada en vigor:</strong> pendiente de aprobación</p>
+    <p><strong>Estado:</strong> borrador para revisión del propietario y revisión jurídica profesional · <strong>Aprobación:</strong> propietario y asesoría jurídica</p>
+    <p><strong>Historial:</strong> 0.1 (2026-12-17) borrador inicial; 0.2 (2026-12-17) gestor de consentimiento y GA4 con Consent Mode v2 básico.</p>
+</section>
+
+<p class="cm-notice">
+    Borrador de trabajo. No constituye asesoramiento jurídico. No debe publicarse sin revisión profesional.
+</p>
+
+<h2>1. Responsable</h2>
+<p>
+    Guillermo Peralta, titular legal de Nonify, RUC 3974281-4, Avenida Médicos del Chaco 3295,
+    Asunción, Paraguay. Contacto: <a href="mailto:hola@nonify.app">hola@nonify.app</a> ·
+    +595 992 043 157.
+</p>
+
+<h2>2. Qué son las cookies</h2>
+<p>
+    Son pequeños archivos o identificadores que el navegador guarda cuando visitás un sitio. Nonify
+    usa cookies y almacenamiento técnico similar para mantener tu sesión y proteger los formularios.
+</p>
+
+<h2>3. Cookies utilizadas</h2>
+<table>
+    <thead><tr><th>Tipo</th><th>Finalidad</th><th>Duración</th><th>Necesita consentimiento</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>Sesión de la aplicación</td>
+            <td>Autenticar a la persona usuaria y conservar el estado entre peticiones. El nombre se configura por entorno.</td>
+            <td>Según la configuración de sesión (por defecto 120 minutos de inactividad).</td>
+            <td>No: es necesaria para el servicio.</td>
+        </tr>
+        <tr>
+            <td>Token CSRF</td>
+            <td>Proteger formularios contra envíos de terceros.</td>
+            <td>La de la sesión.</td>
+            <td>No: es necesaria.</td>
+        </tr>
+        <tr>
+            <td>Preferencias locales</td>
+            <td>Guardar decisiones de interfaz o consentimiento en el navegador.</td>
+            <td>Hasta que la persona borre los datos del sitio.</td>
+            <td>No, si solo almacena la decisión.</td>
+        </tr>
+        <tr>
+            <td>Analítica (opcional)</td>
+            <td>Medir visitas y eventos comerciales anónimos con Google Analytics 4. Solo se activa si la integración está configurada y la persona acepta. Cookies propias de GA4: <code>_ga</code> y <code>_ga_&lt;id&gt;</code>.</td>
+            <td>Hasta 2 años según GA4; se eliminan al revocar el consentimiento cuando son accesibles.</td>
+            <td>Sí.</td>
+        </tr>
+    </tbody>
+</table>
+<p>
+    No se usan cookies publicitarias propias. Si Cloudflare actúa como proxy, puede añadir cookies
+    técnicas propias (<em>por ejemplo</em>, de protección antiabuso) regidas por su política; en el
+    despliegue documentado actualmente el DNS es de Namecheap y Cloudflare no está proxyando el sitio.
+    Verificar el estado real antes de publicar esta política.
+</p>
+
+<h2>4. Base jurídica y consentimiento</h2>
+<p>
+    Las cookies necesarias se usan para ejecutar el servicio y proteger la seguridad. Las cookies
+    analíticas o no esenciales requieren consentimiento previo, que puede aceptarse o rechazarse sin
+    afectar el acceso. La analítica está actualmente <strong>no configurada</strong> en el entorno
+    disponible; si se habilita, el consentimiento se solicita antes de cargarla.
+</p>
+
+<h2>5. Cómo gestionar o retirar el consentimiento</h2>
+<ul>
+    <li>Desde el aviso de consentimiento del sitio, cuando esté habilitado.</li>
+    <li>Eliminando los datos del sitio en la configuración del navegador.</li>
+    <li>Bloqueando cookies no esenciales en el navegador.</li>
+</ul>
+<p>
+    Si bloqueás las cookies necesarias, es posible que no puedas iniciar sesión ni usar formularios.
+</p>
+
+<h2>6. Plazo y actualización</h2>
+<p>
+    Esta política se revisa cuando cambien las cookies, proveedores o la analítica habilitada. La
+    tabla anterior debe mantenerse sincronizada con la configuración real del entorno.
+</p>
+
+<h2>7. Más información</h2>
+<p>
+    Para datos personales, consultá NONIFY-LEG-001. Para proveedores, NONIFY-LEG-008.
+</p>
+
+<h2>8. Gestor de consentimiento</h2>
+<ul>
+    <li>Categorías: <strong>estrictamente necesarias</strong> (siempre activas) y <strong>analítica</strong> (desactivada por defecto).</li>
+    <li>No se implementan publicidad personalizada, remarketing, Google Signals ni seguimiento entre plataformas.</li>
+    <li>El banner permite aceptar o rechazar con la misma facilidad. No hay casillas opcionales premarcadas ni bloqueo del acceso por rechazar.</li>
+    <li>La decisión se guarda en <code>localStorage</code> bajo la clave <code>nonify_consent</code> con: categoría aceptada, fecha de la decisión, versión de esta política y versión del esquema. No se guardan IP, huellas ni identificadores adicionales para el consentimiento.</li>
+    <li>Con una decisión válida el banner no se repite. Se puede cambiar o revocar desde “Preferencias de cookies” en el pie de página.</li>
+    <li><strong>Plazo de validez propuesto:</strong> 12 meses. Está pendiente de aprobación del propietario y revisión jurídica.</li>
+    <li>La revocación elimina la preferencia, desactiva la analítica, retira el script cuando es posible y borra las cookies <code>_ga</code>, <code>_ga_*</code> y <code>_gid</code> accesibles.</li>
+</ul>
+
+<h2>9. Google Analytics 4 y Consent Mode</h2>
+<ul>
+    <li>GA4 solo se carga si existe <code>GA4_MEASUREMENT_ID</code> válido y <code>GA4_ENABLED=true</code>, y además la persona aceptó la analítica. Por defecto está deshabilitado.</li>
+    <li>Se usa Consent Mode v2 en modo básico: <code>analytics_storage</code> empieza en <code>denied</code> y pasa a <code>granted</code> solo con aceptación. Las señales publicitarias permanecen en <code>denied</code>.</li>
+    <li>No se envía ninguna solicitud a Google antes del consentimiento. Los eventos son anónimos: <code>page_view</code>, <code>demo_cta_click</code>, <code>merchant_cta_click</code>, <code>demo_request_success</code> y <code>merchant_request_success</code>; no incluyen nombres, correos, teléfonos, RUC ni contenido de formularios.</li>
+    <li>La analítica se limita al sitio público comercial: no se carga en <code>app.nonify.app</code>, paneles, áreas autenticadas, cupones, canjes ni formularios con datos personales.</li>
+    <li>La IP se anonimiza y no se habilitan Google Signals ni personalización de anuncios.</li>
+    <li>La integración no está activa en producción hasta que el propietario autorice un identificador real.</li>
+</ul>

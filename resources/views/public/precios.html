@@ -1,0 +1,125 @@
+{{template "public.layout" .}}
+
+{{define "head"}}{{vite "resources/js/pricing.ts"}}{{end}}
+
+{{define "content"}}
+<article class="mx-auto max-w-4xl">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Precios</p>
+    <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl">Beneficios corporativos al alcance de cualquier empresa.</h1>
+    <p class="mt-4 text-lg text-muted-foreground">
+        Un modelo simple: pagás por los colaboradores habilitados, con un mínimo mensual que ya incluye a
+        {{.Pricing.IncludedLabel}} personas. Sin planes ocultos ni costos por canje.
+    </p>
+
+    {{if not .Indexable}}
+    <p class="mt-4 rounded-xl border border-border bg-surface-elevated p-4 text-sm text-muted-foreground">
+        Página en revisión editorial. Se publica en buscadores cuando el propietario apruebe el contenido.
+    </p>
+    {{end}}
+
+    <section class="mt-8 grid gap-4 sm:grid-cols-3" aria-label="Condiciones de precios">
+        <div class="rounded-2xl border border-border bg-surface p-5">
+            <p class="text-sm text-muted-foreground">Mínimo mensual</p>
+            <p class="mt-1 font-display text-2xl font-bold">Gs. {{.Pricing.MinimumLabel}}</p>
+            <p class="mt-1 text-sm text-muted-foreground">+ IVA · incluye {{.Pricing.IncludedLabel}} colaboradores habilitados</p>
+        </div>
+        <div class="rounded-2xl border border-border bg-surface p-5">
+            <p class="text-sm text-muted-foreground">Colaborador adicional</p>
+            <p class="mt-1 font-display text-2xl font-bold">Gs. {{.Pricing.ExtraLabel}}</p>
+            <p class="mt-1 text-sm text-muted-foreground">+ IVA por mes · se factura por mes completo</p>
+        </div>
+        <div class="rounded-2xl border border-border bg-surface p-5">
+            <p class="text-sm text-muted-foreground">Pago anual anticipado</p>
+            <p class="mt-1 font-display text-2xl font-bold">{{.Pricing.DiscountLabel}}% OFF</p>
+            <p class="mt-1 text-sm text-muted-foreground">sobre la suscripción anual</p>
+        </div>
+    </section>
+
+    <section
+        id="pricing-calculator"
+        class="mt-10 rounded-3xl border border-border bg-surface p-5 sm:p-8"
+        aria-labelledby="calculator-title"
+        data-minimum="{{.Pricing.MinimumMonthly}}"
+        data-included="{{.Pricing.IncludedCollaborators}}"
+        data-extra="{{.Pricing.ExtraCollaborator}}"
+        data-discount="{{.Pricing.AnnualDiscountPercent}}"
+        data-vat="{{.Pricing.VATPercent}}"
+        data-min="{{.Pricing.MinCollaborators}}"
+        data-max="{{.Pricing.MaxCollaborators}}"
+    >
+        <h2 id="calculator-title" class="font-display text-2xl font-semibold">Calculá tu inversión</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Estimación informativa; la propuesta final se emite con IVA y condiciones contractuales.</p>
+
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <div>
+                <label class="block text-sm font-semibold" for="pricing-collaborators">Colaboradores habilitados</label>
+                <input
+                    id="pricing-collaborators"
+                    class="mt-2 min-h-11 w-full rounded-xl border border-border-interactive bg-surface px-4 text-foreground"
+                    type="number"
+                    inputmode="numeric"
+                    min="{{.Pricing.MinCollaborators}}"
+                    max="{{.Pricing.MaxCollaborators}}"
+                    step="1"
+                    value="{{.Pricing.IncludedCollaborators}}"
+                >
+                <p class="mt-1 text-xs text-muted-foreground">Entre {{.Pricing.MinCollaborators}} y {{.Pricing.MaxCollaborators}} personas. Hasta {{.Pricing.IncludedLabel}} aplica el mínimo.</p>
+                <p class="mt-1 text-xs text-muted-foreground">Si tu empresa tiene más de {{.Pricing.MaxCollaborators}} colaboradores, <a class="text-primary underline" href="/#solicitud">contactanos para una propuesta empresarial</a>.</p>
+            </div>
+
+            <fieldset>
+                <legend class="text-sm font-semibold">Facturación</legend>
+                <div class="mt-2 flex flex-col gap-2">
+                    <label class="flex items-center gap-3 rounded-xl border border-border p-3">
+                        <input type="radio" name="pricing-mode" value="monthly" checked>
+                        <span>Mensual</span>
+                    </label>
+                    <label class="flex items-center gap-3 rounded-xl border border-border p-3">
+                        <input type="radio" name="pricing-mode" value="annual">
+                        <span>Anual anticipado ({{.Pricing.DiscountLabel}}% de descuento)</span>
+                    </label>
+                </div>
+            </fieldset>
+        </div>
+
+        <dl class="mt-6 divide-y divide-border rounded-2xl bg-surface-elevated px-5 py-3" aria-live="polite">
+            <div class="flex items-center justify-between gap-4 py-2">
+                <dt class="text-sm text-muted-foreground">Subtotal</dt>
+                <dd id="pricing-subtotal" class="font-semibold">Gs. {{.InitialSubtotal}}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 py-2">
+                <dt class="text-sm text-muted-foreground">IVA ({{.Pricing.VATLabel}}%)</dt>
+                <dd id="pricing-vat" class="font-semibold">Gs. {{.InitialVAT}}</dd>
+            </div>
+            <div class="flex items-center justify-between gap-4 py-2">
+                <dt class="text-sm font-semibold" id="pricing-period">Total mensual</dt>
+                <dd id="pricing-total" class="font-display text-xl font-bold text-primary">Gs. {{.InitialTotal}}</dd>
+            </div>
+            <div id="pricing-saving-row" class="flex items-center justify-between gap-4 py-2" hidden>
+                <dt class="text-sm text-muted-foreground">Ahorro anual (sin IVA)</dt>
+                <dd id="pricing-saving" class="font-semibold text-success">Gs. 0</dd>
+            </div>
+        </dl>
+
+        <p id="pricing-unavailable" class="mt-4 text-sm text-danger" hidden>
+            No pudimos cargar los datos de precios. Recargá la página o <a class="underline" href="/#solicitud">solicitá una propuesta</a>.
+        </p>
+        <p class="mt-4 text-xs text-muted-foreground">
+            IVA general del {{.Pricing.VATLabel}}% sujeto a revisión fiscal. Los importes son enteros en guaraníes.
+        </p>
+    </section>
+
+    <section class="mt-10 grid gap-4 sm:grid-cols-2">
+        <div class="rounded-2xl border border-border bg-surface p-5">
+            <h2 class="font-display text-xl font-semibold">{{.Pricing.TrialDaysLabel}} días de prueba</h2>
+            <p class="mt-1 text-sm text-muted-foreground">Sin conversión automática a suscripción paga. Al terminar, el acceso operativo se suspende hasta contratar.</p>
+        </div>
+        <div class="rounded-2xl border border-border bg-surface p-5">
+            <h2 class="font-display text-xl font-semibold">Renovación y cancelación</h2>
+            <p class="mt-1 text-sm text-muted-foreground">La renovación automática requiere aceptación expresa. La cancelación es efectiva al finalizar el período contratado.</p>
+        </div>
+    </section>
+
+    {{template "public.partials.cta" (dict "Title" "¿Necesitás una propuesta para tu empresa?" "Text" "Solicitá una demo o consultá por condiciones personalizadas para tu cantidad de colaboradores." "URL" "/#solicitud" "Label" "Solicitar una demo" "Event" "demo_cta_click")}}
+</article>
+{{end}}

@@ -161,3 +161,26 @@ Reglas:
 2. Usar `cm-*` cuando exista el componente.
 3. Verificar contraste y foco antes de mergear.
 4. Mantener textos en español, guaraníes (PYG) y zona horaria America/Asuncion.
+
+## Superficie pública y SEO
+
+- Las páginas públicas de contenido usan el layout `resources/views/public/layout.html` y los
+  tokens de este documento; las páginas nuevas no duplican CSS inline.
+- Una sola estrategia de tipografía local: archivos WOFF2 en `public/fonts/`.
+- Inter: pesos 400, 600 y 700 (subset latin). Space Grotesk: peso 700 para logotipo y
+  encabezados (subset latin). Los pesos 500/600 no alojados usan el peso disponible más cercano.
+- Licencias SIL OFL 1.1 en `public/fonts/OFL-Inter.txt` y `public/fonts/OFL-SpaceGrotesk.txt`.
+- `font-display: optional`, `unicode-range` latin y preload de Inter 400, Inter 600 y
+  Space Grotesk 700 definido en `head.Preloads` (`bootstrap/app.go`).
+- Cache-Control de `/fonts/` en Nginx: `public, max-age=31536000, immutable`.
+- Fallbacks: `'Inter', ui-sans-serif, system-ui, sans-serif` y
+  `'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif`.
+- CSP: `font-src 'self'`; no se usan proveedores externos de fuentes (Bunny Fonts quedó discontinuado).
+- Los tokens canónicos viven en `resources/css/app.css`; `resources/css/landing.css` solo los
+  referencia con `var(--color-*)` y no redeclara hex.
+- Metadatos, canonical, Open Graph y JSON-LD se generan en servidor con `go.laravel.com/head`.
+- Las páginas privadas y de autenticación llevan `noindex, nofollow`.
+- La imagen social mide 1200×630 y vive en `public/images/og/`.
+- Accesibilidad objetivo: WCAG 2.2 AA (contraste, foco visible, estados no solo por color).
+
+Para cabeceras y caché de despliegue, ver `docs/deployment/seo-and-headers.md`.

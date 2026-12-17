@@ -9,10 +9,22 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
-        "types": ["vite/client", "node"],
+        "types": [
+            "vite/client",
+            "node"
+        ],
         "paths": {
-            "@/*": ["./resources/js/*"]
-        }
+            "@/*": [
+                "./resources/js/*"
+            ]
+        },
+        "resolveJsonModule": true
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.vue", "vite.config.ts"]
+    "include": [
+        "resources/js/**/*.ts",
+        "resources/js/**/*.vue",
+        "vite.config.ts",
+        "playwright.config.ts",
+        "tests/e2e/**/*.ts"
+    ]
 }

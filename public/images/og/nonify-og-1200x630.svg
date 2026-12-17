@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Nonify</title>
+  <desc id="desc">Imagen social de Nonify: beneficios y fidelización para equipos, socios y clientes.</desc>
+  <rect width="1200" height="630" fill="#F8F7FF"/>
+  <rect x="60" y="60" width="1080" height="510" rx="40" fill="#7047C7"/>
+  <circle cx="1010" cy="160" r="70" fill="#F472B6"/>
+  <circle cx="920" cy="160" r="40" fill="#FBBF24"/>
+  <circle cx="985" cy="185" r="35" fill="#60A5FA"/>
+  <text x="120" y="280" font-family="DejaVu Sans, sans-serif" font-size="120" font-weight="700" fill="#FFFFFF">Nonify</text>
+  <text x="124" y="370" font-family="DejaVu Sans, sans-serif" font-size="48" font-weight="700" fill="#EDE9FE">Beneficios y fidelización</text>
+  <text x="124" y="455" font-family="DejaVu Sans, sans-serif" font-size="48" font-weight="700" fill="#EDE9FE">para equipos, socios y clientes</text>
+  <text x="124" y="525" font-family="DejaVu Sans, sans-serif" font-size="30" fill="#C4B5FD">by dployar · nonify.app · Paraguay</text>
+</svg>

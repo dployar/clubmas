@@ -1,0 +1,115 @@
+<section class="doc-control">
+    <p><strong>Documento:</strong> NONIFY-LEG-008 · <strong>Título:</strong> Lista de proveedores y subprocesadores · <strong>Versión:</strong> 0.1-borrador</p>
+    <p><strong>Elaborado:</strong> 2026-12-17 · <strong>Última modificación:</strong> 2026-12-17 · <strong>Entrada en vigor:</strong> pendiente de aprobación</p>
+    <p><strong>Estado:</strong> borrador para revisión del propietario y revisión jurídica profesional · <strong>Aprobación:</strong> propietario y asesoría jurídica</p>
+    <p><strong>Historial:</strong> 0.1 (2026-12-17) borrador inicial.</p>
+</section>
+
+<p class="cm-notice">
+    Solo se documentan proveedores identificados en el código o en el despliegue del repositorio. Las
+    regiones y garantías no verificadas se marcan como tales; no se inventan certificaciones.
+</p>
+
+<p>
+    <strong>Responsable:</strong> Guillermo Peralta, titular legal de Nonify, RUC 3974281-4,
+    Avenida Médicos del Chaco 3295, Asunción, Paraguay · hola@nonify.app · +595 992 043 157.
+</p>
+
+<h2>1. Proveedores identificados</h2>
+<table>
+    <thead><tr><th>Proveedor</th><th>Finalidad</th><th>Datos</th><th>Región / país</th><th>Rol</th><th>Estado</th></tr></thead>
+    <tbody>
+        <tr>
+            <td>DigitalOcean</td>
+            <td>Alojamiento del Droplet, base de datos y aplicación</td>
+            <td>Datos operativos y personales alojados; logs</td>
+            <td><strong>nyc1, Nueva York, Estados Unidos</strong> (documentado en el informe de despliegue)</td>
+            <td>Subencargado de infraestructura</td>
+            <td>Verificado en el repositorio</td>
+        </tr>
+        <tr>
+            <td>Cloudinary</td>
+            <td>Almacenamiento y entrega de avatares</td>
+            <td>Imagen de avatar y nombre de archivo; no credenciales</td>
+            <td>No verificado en el repositorio</td>
+            <td>Subencargado</td>
+            <td>Usado en código; región pendiente</td>
+        </tr>
+        <tr>
+            <td>Resend</td>
+            <td>Correo transaccional (invitaciones, verificación, recuperación)</td>
+            <td>Correo, nombre y contenido del mensaje</td>
+            <td>No verificado en el repositorio</td>
+            <td>Subencargado</td>
+            <td>Configurado; clave inoperativa en el entorno disponible</td>
+        </tr>
+        <tr>
+            <td>Cloudflare</td>
+            <td>DNS, CDN, WAF y proxy cuando esté habilitado</td>
+            <td>Metadatos de tráfico, IP, cookies técnicas si actúa como proxy</td>
+            <td>Red global; región efectiva no verificada</td>
+            <td>Proveedor de red / posible subencargado</td>
+            <td>Según el despliegue documentado, DNS en Namecheap y sin proxy de Cloudflare</td>
+        </tr>
+        <tr>
+            <td>Neon</td>
+            <td>Base de datos PostgreSQL (si se usa en otro entorno)</td>
+            <td>Datos de la base</td>
+            <td>No configurado en este despliegue; región no verificada</td>
+            <td>Subencargado de base de datos</td>
+            <td>No identificado en este worktree</td>
+        </tr>
+        <tr>
+            <td>GitHub / GHCR</td>
+            <td>Control de versiones y registro de imágenes de contenedor</td>
+            <td>Código fuente y artefactos; no datos de clientes en runtime</td>
+            <td>No verificado en el repositorio</td>
+            <td>Proveedor de desarrollo / entrega</td>
+            <td>Uso documentado en el despliegue</td>
+        </tr>
+        <tr>
+            <td>Namecheap</td>
+            <td>Registro de dominio y DNS</td>
+            <td>Registros DNS; no datos de clientes</td>
+            <td>No verificado en el repositorio</td>
+            <td>Proveedor de infraestructura</td>
+            <td>Documentado en el despliegue</td>
+        </tr>
+        <tr>
+            <td>Bunny Fonts</td>
+            <td>Entrega de tipografías del sitio público</td>
+            <td>Dirección IP y datos técnicos de la solicitud</td>
+            <td>No aplica desde 2026-12-17</td>
+            <td>Proveedor de contenido</td>
+            <td>No se usa: tipografías alojadas localmente en este worktree</td>
+        </tr>
+        <tr>
+            <td>Google Analytics 4</td>
+            <td>Analítica opcional con consentimiento</td>
+            <td>Datos de navegación; no cargado sin consentimiento</td>
+            <td>No verificado en el repositorio</td>
+            <td>Subencargado si se habilita</td>
+            <td>No habilitado en el entorno disponible</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>2. Proveedores revisados y no utilizados</h2>
+<ul>
+    <li><strong>Cloudflare Turnstile:</strong> no se encontró integración en el código; no se incluye como subprocesador activo.</li>
+    <li><strong>Neon:</strong> no se encontró configuración en este despliegue; se incluye solo como revisión condicional.</li>
+</ul>
+
+<h2>3. Garantías y transferencias</h2>
+<p>
+    Cada proveedor debe aportar su contrato de tratamiento, la región efectiva y el mecanismo de
+    transferencia internacional. Esa documentación no está en el repositorio para la mayoría de los
+    proveedores, por lo que se registra como pendiente. No se afirma la existencia de cláusulas
+    contractuales tipo, certificaciones ni decisiones de adecuación sin fuente verificada.
+</p>
+
+<h2>4. Control de cambios</h2>
+<p>
+    Se informa a las empresas contratantes antes de incorporar un subencargado nuevo que trate datos personales,
+    salvo autorización general previa en el contrato. La lista se actualiza con versión y fecha.
+</p>

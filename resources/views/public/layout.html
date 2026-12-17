@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    {{head}}
+    {{vite "resources/css/app.css"}}
+    {{vite "resources/js/consent.ts"}}
+    {{block "head" .}}{{end}}
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+    {{template "public.partials.header" .}}
+
+    <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        {{template "content" .}}
+    </main>
+
+    {{template "public.partials.footer" .}}
+    {{template "public.partials.consent" .}}
+</body>
+</html>

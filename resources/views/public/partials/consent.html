@@ -1,0 +1,54 @@
+<div
+    id="nonify-consent"
+    data-ga4-id="{{.Settings.AnalyticsID}}"
+    data-ga4-enabled="{{.Settings.AnalyticsEnabled}}"
+>
+    <section id="consent-banner" class="consent-banner" role="region" aria-label="Preferencias de cookies" hidden>
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p class="text-sm text-foreground">
+                Usamos cookies necesarias para el servicio. Con tu permiso, medimos el uso del sitio con
+                Google Analytics de forma anónima.
+                <a class="font-semibold text-primary underline" href="/preguntas-frecuentes">Más información sobre cookies</a>.
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" data-consent-action="accept" class="consent-primary">Aceptar analítica</button>
+                <button type="button" data-consent-action="reject" class="consent-secondary">Rechazar</button>
+                <button type="button" data-consent-action="open" class="consent-link">Preferencias</button>
+            </div>
+        </div>
+    </section>
+
+    <dialog id="consent-dialog" class="consent-dialog" aria-labelledby="consent-title">
+        <div class="consent-dialog-body">
+            <h2 id="consent-title" class="font-display text-xl font-semibold">Preferencias de cookies</h2>
+            <p class="mt-2 text-sm text-muted-foreground">
+                Elegí qué categorías opcionales querés habilitar. Las estrictamente necesarias no se pueden desactivar.
+            </p>
+
+            <div class="mt-4 space-y-3">
+                <label class="flex items-start gap-3 rounded-xl border border-border p-4">
+                    <input type="checkbox" checked disabled class="mt-1">
+                    <span>
+                        <span class="font-semibold">Estrictamente necesarias</span>
+                        <span class="block text-sm text-muted-foreground">Sesión, seguridad y protección CSRF. Siempre activas.</span>
+                    </span>
+                </label>
+                <label class="flex items-start gap-3 rounded-xl border border-border p-4">
+                    <input id="consent-analytics" type="checkbox" class="mt-1">
+                    <span>
+                        <span class="font-semibold">Analítica</span>
+                        <span class="block text-sm text-muted-foreground">Google Analytics 4 con IP anonimizada. Desactivada por defecto.</span>
+                    </span>
+                </label>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-3">
+                <button type="button" data-consent-action="save" class="consent-primary">Guardar preferencias</button>
+                <button type="button" data-consent-action="revoke" class="consent-secondary">Revocar consentimiento</button>
+                <button type="button" data-consent-action="close" class="consent-link">Cerrar</button>
+            </div>
+
+            <p id="consent-status" class="mt-3 text-sm text-muted-foreground" role="status" aria-live="polite"></p>
+        </div>
+    </dialog>
+</div>

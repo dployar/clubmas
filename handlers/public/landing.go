@@ -1,6 +1,7 @@
 package public
 
 import (
+	"fmt"
 	"net/http"
 
 	"go.laravel.com/date"
@@ -27,20 +28,19 @@ type LandingData struct {
 	Featured   *models.Benefit
 	Merchants  []models.Merchant
 	Status     string
+	LeadKind   string
+	Pricing    site.Pricing
 }
 
 // Home renderiza la landing pública.
 func Home(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{
-		Title:       "Beneficios reales para tu equipo",
-		Description: "Nonify conecta empresas, beneficiarios y comercios con beneficios y cupones digitales.",
-		Type:        "website",
-	})
-
 	settings, err := site.LoadLanding(r)
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	applyHead(r, "/", settings)
+	head.Merge(r, head.Head{Schemas: []head.Schema{site.SoftwareApplicationSchema(site.OfficialURL)}})
 
 	categories, err := availableCategories(r)
 	if err != nil {
@@ -65,6 +65,10 @@ func Home(r *web.Request) *web.Response {
 	if value, ok := r.Session().Get("status").(string); ok {
 		status = value
 	}
+	leadKind := ""
+	if value, ok := r.Session().Get("lead_kind").(string); ok {
+		leadKind = value
+	}
 
 	return web.View("public.home", LandingData{
 		Settings:   settings,
@@ -72,6 +76,8 @@ func Home(r *web.Request) *web.Response {
 		Featured:   featured,
 		Merchants:  merchants,
 		Status:     status,
+		LeadKind:   leadKind,
+		Pricing:    site.CommercialPricing(),
 	})
 }
 
@@ -89,6 +95,7 @@ func MerchantShow(r *web.Request) *web.Response {
 		Title:       merchant.Name,
 		Description: merchant.Description,
 		Type:        "website",
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/merchants/%d", site.OfficialURL, merchant.ID)),
 	})
 
 	branches, err := model.Query[models.MerchantBranch]().WhereEq("merchant_id", merchant.ID).OrderBy("name").Get(r)
@@ -142,6 +149,7 @@ func BenefitShow(r *web.Request) *web.Response {
 		Title:       benefit.Title,
 		Description: benefit.Description,
 		Type:        "article",
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/benefits/%d", site.OfficialURL, benefit.ID)),
 	})
 
 	links, err := model.Query[models.BenefitBranch]().WhereEq("benefit_id", benefit.ID).With("branch").Get(r)

@@ -1,0 +1,103 @@
+{
+    "documents": [
+        {
+            "slug": "privacidad",
+            "title": "Política de privacidad",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "privacidad.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "terminos",
+            "title": "Términos y condiciones de uso",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "terminos.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "cookies",
+            "title": "Política de cookies",
+            "version": "0.2-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "cookies.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "contrato-suscripcion",
+            "title": "Contrato de suscripción empresarial SaaS",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "contrato-suscripcion.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "acuerdo-comercios",
+            "title": "Acuerdo de afiliación de comercios aliados",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "acuerdo-comercios.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "dpa",
+            "title": "Acuerdo de tratamiento de datos personales (DPA)",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "dpa.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "uso-aceptable",
+            "title": "Política de uso aceptable",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "uso-aceptable.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "subprocesadores",
+            "title": "Lista de proveedores y subprocesadores",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "subprocesadores.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "conservacion",
+            "title": "Política de conservación y eliminación de datos",
+            "version": "0.1-borrador",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "conservacion.html",
+            "corporate_info": true
+        }
+    ]
+}

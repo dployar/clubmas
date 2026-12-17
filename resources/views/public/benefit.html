@@ -17,7 +17,7 @@
     <main class="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
         <article class="rounded-lg bg-surface p-6 shadow">
             <p class="text-xs uppercase tracking-wide text-primary">{{with .Benefit.Category}}{{.Name}}{{end}}</p>
-            <h1 class="mt-1 text-2xl font-bold">{{.Benefit.Title}}</h1>
+            <h1 class="mt-1 break-words text-2xl font-bold">{{.Benefit.Title}}</h1>
             <p class="text-sm text-muted-foreground">{{with .Benefit.Merchant}}{{.Name}}{{end}}</p>
             <p class="mt-4 whitespace-pre-line text-foreground">{{.Benefit.Description}}</p>
 

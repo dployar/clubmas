@@ -1,0 +1,17 @@
+<footer class="mt-10 border-t border-border bg-surface">
+    <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <p>© 2026 Nonify · Desarrollado por Dployar · Paraguay</p>
+        <nav aria-label="Enlaces del pie" class="flex flex-wrap gap-4">
+            <a class="hover:text-primary" href="/preguntas-frecuentes">Preguntas frecuentes</a>
+            <a class="hover:text-primary" href="/precios">Precios</a>
+            {{if .Settings.IsLinkable "/empresas"}}<a class="hover:text-primary" href="/empresas">Empresas</a>{{end}}
+            {{if .Settings.IsLinkable "/comercios"}}<a class="hover:text-primary" href="/comercios">Comercios</a>{{end}}
+            {{if .Settings.IsLinkable "/recursos"}}<a class="hover:text-primary" href="/recursos">Recursos</a>{{end}}
+            {{if .Settings.IsLinkable "/privacidad"}}<a class="hover:text-primary" href="/privacidad">Privacidad</a>{{end}}
+            {{if .Settings.IsLinkable "/terminos"}}<a class="hover:text-primary" href="/terminos">Términos</a>{{end}}
+            {{with .Settings.ContactEmail}}<a class="hover:text-primary" href="mailto:{{.}}">Contacto</a>{{end}}
+            {{with .Settings.ContactPhone}}<a class="hover:text-primary" href="tel:{{.}}">{{.}}</a>{{end}}
+            <button type="button" class="consent-preferences-link hover:text-primary" data-consent-action="open">Preferencias de cookies</button>
+        </nav>
+    </div>
+</footer>

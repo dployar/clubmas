@@ -1,0 +1,17 @@
+<header class="border-b border-border bg-surface">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <a href="/" class="font-display text-xl font-bold text-primary">
+            Nonify <span class="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">by dployar</span>
+        </a>
+        <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground">
+            {{if .Settings.IsLinkable "/empresas"}}<a class="hover:text-primary" href="/empresas">Empresas</a>{{end}}
+            {{if .Settings.IsLinkable "/comercios"}}<a class="hover:text-primary" href="/comercios">Comercios</a>{{end}}
+            {{if .Settings.IsLinkable "/colaboradores"}}<a class="hover:text-primary" href="/colaboradores">Colaboradores</a>{{end}}
+            {{if .Settings.IsLinkable "/recursos"}}<a class="hover:text-primary" href="/recursos">Recursos</a>{{end}}
+            <a class="hover:text-primary" href="/precios">Precios</a>
+            <a class="hover:text-primary" href="/preguntas-frecuentes">Preguntas</a>
+            <a class="hover:text-primary" href="/login">Ingresar</a>
+            <a class="rounded-full bg-primary px-4 py-2 text-primary-foreground hover:bg-primary-hover" href="/#solicitud" data-analytics-event="demo_cta_click">Pedir demo</a>
+        </nav>
+    </div>
+</header>

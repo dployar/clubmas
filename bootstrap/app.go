@@ -22,11 +22,13 @@ import (
 	"app/database/seeders"
 	"app/jobs"
 	"app/listeners"
+	appmiddleware "app/middleware"
 	"app/models"
 	"app/resources"
 	"app/routes"
 	"app/services"
 	"app/services/avatars"
+	"app/services/site"
 )
 
 func Options() laravel.Options {
@@ -49,6 +51,8 @@ func Options() laravel.Options {
 					}
 				}
 			}
+			m.Global.Append(appmiddleware.SecurityHeaders{})
+			m.Web.Append(web.MiddlewareFunc(appmiddleware.VerificationMeta))
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
@@ -66,6 +70,27 @@ func Options() laravel.Options {
 				SiteName:    "Nonify",
 				TwitterCard: "summary_large_image",
 				Robots:      "index, follow",
+				Images: []head.Image{{
+					URL:    "/images/og/nonify-og-1200x630.png",
+					Alt:    "Nonify, beneficios y fidelización para equipos y comercios",
+					Width:  1200,
+					Height: 630,
+				}},
+				Icons: []head.Icon{
+					{Href: "/favicon.ico", Sizes: "any"},
+					{Href: "/favicon.svg", Type: "image/svg+xml"},
+					head.AppleTouchIcon("/icons/apple-touch-icon.png", "180x180"),
+				},
+				Manifest: "/manifest.webmanifest",
+				Preloads: []head.Preload{
+					{Href: "/fonts/inter-latin-400-normal.woff2", As: "font", Type: "font/woff2"},
+					{Href: "/fonts/inter-latin-600-normal.woff2", As: "font", Type: "font/woff2"},
+					{Href: "/fonts/space-grotesk-latin-700-normal.woff2", As: "font", Type: "font/woff2"},
+				},
+				Schemas: []head.Schema{site.WebSiteSchema(site.OfficialURL)},
+			},
+			Errors: func(status int) head.Head {
+				return head.Head{Robots: "noindex, nofollow"}
 			},
 		},
 

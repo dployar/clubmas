@@ -10,6 +10,7 @@
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
         "types:check": "tsc --noEmit",
+        "test:e2e": "playwright test",
         "check": "bun run format:check && vp check --no-fmt",
         "check:fix": "bun run format && vp check --no-fmt --fix",
         "format": "prettier --write resources/js resources/css",
@@ -28,6 +29,8 @@
         "vue": "^3.5.0"
     },
     "devDependencies": {
+        "@axe-core/playwright": "^4.14.1",
+        "@playwright/test": "^1.66.0",
         "@types/node": "^22.13.5",
         "@vgpu/wgsl": "^0.6.0",
         "@vue/tsconfig": "^0.5.0",
