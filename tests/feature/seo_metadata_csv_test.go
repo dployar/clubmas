@@ -65,9 +65,23 @@ func TestApprovedMetadataCSVMatchesCode(t *testing.T) {
 		if row[5] != canonical {
 			t.Errorf("%s canonical CSV=%q esperado=%q", page.Path, row[5], canonical)
 		}
-		if row[6] != "true" || !page.Approved {
-			t.Errorf("%s debe estar aprobado en CSV y código", page.Path)
+		if (row[6] == "true") != page.Approved {
+			t.Errorf("%s: approved CSV=%s código=%v", page.Path, row[6], page.Approved)
 		}
+	}
+
+	previouslyApproved := []string{
+		"/", "/empresas", "/comercios", "/colaboradores",
+		"/preguntas-frecuentes", "/privacidad", "/terminos", "/recursos",
+	}
+	for _, path := range previouslyApproved {
+		meta, ok := site.Page(path)
+		if !ok || !meta.Approved {
+			t.Errorf("%s debe seguir aprobada", path)
+		}
+	}
+	if meta, ok := site.Page("/precios"); !ok || meta.Approved {
+		t.Errorf("/precios debe existir y permanecer pendiente de aprobación")
 	}
 }
 
@@ -88,6 +102,7 @@ func TestApprovedMetadataRendersInHTML(t *testing.T) {
 		"/empresas",
 		"/comercios",
 		"/colaboradores",
+		"/precios",
 		"/recursos",
 	} {
 		meta, ok := site.Page(path)
