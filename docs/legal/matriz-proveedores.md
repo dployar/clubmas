@@ -44,7 +44,7 @@ No se considera proveedor activo de producción por el solo hecho de aparecer en
 | DigitalOcean | **Activo** | Droplet `nyc1` documentado en el despliegue |
 | Namecheap | **Activo** | DNS documentado |
 | GitHub / GHCR | **Activo** (desarrollo/entrega) | Flujo de imágenes del despliegue |
-| Bunny Fonts | **Activo** (sitio público) | Hojas de tipografía en vistas públicas |
+| Bunny Fonts | **Descontinuado en este worktree** | Tipografías alojadas localmente desde 2026-12-17 |
 | Cloudinary | **Previsto / activo según configuración** | Código de avatares; en desarrollo usa almacén en memoria si no hay `CLOUDINARY_URL` |
 | Resend | **Previsto** | Clave disponible inválida según el informe de despliegue |
 | Cloudflare | **Previsto** | Zona documentada en estado `pending`; DNS aún en Namecheap |

@@ -29,3 +29,10 @@ Correcciones aplicadas:
 
 Pendiente: las páginas con compuerta cerrada (legales, comerciales y recursos) comparten el layout
 verificado; se revalidan cuando el propietario apruebe su publicación.
+
+## Ampliación 2026-12-17
+
+Matriz de 10 proyectos: 320, 360, 375, 390, 412, 430, 768, 1024, 1440 y horizontal 844×390.
+Resultado de la suite Playwright completa: **163 aprobadas, 17 omitidas, 0 fallos**. Sin overflow
+horizontal, formularios operables, calculadora funcional y 404 real. Son emulaciones, no
+dispositivos físicos. Detalle en `docs/reviews/mobile-optimization-report.md`.

@@ -34,3 +34,22 @@ Condiciones: servidor local Go (`SERVER_HOST=0.0.0.0`, `APP_URL=http://host.dock
 - “Buenas prácticas” 78 se debe a que el servidor local usa HTTP sin redirección a HTTPS (`is-on-https`, `redirects-http`), esperado fuera del despliegue TLS.
 - No se compara con la auditoría inicial: la línea de base no tenía métricas de rendimiento comparables.
 - LCP móvil del homepage (2,615 s) queda levemente por encima del objetivo de 2,5 s; requiere optimización adicional.
+
+## Re-medición post optimización móvil (2026-12-17)
+
+Mediana de 3 ejecuciones, Lighthouse 13.5.0, contenedor, Chromium headless, servidor Go local sin Nginx/Cloudflare. Móvil simulado; escritorio con `--preset=desktop`.
+
+| Ruta | Modo | Performance | SEO | A11y | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| `/` | Móvil | 99 | 100 | 100 | 2.104 ms | 0 | 0 ms |
+| `/` | Escritorio | 100 | 92* | 100 | 527 ms | 0 | 0 ms |
+| `/precios` | Móvil | 99 | 66** | 100 | 1.804 ms | 0 | 0 ms |
+
+\* Medición previa al cambio de texto del enlace; la móvil posterior dio 100.
+\** `noindex` editorial intencional de `/precios`.
+
+- Tipografías locales: 0 solicitudes de terceros.
+- Peso del homepage móvil: 171 KB; 11 solicitudes.
+- LCP objetivo ≤ 1,8 s: no alcanzado en `/` (2,1 s), en el límite en `/precios` (1,804 s).
+- TBT no es INP; no hay datos de campo.
+- Detalle completo en `docs/reviews/mobile-optimization-report.md`.

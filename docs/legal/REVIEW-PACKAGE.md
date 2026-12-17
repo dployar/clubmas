@@ -2,7 +2,7 @@
 
 **Fecha de generación**: 2026-12-17 · **Estado**: borradores, `approved=false`, no publicados.
 
-> Estos documentos no constituyen asesoramiento jurídico. Están preparados para revisión del propietario y posterior dictamen de un abogado habilitado en Paraguay y de un asesor fiscal. No se publicaron.
+> Estos documentos no constituyen asesoramiento jurídico y no se publicaron.
 
 ## Índice
 
@@ -172,13 +172,6 @@
 </p>
 
 <p><em>Legislación propuesta: República del Paraguay. Jurisdicción propuesta: Asunción, sujeta a normas imperativas de consumo y protección de datos.</em></p>
-
-### Decisiones pendientes relacionadas
-
-- #11 Conservación y eliminación
-- #15 Transferencias internacionales
-- #17 Aceptación de términos por versión
-- #18 DPO / oficial de protección
 
 ---
 
@@ -357,15 +350,6 @@
     <a href="mailto:hola@nonify.app">hola@nonify.app</a> · +595 992 043 157.
 </p>
 
-### Decisiones pendientes relacionadas
-
-- #7 Cancelación antes de renovación
-- #8 Cambios de precio
-- #9 Disponibilidad y soporte
-- #12 Puntos y cupones al finalizar
-- #14 Responsabilidad contractual
-- #17 Aceptación de términos por versión
-
 ---
 
 ## NONIFY-LEG-003 · Política de cookies
@@ -482,13 +466,6 @@
     <li>La IP se anonimiza y no se habilitan Google Signals ni personalización de anuncios.</li>
     <li>La integración no está activa en producción hasta que el propietario autorice un identificador real.</li>
 </ul>
-
-### Decisiones pendientes relacionadas
-
-- Plazo de validez del consentimiento (propuesto: 12 meses)
-- Aprobación jurídica de la política
-- ID GA4 real y autorización de activación
-- Verificación externa de Consent Mode
 
 ---
 
@@ -659,21 +636,6 @@
     Empresa contratante: ____________________ · Fecha: __________
 </p>
 
-### Decisiones pendientes relacionadas
-
-- #1 Fecha de corte
-- #2 Altas, bajas y reactivaciones
-- #3 Ajustes anuales
-- #4 Medios y plazos de pago
-- #5 Facturación y vencimientos
-- #6 Mora
-- #7 Cancelación
-- #10 Exportación de datos
-- #12 Puntos y cupones
-- #14 Responsabilidad
-- #15 Transferencias
-- #16 Incidentes
-
 ---
 
 ## NONIFY-LEG-005 · Acuerdo de afiliación de comercios aliados
@@ -781,12 +743,6 @@
     Nonify: ____________________ · Fecha: __________<br>
     Comercio: ____________________ · Fecha: __________
 </p>
-
-### Decisiones pendientes relacionadas
-
-- #12 Puntos y cupones
-- #13 Reclamos de comercios
-- #14 Responsabilidad
 
 ---
 
@@ -919,14 +875,6 @@
     Encargado: ____________________ · Fecha: __________
 </p>
 
-### Decisiones pendientes relacionadas
-
-- #10 Exportación de datos
-- #11 Conservación y eliminación
-- #15 Transferencias
-- #16 Incidentes
-- #18 DPO
-
 ---
 
 ## NONIFY-LEG-007 · Política de uso aceptable
@@ -993,11 +941,6 @@
     Guillermo Peralta · Nonify · Avenida Médicos del Chaco 3295, Asunción, Paraguay ·
     <a href="mailto:hola@nonify.app">hola@nonify.app</a> · +595 992 043 157.
 </p>
-
-### Decisiones pendientes relacionadas
-
-- #13 Reclamos de comercios
-- #14 Responsabilidad
 
 ---
 
@@ -1086,9 +1029,9 @@
             <td>Bunny Fonts</td>
             <td>Entrega de tipografías del sitio público</td>
             <td>Dirección IP y datos técnicos de la solicitud</td>
-            <td>No verificado en el repositorio</td>
-            <td>Proveedor de contenido / posible subencargado</td>
-            <td>Usado en las vistas públicas</td>
+            <td>No aplica desde 2026-12-17</td>
+            <td>Proveedor de contenido</td>
+            <td>No se usa: tipografías alojadas localmente en este worktree</td>
         </tr>
         <tr>
             <td>Google Analytics 4</td>
@@ -1120,10 +1063,6 @@
     Se informa a las empresas contratantes antes de incorporar un subencargado nuevo que trate datos personales,
     salvo autorización general previa en el contrato. La lista se actualiza con versión y fecha.
 </p>
-
-### Decisiones pendientes relacionadas
-
-- #15 Transferencias internacionales
 
 ---
 
@@ -1205,13 +1144,7 @@
     La política se revisa anualmente o cuando cambie la ley, los proveedores o la arquitectura.
 </p>
 
-### Decisiones pendientes relacionadas
-
-- #10 Exportación de datos
-- #11 Conservación y eliminación
-
 ---
 
-## Matriz completa de decisiones pendientes
-
-Ver `docs/legal/matriz-decisiones-pendientes.md`. Las propuestas no son condiciones definitivas y requieren aprobación del propietario y revisión jurídica.
+## Decisiones pendientes
+Ver `docs/legal/matriz-decisiones-pendientes.md`.
