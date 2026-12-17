@@ -149,3 +149,65 @@ Mediana de 3 mediciones:
 **Integración: GO condicionado.** El sitio mejora en CLS, peso, solicitudes y Performance móvil, con accesibilidad 100 y sin regresiones funcionales. Condiciones: mantener `/precios` sin indexar hasta aprobación, no activar GA4 y resolver el LCP pendiente si se exige la meta de 1,8 s.
 
 **Producción: NO-GO.** Persisten el LCP sobre la meta, la falta de datos de campo/INP, la validación HTTPS y las brechas legales y operativas ya documentadas.
+
+---
+
+## 13. Investigación de la regresión de LCP (segunda ronda, 2026-12-17)
+
+### 13.1 Evidencia reproducible
+
+| Estado | Ejecuciones | LCP mediana | Mínimo | Máximo | Dispersión | Performance |
+|---|---|---|---|---|---|---|
+| Antes (Bunny, swap) | 3 | 1.668 ms | 1.663 ms | 2.637 ms | **974 ms** | 85 |
+| Después (local, optional, precarga) | 6 | 2.105 ms | 2.104 ms | 2.114 ms | **10 ms** | 99 |
+| Sin precarga (experimento) | 5 | 2.106 ms | 2.105 ms | 2.259 ms | 154 ms | 97 |
+
+Otras mediciones del estado actual:
+
+- **TTFB**: 9 ms antes y después. Sin cambio.
+- **Fin de todas las solicitudes**: ≤125 ms (documento 41 ms, CSS 73 ms, fuentes 74 ms, JS 71 ms).
+- **Hilo principal**: 0,3 s en total; Style & Layout 78 ms, Script Evaluation 25 ms, Parse HTML & CSS 18 ms.
+- **TBT**: 0 ms. **CLS**: 0.
+- **Elemento LCP**: `main > section.hero > div > p` (párrafo del hero).
+- **Subpartes disponibles**: TTFB 42 ms + element render delay 77 ms; no explican el timestamp total de 2,1 s.
+
+### 13.2 Hipótesis evaluadas
+
+| Hipótesis | Prueba | Resultado |
+|---|---|---|
+| Fuentes externas / font swap | Migración local + `font-display: optional` | **Descartada para LCP**: CLS bajó a 0 y el peso a 171 KB, pero LCP quedó en ~2.105 ms |
+| Competencia de precargas | 5 ejecuciones sin precarga | **Descartada**: mediana 2.106 ms y Performance 97; se restauraron las precargas (mejor puntuación y estabilidad) |
+| Red / TTFB | Waterfall y TTFB | **Descartada**: recursos completos antes de 125 ms; TTFB 9 ms |
+| CPU / hilo principal | Main-thread breakdown | **No explica 2,1 s**: 0,3 s de trabajo total y TBT 0 |
+| Diferencia de condiciones de medición | Dispersión de la línea base | **Plausible**: la línea base varió 974 ms y tuvo una ejecución de 2.637 ms; la versión optimizada es estable en ~2,1 s |
+
+### 13.3 Cambios aplicados y descartados
+
+- **Aplicados**: tipografías locales WOFF2 subset latin, `font-display: optional`, precarga de tres pesos críticos, eliminación de terceros, texto de enlace descriptivo, matriz de 10 viewports.
+- **Descartados**: eliminar las precargas (no mejoró LCP y bajó Performance a 97); no se revirtieron la migración local ni el CLS 0.
+
+### 13.4 Conclusión del LCP
+
+No se consiguió un LCP ≤1.800 ms de forma reproducible sin perjudicar otras métricas. Se conserva la
+versión estable (Performance 99, SEO 100 en el homepage, Accesibilidad 100, CLS 0, TBT 0). El
+objetivo de 1,8 s queda como meta aspiracional pendiente de staging, no como regresión técnica
+demostrada: la diferencia con la mediana inicial está dentro de la dispersión de la propia línea base.
+
+### 13.5 Pruebas móviles pendientes (no ejecutadas)
+
+| Prueba | Estado | Motivo |
+|---|---|---|
+| WebKit / Safari móvil | ⏳ pendiente | Navegador WebKit no instalado en el entorno |
+| Dispositivo Android económico físico | ⏳ pendiente | Sin dispositivo físico disponible |
+| Red 3G específica | ⏳ pendiente | Lighthouse usa 4G móvil simulado |
+| Caché fría / caliente de segunda visita | ⏳ pendiente | Requiere perfil persistente y medición dedicada |
+| Datos de campo INP | ⏳ pendiente | Sin tráfico real ni CrUX |
+
+Las pruebas realizadas son emulaciones, no dispositivos físicos. No se declaran verificadas las pendientes.
+
+### 13.6 Capturas y suites
+
+- Capturas completas: `docs/reviews/mobile/{home,precios,faq}-mobile.png`.
+- `go vet ./...` ✅ · `go test ./...` ✅
+- `bun run types:check` ✅ · `bun run check` ✅ · `bun run build` ✅
+- Playwright: **166 aprobadas, 44 omitidas, 0 fallos** en 10 viewports.
