@@ -11,6 +11,11 @@
 /storage/framework/air
 /storage/framework/air-queue
 
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+
 # Git worktrees (Constitution principle X)
 .worktrees/
 

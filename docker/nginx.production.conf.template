@@ -1,3 +1,10 @@
+gzip on;
+gzip_comp_level 5;
+gzip_min_length 1024;
+gzip_proxied any;
+gzip_vary on;
+gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;
+
 server {
     listen 80 default_server;
     server_name _;
@@ -6,8 +13,20 @@ server {
 
 server {
     listen 80;
-    server_name ${NONIFY_HOST};
-    return 308 https://${NONIFY_HOST}$request_uri;
+    server_name ${NONIFY_HOST} www.${NONIFY_HOST};
+
+    # Cloudflare sirve /cdn-cgi/*; no debe redirigirse.
+    location ^~ /cdn-cgi/ {
+        proxy_pass http://app:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        add_header Strict-Transport-Security "max-age=31536000" always;
+        return 308 https://${NONIFY_HOST}$request_uri;
+    }
 }
 
 server {
@@ -26,6 +45,36 @@ server {
     # Re-resolve app after Compose replaces the container.
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $backend http://app:8000;
+
+    location ^~ /cdn-cgi/ {
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # Assets con hash: caché inmutable.
+    location /build/ {
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
+    location /images/ {
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=2592000" always;
+    }
+
     location / {
         proxy_pass $backend;
         proxy_http_version 1.1;
