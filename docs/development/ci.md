@@ -1,0 +1,129 @@
+# Integración continua
+
+**Fecha**: 2026-12-17 · **Repositorio**: `dployar/clubmas` (público) · **Rama**: `017-seo-geo-brand-authority`
+
+## 1. Workflows
+
+| Archivo | Disparadores | Propósito |
+|---|---|---|
+| `.github/workflows/ci.yml` | push a cualquier rama, PR a `main`, `workflow_dispatch` | Backend, frontend y E2E |
+| `.github/workflows/security.yml` | push, PR a `main`, manual, lunes 06:00 UTC | Vulnerabilidades Go/JS y secretos |
+| `.github/workflows/lighthouse.yml` | `workflow_dispatch` | Informe de rendimiento, accesibilidad y SEO |
+
+Todos usan `permissions: contents: read`, `concurrency` con cancelación de ejecuciones obsoletas
+y `timeout-minutes` por job. No se usa `pull_request_target`.
+
+## 2. Diagrama de jobs
+
+```text
+ci.yml
+├── backend ────────────── PostgreSQL 18 · gofmt · go mod verify · go vet · go test -p 1
+├── frontend ───────────── Bun · bun install --frozen-lockfile · types:check · check · build
+└── e2e ────────────────── PostgreSQL 18 · build · migrate · Chromium + WebKit · Playwright
+                          └── artifact: test-results/ (7 días)
+
+security.yml
+├── go-vulnerabilities ─── go mod verify · govulncheck
+├── javascript-dependencies ─ bun audit
+└── secret-scan ────────── patrones sobre archivos versionados
+
+lighthouse.yml (manual)
+└── lighthouse ─────────── PostgreSQL 18 · build · migrate · servidor local
+                            home móvil/escritorio · FAQ móvil · precios móvil
+                            └── artifact: lighthouse/ (7 días)
+```
+
+Los tres jobs de `ci.yml` son independientes y corren en paralelo. Los de `security.yml` también.
+
+## 3. Versiones de herramientas
+
+| Herramienta | Versión | Origen |
+|---|---|---|
+| Go | `1.27.5` | `go.mod` |
+| Bun | `1.4.0` | `packageManager` |
+| PostgreSQL (CI) | 18 | Requisito de la tarea |
+| PostgreSQL (desarrollo local) | 16 | `compose.yaml` / `docker/compose.yml` |
+| Playwright | 1.66 | `package.json` / `bun.lock` |
+| Lighthouse | 13.5.0 | Instalación fijada en `lighthouse.yml` |
+| govulncheck | v1.11.0 | Instalación fijada |
+| Acciones | SHA de commit | `checkout`, `setup-go`, `setup-bun`, `upload-artifact` |
+
+> **Divergencia documentada**: el entorno local usa PostgreSQL 16 y el CI 18. Se adopta 18 por la
+> instrucción del propietario; antes de integrar conviene alinear ambos entornos o justificar la
+> diferencia.
+
+## 4. Variables y secretos
+
+No se requieren secretos de repositorio.
+
+| Variable | Uso |
+|---|---|
+| `GO_VERSION`, `BUN_VERSION` | Versiones fijadas en cada workflow |
+| `DATABASE_URL` | Base desechable del service container |
+| `APP_KEY` | Se genera por ejecución con `openssl rand -base64 32` y se escribe en `GITHUB_ENV`; no se versiona |
+| `APP_ENV=testing` | Entorno de prueba |
+| `GA4_MEASUREMENT_ID=G-TEST123456`, `GA4_ENABLED=true` | Solo en E2E, con solicitudes interceptadas; no hay envío real a Google |
+
+No se usan credenciales de producción, Cloudinary, Neon, DigitalOcean, Cloudflare ni Resend.
+
+## 5. Caché
+
+- `actions/setup-go` con `cache: true` cachea módulos y build de Go.
+- `actions/setup-bun` cachea el store de Bun según `bun.lock`.
+- `concurrency` cancela ejecuciones obsoletas de la misma rama o PR.
+- `retention-days: 7` para los artifacts.
+- No se versionan `node_modules` ni `public/build`.
+
+## 6. Estrategia de pruebas
+
+- **Backend**: `gofmt`, `go mod verify`, `go vet`, `go test -p 1 -count=1 ./...` sobre PostgreSQL
+  desechable. Cubre autenticación, autorización, tenancy, beneficios, cupones, canjes, facturación,
+  leads, SEO/GEO y regresiones.
+- **Frontend**: `bun install --frozen-lockfile`, `types:check`, `check` (Prettier + lint + tipos) y
+  `build`.
+- **E2E**: Chromium en 10 viewports y WebKit en 390 px (solo CI). Incluye responsive, axe WCAG 2.2 AA,
+  formularios, calculadora de precios, navegación, consentimiento, caché, 3G y SEO.
+- **Migraciones**: `go run . migrate --force` sobre base desechable antes de E2E.
+- **Seguridad**: `govulncheck`, `bun audit` y escaneo básico de secretos.
+- **Rendimiento**: Lighthouse manual, 3 ejecuciones por ruta, mediana.
+
+## 7. Pruebas omitidas
+
+Las 80 omisiones de la suite local son combinaciones no aplicables por proyecto, no cobertura
+faltante de una funcionalidad:
+
+| Archivo | Omitidas | Motivo |
+|---|---|---|
+| `captures.spec.ts` | 27 | Capturas móviles solo en `mobile-390` |
+| `network-and-cache.spec.ts` | 36 | 3G, caché y objetivos táctiles solo en `mobile-390` (CDP es Chromium) |
+| `consent.spec.ts` | 9 | Capturas solo en `mobile-390` |
+| `pricing.spec.ts` | 8 | Capturas solo en `mobile-390` y `desktop-1440` |
+
+En CI se añade WebKit 390 px únicamente para validar navegador; las pruebas específicas de CDP se
+omiten allí por diseño.
+
+## 8. Estimación de minutos y costos
+
+| Job | Estimación |
+|---|---|
+| Backend | 6–10 min |
+| Frontend | 3–5 min |
+| E2E | 10–15 min |
+| **Total por push** | **20–30 min** |
+| Security | 3–5 min |
+| Lighthouse (manual) | 5–8 min |
+
+El repositorio es **público**: los minutos de runners estándar de GitHub Actions son gratuitos
+(USD 0). No se contratan runners pagos ni se amplía ningún plan. La concurrencia y los timeouts
+limitan el consumo.
+
+## 9. Ejecución real
+
+- URL de la ejecución: **pendiente** hasta el push.
+- Resultado por job: **pendiente**.
+- HEAD local/remoto: **pendiente** de actualizar al hacer el push.
+
+## 10. Dictamen
+
+**CI: NO-GO hasta que exista una ejecución real exitosa en GitHub Actions.** La sintaxis fue
+validada con `actionlint v1.7.12`; la validación de ejecución queda pendiente del push autorizado.
