@@ -1,0 +1,55 @@
+package feature_test
+
+import (
+	"testing"
+
+	"app/services/site"
+	"app/tests"
+)
+
+func TestLlmsTxtIsFactualAndPlainText(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/llms.txt").
+		AssertOK().
+		AssertHeader("Content-Type", "text/plain; charset=utf-8").
+		AssertSee("# Nonify").
+		AssertSee("Dployar").
+		AssertSee("¿Qué es Nonify?").
+		AssertSee("/preguntas-frecuentes").
+		AssertDontSee("/app").
+		AssertDontSee("/admin")
+}
+
+func TestSitemapFollowsPublicationGate(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/sitemap.xml").
+		AssertOK().
+		AssertSee("/preguntas-frecuentes").
+		AssertDontSee("/empresas").
+		AssertDontSee("/privacidad")
+
+	if err := site.SaveLanding(client.Context(), site.Landing{
+		ContactEmail:   "hola@nonify.app",
+		PublishedPages: []string{"commercial"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Get("/sitemap.xml").
+		AssertOK().
+		AssertSee("/empresas").
+		AssertDontSee("/privacidad")
+}
+
+func TestSecurityHeadersArePresent(t *testing.T) {
+	client := tests.New(t)
+
+	response := client.Get("/").AssertOK()
+	response.AssertHeader("Referrer-Policy", "strict-origin-when-cross-origin")
+	response.AssertHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+	response.AssertHeaderContains("Content-Security-Policy-Report-Only", "default-src 'self'")
+	// En HTTP no se anuncia HSTS.
+	response.AssertHeaderMissing("Strict-Transport-Security")
+}
