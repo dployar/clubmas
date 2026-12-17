@@ -85,15 +85,15 @@
         <dl class="mt-6 divide-y divide-border rounded-2xl bg-surface-elevated px-5 py-3" aria-live="polite">
             <div class="flex items-center justify-between gap-4 py-2">
                 <dt class="text-sm text-muted-foreground">Subtotal</dt>
-                <dd id="pricing-subtotal" class="font-semibold">Gs. 0</dd>
+                <dd id="pricing-subtotal" class="font-semibold">Gs. {{.InitialSubtotal}}</dd>
             </div>
             <div class="flex items-center justify-between gap-4 py-2">
                 <dt class="text-sm text-muted-foreground">IVA ({{.Pricing.VATLabel}}%)</dt>
-                <dd id="pricing-vat" class="font-semibold">Gs. 0</dd>
+                <dd id="pricing-vat" class="font-semibold">Gs. {{.InitialVAT}}</dd>
             </div>
             <div class="flex items-center justify-between gap-4 py-2">
                 <dt class="text-sm font-semibold" id="pricing-period">Total mensual</dt>
-                <dd id="pricing-total" class="font-display text-xl font-bold text-primary">Gs. 0</dd>
+                <dd id="pricing-total" class="font-display text-xl font-bold text-primary">Gs. {{.InitialTotal}}</dd>
             </div>
             <div id="pricing-saving-row" class="flex items-center justify-between gap-4 py-2" hidden>
                 <dt class="text-sm text-muted-foreground">Ahorro anual (sin IVA)</dt>
@@ -101,6 +101,9 @@
             </div>
         </dl>
 
+        <p id="pricing-unavailable" class="mt-4 text-sm text-danger" hidden>
+            No pudimos cargar los datos de precios. Recargá la página o <a class="underline" href="/#solicitud">solicitá una propuesta</a>.
+        </p>
         <p class="mt-4 text-xs text-muted-foreground">
             IVA general del {{.Pricing.VATLabel}}% sujeto a revisión fiscal. Los importes son enteros en guaraníes.
         </p>

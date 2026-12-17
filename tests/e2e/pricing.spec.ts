@@ -1,23 +1,26 @@
 import { expect, test } from '@playwright/test';
+import vectors from '../../tests/fixtures/pricing-vectors.json';
 
-test('la calculadora mensual coincide con las condiciones del servidor', async ({ page }) => {
-    await page.goto('/precios');
-    await page.locator('#pricing-collaborators').fill('20');
+function guaranies(value: number): string {
+    return `Gs. ${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
+}
 
-    await expect(page.locator('#pricing-subtotal')).toHaveText('Gs. 200.000');
-    await expect(page.locator('#pricing-vat')).toHaveText('Gs. 20.000');
-    await expect(page.locator('#pricing-total')).toHaveText('Gs. 220.000');
-});
+for (const vector of vectors) {
+    test(`calculadora paridad para ${vector.collaborators} colaboradores`, async ({ page }) => {
+        await page.goto('/precios');
+        await page.locator('#pricing-collaborators').fill(String(vector.collaborators));
 
-test('la calculadora anual aplica el descuento y muestra el ahorro', async ({ page }) => {
-    await page.goto('/precios');
-    await page.locator('#pricing-collaborators').fill('20');
-    await page.getByRole('radio', { name: /Anual/ }).check();
+        await expect(page.locator('#pricing-subtotal')).toHaveText(guaranies(vector.monthly.subtotal));
+        await expect(page.locator('#pricing-vat')).toHaveText(guaranies(vector.monthly.vat));
+        await expect(page.locator('#pricing-total')).toHaveText(guaranies(vector.monthly.total));
 
-    await expect(page.locator('#pricing-subtotal')).toHaveText('Gs. 2.160.000');
-    await expect(page.locator('#pricing-saving')).toHaveText('Gs. 240.000');
-    await expect(page.locator('#pricing-total')).toHaveText('Gs. 2.376.000');
-});
+        await page.getByRole('radio', { name: /Anual/ }).check();
+        await expect(page.locator('#pricing-subtotal')).toHaveText(guaranies(vector.annual.subtotal));
+        await expect(page.locator('#pricing-vat')).toHaveText(guaranies(vector.annual.vat));
+        await expect(page.locator('#pricing-total')).toHaveText(guaranies(vector.annual.total));
+        await expect(page.locator('#pricing-saving')).toHaveText(guaranies(vector.annual.saving));
+    });
+}
 
 test('valida los límites de la calculadora', async ({ page }) => {
     await page.goto('/precios');
@@ -27,6 +30,19 @@ test('valida los límites de la calculadora', async ({ page }) => {
 
     await page.locator('#pricing-collaborators').fill('99999');
     await expect(page.locator('#pricing-collaborators')).toHaveValue('1000');
+});
+
+test('sin datos válidos del servidor la calculadora se deshabilita sin importes', async ({ page }) => {
+    await page.route('**/precios', async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace('data-minimum="150000"', '');
+        await route.fulfill({ response, body: html });
+    });
+
+    await page.goto('/precios');
+    await expect(page.locator('#pricing-unavailable')).toBeVisible();
+    await expect(page.locator('#pricing-collaborators')).toBeDisabled();
+    await expect(page.locator('#pricing-total')).not.toHaveText('Gs. 0');
 });
 
 test('capturas de precios en móvil y escritorio', async ({ page }, testInfo) => {

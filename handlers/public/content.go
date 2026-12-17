@@ -1,11 +1,7 @@
 package public
 
 import (
-	"fmt"
-	"strconv"
-
 	"go.laravel.com/head"
-	"go.laravel.com/head/jsonld"
 	"go.laravel.com/web"
 
 	"app/services/site"
@@ -95,7 +91,8 @@ func commercialPage(r *web.Request, path, view string) *web.Response {
 
 	return web.View(view, struct {
 		Settings site.Landing
-	}{settings})
+		Pricing  site.Pricing
+	}{settings, site.CommercialPricing()})
 }
 
 // Precios publica la página de precios y la calculadora comercial.
@@ -118,34 +115,27 @@ func Precios(r *web.Request) *web.Response {
 	}
 
 	head.Merge(r, head.Head{Schemas: []head.Schema{
-		jsonld.Thing{
-			"@type":               "SoftwareApplication",
-			"name":                site.BrandName,
-			"applicationCategory": "BusinessApplication",
-			"operatingSystem":     "Web",
-			"url":                 baseURL(r) + "/precios",
-			"offers": jsonld.Thing{
-				"@type":         "Offer",
-				"price":         strconv.FormatInt(pricing.MinimumMonthly, 10),
-				"priceCurrency": "PYG",
-				"url":           baseURL(r) + "/precios",
-				"description":   fmt.Sprintf("Mínimo mensual con hasta %d colaboradores habilitados; Gs. %s más IVA por colaborador adicional", pricing.IncludedCollaborators, pricing.ExtraLabel()),
-				"priceSpecification": jsonld.Thing{
-					"@type":                 "UnitPriceSpecification",
-					"price":                 strconv.FormatInt(pricing.MinimumMonthly, 10),
-					"priceCurrency":         "PYG",
-					"billingDuration":       "P1M",
-					"billingIncrement":      1,
-					"unitCode":              "MON",
-					"valueAddedTaxIncluded": false,
-				},
-			},
-		},
+		site.PricingSoftwareApplicationSchema(baseURL(r), pricing),
 	}})
 
+	initial, err := pricing.Calculate(pricing.IncludedCollaborators, false)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return web.View("public.precios", struct {
-		Settings  site.Landing
-		Pricing   site.Pricing
-		Indexable bool
-	}{settings, pricing, indexable})
+		Settings        site.Landing
+		Pricing         site.Pricing
+		Indexable       bool
+		InitialSubtotal string
+		InitialVAT      string
+		InitialTotal    string
+	}{
+		settings,
+		pricing,
+		indexable,
+		site.FormatGuaranies(initial.Subtotal),
+		site.FormatGuaranies(initial.VAT),
+		site.FormatGuaranies(initial.Total),
+	})
 }

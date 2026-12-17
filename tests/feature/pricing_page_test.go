@@ -22,6 +22,7 @@ func TestPricingPageRendersApprovedConditions(t *testing.T) {
 		AssertSee(`data-vat="10"`).
 		AssertSee("Gs. 150.000").
 		AssertSee("30 días de prueba").
+		AssertSee("Gs. 165.000").
 		AssertSee(`rel="canonical"`).
 		AssertSee(`content="noindex, nofollow"`).
 		Body
@@ -37,6 +38,9 @@ func TestPricingPageRendersApprovedConditions(t *testing.T) {
 	}
 	if !strings.Contains(body, `"valueAddedTaxIncluded":false`) {
 		t.Error("el schema debe declarar que el IVA no está incluido")
+	}
+	if !strings.Contains(body, `"logo":"https://nonify.app/favicon.svg"`) {
+		t.Error("el schema debe incluir el logotipo oficial")
 	}
 }
 

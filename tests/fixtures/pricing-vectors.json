@@ -1,0 +1,137 @@
+[
+    {
+        "collaborators": 1,
+        "monthly": {
+            "subtotal": 150000,
+            "vat": 15000,
+            "total": 165000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 1620000,
+            "vat": 162000,
+            "total": 1782000,
+            "saving": 180000
+        }
+    },
+    {
+        "collaborators": 15,
+        "monthly": {
+            "subtotal": 150000,
+            "vat": 15000,
+            "total": 165000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 1620000,
+            "vat": 162000,
+            "total": 1782000,
+            "saving": 180000
+        }
+    },
+    {
+        "collaborators": 16,
+        "monthly": {
+            "subtotal": 160000,
+            "vat": 16000,
+            "total": 176000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 1728000,
+            "vat": 172800,
+            "total": 1900800,
+            "saving": 192000
+        }
+    },
+    {
+        "collaborators": 30,
+        "monthly": {
+            "subtotal": 300000,
+            "vat": 30000,
+            "total": 330000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 3240000,
+            "vat": 324000,
+            "total": 3564000,
+            "saving": 360000
+        }
+    },
+    {
+        "collaborators": 50,
+        "monthly": {
+            "subtotal": 500000,
+            "vat": 50000,
+            "total": 550000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 5400000,
+            "vat": 540000,
+            "total": 5940000,
+            "saving": 600000
+        }
+    },
+    {
+        "collaborators": 100,
+        "monthly": {
+            "subtotal": 1000000,
+            "vat": 100000,
+            "total": 1100000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 10800000,
+            "vat": 1080000,
+            "total": 11880000,
+            "saving": 1200000
+        }
+    },
+    {
+        "collaborators": 250,
+        "monthly": {
+            "subtotal": 2500000,
+            "vat": 250000,
+            "total": 2750000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 27000000,
+            "vat": 2700000,
+            "total": 29700000,
+            "saving": 3000000
+        }
+    },
+    {
+        "collaborators": 500,
+        "monthly": {
+            "subtotal": 5000000,
+            "vat": 500000,
+            "total": 5500000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 54000000,
+            "vat": 5400000,
+            "total": 59400000,
+            "saving": 6000000
+        }
+    },
+    {
+        "collaborators": 1000,
+        "monthly": {
+            "subtotal": 10000000,
+            "vat": 1000000,
+            "total": 11000000,
+            "saving": 0
+        },
+        "annual": {
+            "subtotal": 108000000,
+            "vat": 10800000,
+            "total": 118800000,
+            "saving": 12000000
+        }
+    }
+]

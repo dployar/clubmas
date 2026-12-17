@@ -31,6 +31,8 @@ type Pricing struct {
 	AnnualDiscountPercent int
 	VATPercent            int
 	TrialDays             int
+	MinCollaborators      int
+	MaxCollaborators      int
 }
 
 // CommercialPricing devuelve las condiciones aprobadas.
@@ -42,6 +44,8 @@ func CommercialPricing() Pricing {
 		AnnualDiscountPercent: DefaultAnnualDiscountPercent,
 		VATPercent:            DefaultVATPercent,
 		TrialDays:             DefaultTrialDays,
+		MinCollaborators:      MinCalculatorCollaborators,
+		MaxCollaborators:      MaxCalculatorCollaborators,
 	}
 }
 
@@ -111,5 +115,3 @@ func (p Pricing) IncludedLabel() string  { return strconv.Itoa(p.IncludedCollabo
 func (p Pricing) DiscountLabel() string  { return strconv.Itoa(p.AnnualDiscountPercent) }
 func (p Pricing) TrialDaysLabel() string { return strconv.Itoa(p.TrialDays) }
 func (p Pricing) VATLabel() string       { return strconv.Itoa(p.VATPercent) }
-func (p Pricing) MinCollaborators() int  { return MinCalculatorCollaborators }
-func (p Pricing) MaxCollaborators() int  { return MaxCalculatorCollaborators }

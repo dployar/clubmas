@@ -50,13 +50,17 @@ func TestFAQSchemaMatchesVisibleEntries(t *testing.T) {
 
 func TestOrganizationOmitsEmptySameAs(t *testing.T) {
 	organization := site.OrganizationSchema(nil)
-	if organization.SameAs != nil {
-		t.Errorf("sameAs debe omitirse sin perfiles verificados, se obtuvo %v", organization.SameAs)
+	if _, exists := organization["sameAs"]; exists {
+		t.Errorf("sameAs debe omitirse sin perfiles verificados, se obtuvo %v", organization["sameAs"])
+	}
+	if organization["description"] == "" {
+		t.Error("Organization debe incluir descripción factual")
 	}
 
 	organization = site.OrganizationSchema([]string{"https://example.com/perfil"})
-	if len(organization.SameAs) != 1 {
-		t.Errorf("sameAs debe incluir el perfil verificado, se obtuvo %v", organization.SameAs)
+	profiles, _ := organization["sameAs"].([]string)
+	if len(profiles) != 1 {
+		t.Errorf("sameAs debe incluir el perfil verificado, se obtuvo %v", organization["sameAs"])
 	}
 }
 

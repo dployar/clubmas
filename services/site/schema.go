@@ -3,6 +3,9 @@ package site
 import (
 	"strings"
 
+	"fmt"
+	"strconv"
+
 	"go.laravel.com/head/jsonld"
 )
 
@@ -26,15 +29,18 @@ func BaseURL(root string) string {
 	return root
 }
 
-// OrganizationSchema describe a Nonify. sameAs solo incluye perfiles verificados.
-func OrganizationSchema(sameAs []string) jsonld.Organization {
-	organization := jsonld.Organization{
-		Name: BrandName,
-		URL:  OfficialURL,
-		Logo: OfficialURL + "/favicon.svg",
+// OrganizationSchema describe a Nonify con descripción factual. sameAs solo
+// incluye perfiles verificados y se omite cuando no hay ninguno.
+func OrganizationSchema(sameAs []string) jsonld.Thing {
+	organization := jsonld.Thing{
+		"@type":       "Organization",
+		"name":        BrandName,
+		"url":         OfficialURL,
+		"logo":        OfficialURL + "/favicon.svg",
+		"description": "Plataforma paraguaya de beneficios corporativos, cupones digitales y fidelización para empresas, colaboradores y comercios aliados.",
 	}
 	if len(sameAs) > 0 {
-		organization.SameAs = sameAs
+		organization["sameAs"] = sameAs
 	}
 
 	return organization
@@ -68,6 +74,7 @@ func SoftwareApplicationSchema(base string) jsonld.Thing {
 		"applicationCategory": "BusinessApplication",
 		"operatingSystem":     "Web",
 		"url":                 BaseURL(base) + "/",
+		"logo":                OfficialURL + "/favicon.svg",
 		"description":         "Plataforma de beneficios corporativos, cupones digitales y fidelización para empresas, colaboradores y comercios aliados.",
 		"publisher": map[string]any{
 			"@type": "Organization",
@@ -75,6 +82,33 @@ func SoftwareApplicationSchema(base string) jsonld.Thing {
 			"url":   DeveloperURL,
 		},
 	}
+}
+
+// PricingSoftwareApplicationSchema construye el producto con la oferta real en
+// guaraníes, periodicidad mensual e IVA no incluido.
+func PricingSoftwareApplicationSchema(base string, pricing Pricing) jsonld.Thing {
+	pageURL := BaseURL(base) + "/precios"
+	schema := SoftwareApplicationSchema(base)
+	schema["url"] = pageURL
+	schema["offers"] = jsonld.Thing{
+		"@type":         "Offer",
+		"price":         strconv.FormatInt(pricing.MinimumMonthly, 10),
+		"priceCurrency": "PYG",
+		"url":           pageURL,
+		"description": fmt.Sprintf("Mínimo mensual con hasta %d colaboradores habilitados; Gs. %s más IVA por colaborador adicional",
+			pricing.IncludedCollaborators, pricing.ExtraLabel()),
+		"priceSpecification": jsonld.Thing{
+			"@type":                 "UnitPriceSpecification",
+			"price":                 strconv.FormatInt(pricing.MinimumMonthly, 10),
+			"priceCurrency":         "PYG",
+			"billingDuration":       "P1M",
+			"billingIncrement":      1,
+			"unitCode":              "MON",
+			"valueAddedTaxIncluded": false,
+		},
+	}
+
+	return schema
 }
 
 // FAQSchema construye FAQPage solo con las entradas visibles y elegibles.

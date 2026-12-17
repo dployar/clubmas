@@ -44,9 +44,9 @@
 
     <h2 class="mt-8 font-display text-2xl font-semibold">Condiciones comerciales</h2>
     <p class="mt-3 text-muted-foreground">
-        Ofrecemos 30 días de prueba gratuita. El modelo vigente tiene un mínimo mensual de
-        Gs. 150.000 más IVA por organización, que incluye hasta 15 colaboradores habilitados, más
-        Gs. 10.000 más IVA por cada colaborador adicional. El pago anual anticipado tiene 10% de
+        Ofrecemos {{.Pricing.TrialDaysLabel}} días de prueba gratuita. El modelo vigente tiene un mínimo mensual de
+        Gs. {{.Pricing.MinimumLabel}} más IVA por organización, que incluye hasta {{.Pricing.IncludedLabel}} colaboradores habilitados, más
+        Gs. {{.Pricing.ExtraLabel}} más IVA por cada colaborador adicional. El pago anual anticipado tiene {{.Pricing.DiscountLabel}}% de
         descuento. Las condiciones contratadas se protegen por 12 meses. Escribinos para una
         propuesta ajustada a tu cantidad de personas.
     </p>
