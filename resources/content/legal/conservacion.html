@@ -1,0 +1,68 @@
+<section class="doc-control">
+    <p><strong>Documento:</strong> NONIFY-LEG-009 · <strong>Título:</strong> Política de conservación y eliminación de datos · <strong>Versión:</strong> 0.1-borrador</p>
+    <p><strong>Elaborado:</strong> 2026-12-17 · <strong>Última modificación:</strong> 2026-12-17 · <strong>Entrada en vigor:</strong> pendiente de aprobación</p>
+    <p><strong>Estado:</strong> borrador para revisión del propietario y revisión jurídica profesional · <strong>Aprobación:</strong> propietario y asesoría jurídica</p>
+    <p><strong>Historial:</strong> 0.1 (2026-12-17) borrador inicial.</p>
+</section>
+
+<p class="cm-notice">
+    Los plazos son propuestas sujetas a aprobación. No se declara implementado un proceso de eliminación
+    que aún no existe en el código.
+</p>
+
+<h2>1. Principio</h2>
+<p>
+    Los datos personales se conservan solo el tiempo necesario para la finalidad, el contrato y las
+    obligaciones legales. Cuando terminan los plazos, se eliminan o se anonimizan de forma irreversible.
+
+</p>
+
+<h2>2. Plazos propuestos</h2>
+<table>
+    <thead><tr><th>Categoría</th><th>Plazo propuesto</th><th>Fundamento</th><th>Estado</th></tr></thead>
+    <tbody>
+        <tr><td>Cuenta y datos del programa</td><td>Durante el contrato + 12 meses</td><td>Reclamos y continuidad</td><td>Propuesta</td></tr>
+        <tr><td>Datos de facturación y comprobantes</td><td>Plazo tributario aplicable</td><td>Obligación legal</td><td>Pendiente de confirmar con asesoría fiscal</td></tr>
+        <tr><td>Cupones y canjes</td><td>Mientras la organización esté activa + 12 meses</td><td>Auditoría de canjes</td><td>Propuesta</td></tr>
+        <tr><td>Solicitudes comerciales (leads)</td><td>24 meses</td><td>Interés comercial</td><td>Propuesta</td></tr>
+        <tr><td>Logs técnicos</td><td>90 días</td><td>Seguridad y diagnóstico</td><td>Propuesta</td></tr>
+        <tr><td>Auditoría de seguridad</td><td>12 meses</td><td>Investigación de incidentes</td><td>Propuesta</td></tr>
+        <tr><td>Backups</td><td>35 días</td><td>Recuperación</td><td>Propuesta; destino externo no autorizado</td></tr>
+        <tr><td>Registros de consentimiento</td><td>Mientras el consentimiento esté vigente + 5 años</td><td>Prueba de licitud</td><td>Propuesta</td></tr>
+    </tbody>
+</table>
+
+<h2>3. Eliminación y anonimización</h2>
+<ul>
+    <li>Eliminación de base de datos y de réplicas/backups según el plazo.</li>
+    <li>Anonimización irreversible para datos estadísticos cuando corresponda.</li>
+    <li>Registro de la solicitud, fecha y responsable de la eliminación.</li>
+    <li>Excepciones: datos necesarios para un reclamo, obligación legal o investigación en curso.</li>
+</ul>
+
+<h2>4. Estado técnico real</h2>
+<p>
+    No se identificó un proceso automático de eliminación por antigüedad ni un mecanismo de exportación
+    al finalizar el contrato. La exportación de colaboradores existe en el panel de organización como
+    archivo Excel. La eliminación de cuenta y la anonimización deberán implementarse como una feature
+    independiente; esta rama solo documenta el hallazgo.
+</p>
+
+<h2>5. Solicitudes de supresión</h2>
+<p>
+    Se reciben en <a href="mailto:hola@nonify.app">hola@nonify.app</a>. Se verifica la identidad y se
+    responde en el plazo legal. Si un dato es necesario para una obligación legal, se informa el motivo
+    y el plazo.
+</p>
+
+<h2>6. Backups y restauración</h2>
+<p>
+    El despliegue documenta backups en el Droplet, pero no un destino externo duradero autorizado ni
+    una restauración comprobada. La ausencia de backup externo es un riesgo de continuidad y se
+    registra como bloqueo operativo.
+</p>
+
+<h2>7. Revisión</h2>
+<p>
+    La política se revisa anualmente o cuando cambie la ley, los proveedores o la arquitectura.
+</p>
