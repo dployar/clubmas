@@ -81,9 +81,13 @@ func Options() laravel.Options {
 					{Href: "/favicon.svg", Type: "image/svg+xml"},
 					head.AppleTouchIcon("/icons/apple-touch-icon.png", "180x180"),
 				},
-				Manifest:   "/manifest.webmanifest",
-				Preconnect: []string{"https://fonts.bunny.net"},
-				Schemas:    []head.Schema{site.WebSiteSchema(site.OfficialURL)},
+				Manifest: "/manifest.webmanifest",
+				Preloads: []head.Preload{
+					{Href: "/fonts/inter-latin-400-normal.woff2", As: "font", Type: "font/woff2"},
+					{Href: "/fonts/inter-latin-600-normal.woff2", As: "font", Type: "font/woff2"},
+					{Href: "/fonts/space-grotesk-latin-700-normal.woff2", As: "font", Type: "font/woff2"},
+				},
+				Schemas: []head.Schema{site.WebSiteSchema(site.OfficialURL)},
 			},
 			Errors: func(status int) head.Head {
 				return head.Head{Robots: "noindex, nofollow"}
