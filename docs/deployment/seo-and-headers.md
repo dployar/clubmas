@@ -1,0 +1,33 @@
+# SEO, cabeceras y caché en despliegue
+
+## Cabeceras de aplicación
+
+| Cabecera | Valor | Nota |
+|---|---|---|
+| Strict-Transport-Security | `max-age=31536000` | Solo HTTPS; sin `includeSubDomains` |
+| Referrer-Policy | `strict-origin-when-cross-origin` | Todas las respuestas |
+| Permissions-Policy | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` | Ampliar solo si una función real lo requiere |
+| Content-Security-Policy-Report-Only | ver `docs/reviews/seo-csp-evaluation.md` | No aplicada aún en enforce |
+
+## Nginx
+
+- Redirección `http` → `https` con 308 y HSTS en la respuesta de redirección.
+- `www.nonify.app` → `nonify.app` en el servidor de puerto 80. En 443, Cloudflare debe
+  redirigir `www` antes de llegar al origen si el certificado del origen no cubre `www`.
+- `location ^~ /cdn-cgi/` excluido de redirecciones para no romper Cloudflare RUM.
+- `/build/`: `public, max-age=31536000, immutable`.
+- `/images/`: `public, max-age=2592000`.
+- Usar `proxy_hide_header Cache-Control` antes de `add_header` para evitar valores duplicados.
+- Respuestas HTML, autenticadas o con datos personales: sin caché pública.
+
+## Validación en despliegue
+
+```bash
+curl -sI https://nonify.app/ | grep -iE 'strict-transport|referrer-policy|permissions-policy'
+curl -sI https://nonify.app/build/assets/<archivo> | grep -i cache-control
+curl -sI https://www.nonify.app/ | grep -i location
+curl -sI https://nonify.app/cdn-cgi/rum | grep -iE 'location|access-control'
+```
+
+La validación de configuración (`nginx -t`) y las cabeceras de borde requieren el entorno de
+despliegue autorizado; no se ejecutaron localmente.

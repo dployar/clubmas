@@ -161,3 +161,15 @@ Reglas:
 2. Usar `cm-*` cuando exista el componente.
 3. Verificar contraste y foco antes de mergear.
 4. Mantener textos en español, guaraníes (PYG) y zona horaria America/Asuncion.
+
+## Superficie pública y SEO
+
+- Las páginas públicas de contenido usan el layout `resources/views/public/layout.html` y los
+  tokens de este documento; las páginas nuevas no duplican CSS inline.
+- Una sola estrategia de tipografía: Bunny Fonts con Inter y Space Grotesk.
+- Metadatos, canonical, Open Graph y JSON-LD se generan en servidor con `go.laravel.com/head`.
+- Las páginas privadas y de autenticación llevan `noindex, nofollow`.
+- La imagen social mide 1200×630 y vive en `public/images/og/`.
+- Accesibilidad objetivo: WCAG 2.2 AA (contraste, foco visible, estados no solo por color).
+
+Para cabeceras y caché de despliegue, ver `docs/deployment/seo-and-headers.md`.
