@@ -283,7 +283,7 @@
                     <button type="submit" class="btn btn-dark field-full">Enviar solicitud</button>
                     <p class="privacy-note field-full">
                         Usamos tus datos solo para responder esta solicitud. Ver
-                        {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">la política de privacidad</a>{{else}}nuestra política de privacidad{{end}}.
+                        {{if .Settings.IsLinkable "/privacidad"}}<a href="{{.Settings.PrivacyURL}}">la política de privacidad</a>{{else}}nuestra política de privacidad{{end}}.
                     </p>
                 </form>
             </div>
@@ -294,16 +294,14 @@
         <span class="footer-brand">Nonify <span class="brand-signature">by dployar</span></span>
         <span>© 2026 Nonify. Todos los derechos reservados.</span>
         <div class="footer-links">
-            {{if .Settings.IsPublished "commercial"}}
-            <a href="/empresas">Empresas</a>
-            <a href="/comercios">Comercios</a>
-            <a href="/colaboradores">Colaboradores</a>
-            {{end}}
-            {{if .Settings.IsPublished "resources"}}<a href="/recursos">Recursos</a>{{end}}
+            {{if .Settings.IsLinkable "/empresas"}}<a href="/empresas">Empresas</a>{{end}}
+            {{if .Settings.IsLinkable "/comercios"}}<a href="/comercios">Comercios</a>{{end}}
+            {{if .Settings.IsLinkable "/colaboradores"}}<a href="/colaboradores">Colaboradores</a>{{end}}
+            {{if .Settings.IsLinkable "/recursos"}}<a href="/recursos">Recursos</a>{{end}}
             <a href="/precios">Precios</a>
             <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
-            {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
-            {{if .Settings.IsPublished "terms"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
+            {{if .Settings.IsLinkable "/privacidad"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
+            {{if .Settings.IsLinkable "/terminos"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
             <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
             <button type="button" class="consent-preferences-link" data-consent-action="open">Preferencias de cookies</button>
             {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}

@@ -22,7 +22,11 @@ func legalPage(r *web.Request, slug string) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !settings.IsPublished(slug) {
+	status, found, err := site.PageStatus(settings, "/"+slug)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !found || !status.Available {
 		return web.Abort(404)
 	}
 
@@ -30,7 +34,7 @@ func legalPage(r *web.Request, slug string) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !ok || !document.Approved {
+	if !ok {
 		return web.Abort(404)
 	}
 
@@ -79,7 +83,11 @@ func commercialPage(r *web.Request, path, view string) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !settings.IsPublished("commercial") {
+	status, found, err := site.PageStatus(settings, path)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !found || !status.Available {
 		return web.Abort(404)
 	}
 
@@ -100,8 +108,11 @@ func Precios(r *web.Request) *web.Response {
 	applyHead(r, "/precios", settings)
 
 	pricing := site.CommercialPricing()
-	meta, _ := site.Page("/precios")
-	indexable := meta.Approved && settings.IsPublished("pricing")
+	status, found, err := site.PageStatus(settings, "/precios")
+	if err != nil {
+		return web.Fail(err)
+	}
+	indexable := found && status.Indexable
 	if indexable {
 		head.Merge(r, head.Head{Robots: "index, follow"})
 	}

@@ -26,10 +26,11 @@ func LlmsTxt(r *web.Request) *web.Response {
 	body.WriteString("- Beneficios para empresas, cooperativas, asociaciones y organizaciones; fidelización de clientes; afiliación de comercios aliados.\n\n")
 
 	body.WriteString("## Páginas oficiales\n")
-	for _, page := range site.PublicPages() {
-		if page.ApprovalKey != "" && !settings.IsPublished(page.ApprovalKey) {
-			continue
-		}
+	linkable, err := site.LinkablePages(settings)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, page := range linkable {
 		body.WriteString("- [" + page.Title + "](" + base + page.Path + ")\n")
 	}
 	body.WriteString("- [Dployar](" + site.DeveloperURL + "/proyectos/nonify)\n\n")

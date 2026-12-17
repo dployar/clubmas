@@ -13,7 +13,11 @@ func ResourcesIndex(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !settings.IsPublished("resources") {
+	status, found, err := site.PageStatus(settings, "/recursos")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !found || !status.Available {
 		return web.Abort(404)
 	}
 
@@ -42,7 +46,11 @@ func ResourceShow(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if !settings.IsPublished("resources") {
+	status, found, err := site.PageStatus(settings, "/recursos")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !found || !status.Available {
 		return web.Abort(404)
 	}
 

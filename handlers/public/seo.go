@@ -70,16 +70,18 @@ func Sitemap(r *web.Request) *web.Response {
 	var body strings.Builder
 	body.WriteString(`<?xml version="1.0" encoding="UTF-8"?>`)
 	body.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
-	for _, page := range site.PublicPages() {
-		if !page.Approved {
-			continue
-		}
-		if page.ApprovalKey != "" && !settings.IsPublished(page.ApprovalKey) {
-			continue
-		}
+	pages, err := site.SitemapPages(settings)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, page := range pages {
 		writeURL(&body, base+page.Path)
 	}
-	if settings.IsPublished("resources") {
+	resourcesStatus, resourcesFound, err := site.PageStatus(settings, "/recursos")
+	if err != nil {
+		return web.Fail(err)
+	}
+	if resourcesFound && resourcesStatus.Indexable {
 		for _, article := range articles {
 			if article.Approved {
 				writeURL(&body, base+"/recursos/"+article.Slug)

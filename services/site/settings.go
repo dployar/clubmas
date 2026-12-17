@@ -36,6 +36,10 @@ type Landing struct {
 	// GA4 permanece deshabilitado salvo habilitación explícita e identificador válido.
 	AnalyticsID      string `json:"-"`
 	AnalyticsEnabled bool   `json:"-"`
+
+	// LinkablePaths se calcula al cargar la configuración para que las
+	// plantillas enlacen solo rutas públicas efectivamente disponibles.
+	LinkablePaths []string `json:"-"`
 }
 
 // AnalyticsEnabledFromEnv indica si la integración se habilitó explícitamente.
@@ -78,7 +82,7 @@ func LoadLanding(ctx context.Context) (Landing, error) {
 
 	setting, err := model.Query[models.SiteSetting]().WhereEq("key", landingKey).First(ctx)
 	if db.IsNotFound(err) {
-		return withAnalytics(settings), nil
+		return finalizeLanding(settings)
 	}
 	if err != nil {
 		return Landing{}, err
@@ -92,7 +96,16 @@ func LoadLanding(ctx context.Context) (Landing, error) {
 		return Landing{}, err
 	}
 
-	return withAnalytics(settings), nil
+	return finalizeLanding(settings)
+}
+
+func finalizeLanding(settings Landing) (Landing, error) {
+	settings = withAnalytics(settings)
+	if err := attachLinkablePaths(&settings); err != nil {
+		return Landing{}, err
+	}
+
+	return settings, nil
 }
 
 // withAnalytics deriva la configuración GA4 del entorno sin persistirla.

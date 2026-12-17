@@ -4,11 +4,11 @@
         <nav aria-label="Enlaces del pie" class="flex flex-wrap gap-4">
             <a class="hover:text-primary" href="/preguntas-frecuentes">Preguntas frecuentes</a>
             <a class="hover:text-primary" href="/precios">Precios</a>
-            {{if .Settings.IsPublished "commercial"}}<a class="hover:text-primary" href="/empresas">Empresas</a>{{end}}
-            {{if .Settings.IsPublished "commercial"}}<a class="hover:text-primary" href="/comercios">Comercios</a>{{end}}
-            {{if .Settings.IsPublished "resources"}}<a class="hover:text-primary" href="/recursos">Recursos</a>{{end}}
-            {{if .Settings.IsPublished "privacy"}}<a class="hover:text-primary" href="/privacidad">Privacidad</a>{{end}}
-            {{if .Settings.IsPublished "terms"}}<a class="hover:text-primary" href="/terminos">Términos</a>{{end}}
+            {{if .Settings.IsLinkable "/empresas"}}<a class="hover:text-primary" href="/empresas">Empresas</a>{{end}}
+            {{if .Settings.IsLinkable "/comercios"}}<a class="hover:text-primary" href="/comercios">Comercios</a>{{end}}
+            {{if .Settings.IsLinkable "/recursos"}}<a class="hover:text-primary" href="/recursos">Recursos</a>{{end}}
+            {{if .Settings.IsLinkable "/privacidad"}}<a class="hover:text-primary" href="/privacidad">Privacidad</a>{{end}}
+            {{if .Settings.IsLinkable "/terminos"}}<a class="hover:text-primary" href="/terminos">Términos</a>{{end}}
             <a class="hover:text-primary" href="mailto:hola@nonify.app">Contacto</a>
             <button type="button" class="consent-preferences-link hover:text-primary" data-consent-action="open">Preferencias de cookies</button>
         </nav>
