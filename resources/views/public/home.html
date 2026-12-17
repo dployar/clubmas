@@ -20,7 +20,7 @@
         </nav>
         <div class="header-actions">
             <a href="/login" class="login-link">Ingresar</a>
-            <a href="#solicitud" class="btn btn-dark btn-small">Pedir demo</a>
+            <a href="#solicitud" class="btn btn-dark btn-small" data-analytics-event="demo_cta_click">Pedir demo</a>
         </div>
     </header>
 
@@ -33,7 +33,7 @@
                     Nonify conecta a tu empresa, a tus colaboradores y a una red de comercios aliados en una sola plataforma: más compromiso interno, más clientes para los comercios.
                 </p>
                 <div class="hero-actions">
-                    <a href="#solicitud" class="btn btn-dark">Afiliá a tu empresa</a>
+                    <a href="#solicitud" class="btn btn-dark" data-analytics-event="demo_cta_click">Afiliá a tu empresa</a>
                     <a href="#como-funciona" class="btn btn-outline">Ver cómo funciona</a>
                 </div>
             </div>
@@ -174,7 +174,7 @@
                     <h2>Sumá Nonify a tu empresa.</h2>
                     <p>Te mostramos la plataforma en una demo de 30 minutos.</p>
                 </div>
-                <a href="#solicitud" class="btn btn-dark">Pedir una demo</a>
+                <a href="#solicitud" class="btn btn-dark" data-analytics-event="demo_cta_click">Pedir una demo</a>
             </div>
         </section>
 
@@ -184,6 +184,7 @@
                 <p>Contanos sobre tu empresa o comercio y te contactamos.</p>
 
                 {{if .Status}}<p class="notice">{{.Status}}</p>{{end}}
+                {{if .Status}}<span hidden data-analytics-success="{{if eq .LeadKind "merchant"}}merchant_request_success{{else}}demo_request_success{{end}}"></span>{{end}}
 
                 {{with errors}}
                 <ul class="error-list">
@@ -286,9 +287,12 @@
             {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
             {{if .Settings.IsPublished "terms"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
             <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
+            <button type="button" data-consent-action="open">Preferencias de cookies</button>
             {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}
             {{with .Settings.Facebook}}<a href="{{.}}">Facebook</a>{{end}}
         </div>
     </footer>
+    {{template "public.partials.consent" .}}
+    {{vite "resources/js/consent.ts"}}
 </body>
 </html>

@@ -6,7 +6,7 @@ import "go.laravel.com/web"
 // pública sin debilitar las que ya aplica el framework.
 type SecurityHeaders struct{}
 
-const contentSecurityPolicyReportOnly = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+const contentSecurityPolicyReportOnly = "default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.bunny.net; font-src 'self' https://fonts.bunny.net; img-src 'self' data:; connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
 
 // Handle aplica HSTS solo sobre HTTPS y no habilita includeSubDomains.
 func (SecurityHeaders) Handle(r *web.Request, next web.Next) *web.Response {

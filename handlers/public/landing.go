@@ -27,6 +27,7 @@ type LandingData struct {
 	Featured   *models.Benefit
 	Merchants  []models.Merchant
 	Status     string
+	LeadKind   string
 }
 
 // Home renderiza la landing pública.
@@ -62,6 +63,10 @@ func Home(r *web.Request) *web.Response {
 	if value, ok := r.Session().Get("status").(string); ok {
 		status = value
 	}
+	leadKind := ""
+	if value, ok := r.Session().Get("lead_kind").(string); ok {
+		leadKind = value
+	}
 
 	return web.View("public.home", LandingData{
 		Settings:   settings,
@@ -69,6 +74,7 @@ func Home(r *web.Request) *web.Response {
 		Featured:   featured,
 		Merchants:  merchants,
 		Status:     status,
+		LeadKind:   leadKind,
 	})
 }
 

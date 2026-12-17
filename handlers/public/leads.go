@@ -70,5 +70,6 @@ func LeadsStore(r *web.Request) *web.Response {
 	}
 
 	r.Session().Flash("status", "Recibimos tu solicitud. Te contactaremos a la brevedad.")
+	r.Session().Flash("lead_kind", form.Kind)
 	return web.Redirect("/#solicitud")
 }

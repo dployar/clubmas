@@ -7,6 +7,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|space-grotesk:500,600,700&display=swap">
     {{vite "resources/css/app.css"}}
+    {{vite "resources/js/consent.ts"}}
 </head>
 <body class="min-h-screen bg-background text-foreground antialiased">
     {{template "public.partials.header" .}}
@@ -16,5 +17,6 @@
     </main>
 
     {{template "public.partials.footer" .}}
+    {{template "public.partials.consent" .}}
 </body>
 </html>

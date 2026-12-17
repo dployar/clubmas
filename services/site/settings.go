@@ -3,7 +3,10 @@ package site
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"regexp"
 	"slices"
+	"strings"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -12,6 +15,8 @@ import (
 )
 
 const landingKey = "landing"
+
+var measurementIDPattern = regexp.MustCompile(`^G-[A-Z0-9]{4,}$`)
 
 // Landing agrupa los datos configurables del sitio público.
 type Landing struct {
@@ -26,6 +31,21 @@ type Landing struct {
 	VerifiedProfiles  []string `json:"verified_profiles"`
 	PublishedPages    []string `json:"published_pages"`
 	UpdatedAt         string   `json:"updated_at"`
+
+	// AnalyticsID y AnalyticsEnabled no se persisten: se derivan del entorno.
+	// GA4 permanece deshabilitado salvo habilitación explícita e identificador válido.
+	AnalyticsID      string `json:"-"`
+	AnalyticsEnabled bool   `json:"-"`
+}
+
+// AnalyticsEnabledFromEnv indica si la integración se habilitó explícitamente.
+func AnalyticsEnabledFromEnv() bool {
+	return strings.EqualFold(strings.TrimSpace(os.Getenv("GA4_ENABLED")), "true")
+}
+
+// ValidMeasurementID valida el formato público de un identificador GA4.
+func ValidMeasurementID(id string) bool {
+	return measurementIDPattern.MatchString(strings.TrimSpace(id))
 }
 
 // IsPublished indica si una página aprobada puede publicarse.
@@ -58,7 +78,7 @@ func LoadLanding(ctx context.Context) (Landing, error) {
 
 	setting, err := model.Query[models.SiteSetting]().WhereEq("key", landingKey).First(ctx)
 	if db.IsNotFound(err) {
-		return settings, nil
+		return withAnalytics(settings), nil
 	}
 	if err != nil {
 		return Landing{}, err
@@ -72,7 +92,20 @@ func LoadLanding(ctx context.Context) (Landing, error) {
 		return Landing{}, err
 	}
 
-	return settings, nil
+	return withAnalytics(settings), nil
+}
+
+// withAnalytics deriva la configuración GA4 del entorno sin persistirla.
+func withAnalytics(settings Landing) Landing {
+	id := strings.TrimSpace(os.Getenv("GA4_MEASUREMENT_ID"))
+	settings.AnalyticsID = ""
+	settings.AnalyticsEnabled = false
+	if AnalyticsEnabledFromEnv() && ValidMeasurementID(id) {
+		settings.AnalyticsID = id
+		settings.AnalyticsEnabled = true
+	}
+
+	return settings
 }
 
 // SaveLanding guarda la configuración pública del sitio.
