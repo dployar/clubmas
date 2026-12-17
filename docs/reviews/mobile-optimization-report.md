@@ -197,10 +197,13 @@ demostrada: la diferencia con la mediana inicial está dentro de la dispersión 
 
 | Prueba | Estado | Motivo |
 |---|---|---|
-| WebKit / Safari móvil | ⏳ pendiente | Navegador WebKit no instalado en el entorno |
+| WebKit / Safari móvil | ⏳ pendiente | `playwright install webkit` falló por requisitos del sistema; no se declara verificado |
 | Dispositivo Android económico físico | ⏳ pendiente | Sin dispositivo físico disponible |
-| Red 3G específica | ⏳ pendiente | Lighthouse usa 4G móvil simulado |
-| Caché fría / caliente de segunda visita | ⏳ pendiente | Requiere perfil persistente y medición dedicada |
+| Red 3G específica | ✅ emulada | Prueba Playwright con CDP: 400 ms RTT, 400 kbps; carga sin overflow |
+| Caché de segunda visita | ✅ | Recarga en el mismo contexto: recursos con `transferSize = 0` |
+| Zoom al 200% | ⏳ manual | El viewport de 320 px cubre reflow equivalente; falta prueba manual real |
+| Teclado virtual | ⏳ manual | No emulable en headless |
+| Safe areas / notch | 🟡 parcial | `viewport-fit=cover` y `env(safe-area-inset-bottom)`; no hay emulación de notch |
 | Datos de campo INP | ⏳ pendiente | Sin tráfico real ni CrUX |
 
 Las pruebas realizadas son emulaciones, no dispositivos físicos. No se declaran verificadas las pendientes.
@@ -211,3 +214,28 @@ Las pruebas realizadas son emulaciones, no dispositivos físicos. No se declaran
 - `go vet ./...` ✅ · `go test ./...` ✅
 - `bun run types:check` ✅ · `bun run check` ✅ · `bun run build` ✅
 - Playwright: **166 aprobadas, 44 omitidas, 0 fallos** en 10 viewports.
+
+### 13.7 CSS crítico y auditoría tipográfica (evaluación)
+
+**CSS crítico**: se identificaron los estilos iniciales (header, hero, navegación, tipografía, CTA,
+contenido del viewport). La separación de `app.css` público y de paneles exigiría extraer tokens a un
+archivo compartido y mantener dos entradas. **No se aplicó**: la evidencia de la sección 13.1 muestra
+que todos los recursos terminan ≤125 ms y el hilo principal trabaja 0,3 s; el LCP de 2,1 s no es
+atribuible al CSS bloqueante. Aplicarlo duplicaría tokens y no tiene mejora medible demostrada.
+
+**Auditoría de pesos**:
+
+- Inter: 400 (texto), 600 (semibold), 700 (bold). Inter 500 se usa en algunos enlaces pero cae al peso
+  disponible más cercano.
+- Space Grotesk: 700 para encabezados y marca. 500/600 no se alojan.
+- Alojados: 4 archivos WOFF2 subset latin (85 KB). Licencias OFL conservadas en `public/fonts/`.
+- `font-synthesis` no se desactiva: el navegador puede sintetizar el peso 500. No se detectó cambio de layout.
+- Precarga selectiva: Inter 400, Inter 600 y Space Grotesk 700; no se precargan todos.
+
+### 13.8 Limitación metodológica
+
+La línea base conservada tiene **3 ejecuciones**, no 5: reproducir el estado anterior habría exigido
+crear otro worktree o un snapshot del build antiguo, prohibido por las restricciones. El estado actual
+tiene 6 ejecuciones con precarga y 5 sin precarga. Todas las comparaciones usan la misma versión de
+Lighthouse, navegador, throttling, viewport y build local; la diferencia se documenta como limitación,
+no se maquilla.
