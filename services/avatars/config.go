@@ -72,8 +72,8 @@ func ResolveConfigFrom(get func(string) string) (Config, error) {
 	}
 
 	if driver == "memory" {
-		if rawEnv == "production" || environment == "production" {
-			return Config{}, fmt.Errorf("%w: el almacenamiento en memoria no está permitido en producción", ErrConfiguration)
+		if environment == "production" || environment == "staging" || rawEnv == "production" || rawEnv == "staging" {
+			return Config{}, fmt.Errorf("%w: el almacenamiento en memoria no está permitido en %s", ErrConfiguration, environment)
 		}
 		cfg.UseMemory = true
 		return cfg, nil
@@ -92,10 +92,10 @@ func ResolveConfigFrom(get func(string) string) (Config, error) {
 	// permite caer silenciosamente a memoria con credenciales parciales.
 	anySet := cloudName != "" || apiKey != "" || apiSecret != "" || legacyURL != ""
 	if !anySet {
-		if environment == "production" || rawEnv == "production" {
-			return Config{}, fmt.Errorf("%w: faltan credenciales de Cloudinary en producción", ErrConfiguration)
+		if environment == "production" || environment == "staging" || rawEnv == "production" || rawEnv == "staging" {
+			return Config{}, fmt.Errorf("%w: faltan credenciales de Cloudinary en %s", ErrConfiguration, environment)
 		}
-		// Desarrollo/pruebas sin credenciales: almacén simulado explícito.
+		// Solo desarrollo/pruebas sin credenciales pueden usar almacén simulado.
 		cfg.UseMemory = true
 		return cfg, nil
 	}

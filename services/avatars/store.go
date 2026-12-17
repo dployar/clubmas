@@ -6,7 +6,6 @@ import (
 	"encoding/hex"
 	"errors"
 	"strings"
-	"time"
 
 	cloudinary "github.com/cloudinary/cloudinary-go/v2"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
@@ -82,7 +81,10 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 
 	target.RootFolder = s.rootFolder
 	folder := target.Folder()
-	opaqueID := randomPublicID()
+	opaqueID, err := randomPublicID()
+	if err != nil {
+		return "", err
+	}
 	fullID := folder + "/" + opaqueID
 
 	params := uploader.UploadParams{
@@ -117,7 +119,7 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 	if publicID == "" {
 		return nil
 	}
-	if !strings.HasPrefix(publicID, s.rootFolder+"/") {
+	if strings.Contains(publicID, "..") || !strings.HasPrefix(publicID, s.rootFolder+"/") {
 		return ErrOutsideEnvironment
 	}
 
@@ -136,10 +138,10 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 func boolPtr(value bool) *bool { return &value }
 
 // randomPublicID genera un identificador opaco criptográficamente aleatorio.
-func randomPublicID() string {
+func randomPublicID() (string, error) {
 	buffer := make([]byte, 16)
-	if _, err := rand.Read(buffer); err == nil {
-		return hex.EncodeToString(buffer)
+	if _, err := rand.Read(buffer); err != nil {
+		return "", errors.Join(ErrUploadFailed, err)
 	}
-	return hex.EncodeToString([]byte(time.Now().UTC().Format("20060102150405.000000000")))
+	return hex.EncodeToString(buffer), nil
 }

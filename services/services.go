@@ -36,7 +36,8 @@ func From(ctx context.Context) *Services {
 func newAvatarService(env *config.Env) *avatars.Service {
 	cfg, err := avatars.ResolveConfig(env)
 	if err != nil {
-		return avatars.NewService(avatars.NewErrorStore(err), avatars.CloudinaryURLs{}, avatars.DefaultRootFolder)
+		root := rootFolderFromEnv(env)
+		return avatars.NewService(avatars.NewErrorStore(err), avatars.CloudinaryURLs{}, root)
 	}
 
 	var store avatars.Store
@@ -60,22 +61,34 @@ func newAvatarService(env *config.Env) *avatars.Service {
 	return avatars.NewService(store, urls, cfg.RootFolder)
 }
 
-// cloudNameFromEnv conserva el nombre de nube para construcciones de URL aunque
-// la configuración esté incompleta; no expone credenciales.
+// cloudNameFromEnv conserva el nombre de nube del entorno activo únicamente
+// para construir URLs si la configuración está incompleta; nunca usa la nube
+// de otro entorno y no expone credenciales.
+func rootFolderFromEnv(env *config.Env) string {
+	switch strings.ToLower(strings.TrimSpace(env.String("APP_ENV", "development"))) {
+	case "production":
+		return "nonify/production"
+	case "staging":
+		return "nonify/staging"
+	default:
+		return avatars.DefaultRootFolder
+	}
+}
+
 func cloudNameFromEnv(env *config.Env) string {
 	raw := strings.TrimSpace(env.String("CLOUDINARY_URL", ""))
 	if _, cloud, found := strings.Cut(raw, "@"); found {
 		return strings.TrimSuffix(strings.TrimSpace(cloud), "/")
 	}
-	for _, key := range []string{
-		"CLOUDINARY_CLOUD_NAME",
-		"CLOUDINARY_CLOUD_NAME_DEV",
-		"CLOUDINARY_CLOUD_NAME_STAGING",
-		"CLOUDINARY_CLOUD_NAME_PROD",
-	} {
-		if value := strings.TrimSpace(env.String(key, "")); value != "" {
-			return value
-		}
+	suffix := "DEV"
+	switch strings.ToLower(strings.TrimSpace(env.String("APP_ENV", "development"))) {
+	case "production":
+		suffix = "PROD"
+	case "staging":
+		suffix = "STAGING"
 	}
-	return ""
+	if value := strings.TrimSpace(env.String("CLOUDINARY_CLOUD_NAME_"+suffix, "")); value != "" {
+		return value
+	}
+	return strings.TrimSpace(env.String("CLOUDINARY_CLOUD_NAME", ""))
 }

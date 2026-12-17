@@ -51,7 +51,11 @@ func (m *MemoryStore) Upload(_ context.Context, target Target, file File) (strin
 		return "", err
 	}
 
-	publicID := target.Folder() + "/" + randomPublicID()
+	opaqueID, err := randomPublicID()
+	if err != nil {
+		return "", err
+	}
+	publicID := target.Folder() + "/" + opaqueID
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -66,7 +70,7 @@ func (m *MemoryStore) Delete(_ context.Context, publicID string) error {
 	if publicID == "" {
 		return nil
 	}
-	if !strings.HasPrefix(publicID, m.root+"/") {
+	if strings.Contains(publicID, "..") || !strings.HasPrefix(publicID, m.root+"/") {
 		return ErrOutsideEnvironment
 	}
 	if m.FailDelete {

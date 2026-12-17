@@ -91,6 +91,9 @@ func prepareImage(file File) (File, error) {
 		if err := jpeg.Encode(&buffer, img, &jpeg.Options{Quality: 88}); err != nil {
 			return nil, ErrInvalidImage
 		}
+		if buffer.Len() > MaxUploadBytes {
+			return nil, ErrImageTooLarge
+		}
 		return processedFile{name: name + ".jpg", data: buffer.Bytes()}, nil
 	case "png":
 		img, err := png.Decode(bytes.NewReader(data))
@@ -101,10 +104,17 @@ func prepareImage(file File) (File, error) {
 		if err := png.Encode(&buffer, img); err != nil {
 			return nil, ErrInvalidImage
 		}
+		if buffer.Len() > MaxUploadBytes {
+			return nil, ErrImageTooLarge
+		}
 		return processedFile{name: name + ".png", data: buffer.Bytes()}, nil
 	case "webp":
+		// Se decodifica completo para rechazar archivos corruptos/maliciosos.
 		// x/image/webp no expone codificador; se conserva el WebP validado y la
 		// entrega usa fl_strip_profile para eliminar perfiles/EXIF.
+		if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+			return nil, ErrInvalidImage
+		}
 		return processedFile{name: name + ".webp", data: append([]byte(nil), data...)}, nil
 	default:
 		return nil, ErrInvalidImage

@@ -28,6 +28,10 @@ func (c CloudinaryURLs) URL(publicID string, size Size) string {
 		return publicID
 	}
 
+	if strings.TrimSpace(c.CloudName) == "" {
+		return ""
+	}
+
 	base := c.BaseURL
 	if base == "" {
 		base = "https://res.cloudinary.com"

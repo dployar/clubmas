@@ -2,6 +2,7 @@ package commands
 
 import (
 	"context"
+	"strconv"
 
 	"go.laravel.com/console"
 	"go.laravel.com/queue"
@@ -28,9 +29,9 @@ func (*AvatarsReconcile) Run(ctx context.Context, c *console.Console) error {
 	}
 	c.Line("Modo dry-run: no se eliminan ni modifican recursos.")
 	c.Line("Entorno configurado: " + service.RootFolder())
-	c.Line("Referencias en el entorno actual: " + itoa(report.CurrentEnvironment))
-	c.Line("Referencias legadas o de otro entorno (preservadas): " + itoa(report.LegacyOrForeign))
-	c.Line("Tareas de limpieza pendientes: " + itoa(report.PendingTasks))
+	c.Line("Referencias en el entorno actual: " + strconv.Itoa(report.CurrentEnvironment))
+	c.Line("Referencias legadas o de otro entorno (preservadas): " + strconv.Itoa(report.LegacyOrForeign))
+	c.Line("Tareas de limpieza pendientes: " + strconv.Itoa(report.PendingTasks))
 	for _, sample := range report.LegacySamples {
 		c.Line("  legado/ajeno: " + sample)
 	}
@@ -49,16 +50,4 @@ func RetryPendingCleanups(ctx context.Context) error {
 		}
 	}
 	return nil
-}
-
-func itoa(value int) string {
-	if value == 0 {
-		return "0"
-	}
-	digits := []byte{}
-	for value > 0 {
-		digits = append([]byte{byte('0' + value%10)}, digits...)
-		value /= 10
-	}
-	return string(digits)
 }

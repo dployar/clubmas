@@ -43,7 +43,7 @@ func (s *Service) recordCleanupTask(ctx context.Context, publicID string, cause 
 // RetryCleanup reintenta una eliminación pendiente de forma idempotente.
 func (s *Service) RetryCleanup(ctx context.Context, publicID string) error {
 	publicID = strings.TrimSpace(publicID)
-	if publicID == "" || !s.belongsToEnvironment(publicID) {
+	if publicID == "" {
 		return nil
 	}
 
@@ -53,6 +53,10 @@ func (s *Service) RetryCleanup(ctx context.Context, publicID string) error {
 	}
 	if err != nil {
 		return err
+	}
+	if !s.belongsToEnvironment(publicID) {
+		// Descarta solo la tarea local; nunca borra un recurso ajeno.
+		return model.Delete(ctx, &task)
 	}
 
 	if err := s.store.Delete(ctx, publicID); err != nil {
@@ -131,17 +135,11 @@ func (s *Service) Reconcile(ctx context.Context) (ReconcileReport, error) {
 		collect([]string{PublicIDOf(merchant.AvatarPublicID)})
 	}
 
-	tasks, err := PendingCleanupTasks(ctx, 1)
+	tasks, err := PendingCleanupTasks(ctx, 1000)
 	if err != nil {
 		return report, err
 	}
-	if len(tasks) > 0 {
-		all, err := PendingCleanupTasks(ctx, 1000)
-		if err != nil {
-			return report, err
-		}
-		report.PendingTasks = len(all)
-	}
+	report.PendingTasks = len(tasks)
 
 	return report, nil
 }

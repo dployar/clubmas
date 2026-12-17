@@ -79,3 +79,11 @@ Cada subida genera un recurso original; las transformaciones son derivadas bajo 
 - **Producción**: `TestLiveCloudinaryProductionConfigOnly` valida en memoria `APP_ENV=production`, `CLOUDINARY_*_PROD` completos y raíz `nonify/production`, sin crear cliente ni realizar peticiones. Docker CLI/daemon no está disponible en esta sesión WSL para ejecutar `docker compose config`; queda pendiente esa comprobación en el host con Docker. No se realizaron operaciones reales en producción.
 - **Fallos y concurrencia**: pruebas de subida/borrado fallido, limpieza de imagen nueva si falla persistencia, conflicto de actualización concurrente (`ErrConflict`), tarea persistente de reintento y reintento idempotente, reconciliación dry-run, preservación de imágenes legadas y rechazo de eliminación de otro entorno.
 - **Privacidad/tenant**: pruebas de permisos existentes de usuario, organización, comercio y superadmin; organizaciones nunca expuestas en páginas públicas; auditoría sin secretos; EXIF eliminado de JPEG/PNG y WebP con `fl_strip_profile`.
+
+### Ajustes de revisión independiente (2026-12-17)
+
+- Staging y producción prohíben `AVATARS_DRIVER=memory`; solo desarrollo/pruebas sin credenciales usan memoria. En error de configuración la raíz lógica se deriva del `APP_ENV` para no confundir recursos de producción.
+- Store y memoria rechazan `..` en `public_id`; si falla `crypto/rand` la subida falla en lugar de usar un identificador predecible.
+- Se revalida el límite de 2 MB tras re-codificar JPEG/PNG y se decodifica WebP completo antes de aceptarlo. Si falta `CloudName` no se generan URLs malformadas.
+- Reintentos: una tarea de otro entorno se descarta solo en la base local, sin tocar el recurso remoto.
+- UI con clases `cm-btn` del design system, operación completa por teclado y prueba interactiva en Chromium móvil/escritorio y WebKit móvil (organización).

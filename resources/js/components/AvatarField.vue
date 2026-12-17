@@ -187,7 +187,7 @@ onBeforeUnmount(revokePreview)
                 <button
                     v-if="hasImage && !confirmDelete"
                     type="button"
-                    class="inline-flex min-h-11 items-center text-sm font-semibold text-danger hover:underline disabled:opacity-60"
+                    class="cm-btn cm-btn-outline text-danger"
                     :disabled="busy"
                     @click="requestRemove"
                 >
@@ -205,7 +205,7 @@ onBeforeUnmount(revokePreview)
                     >
                     <button
                         type="button"
-                        class="inline-flex min-h-11 items-center rounded-full bg-danger px-4 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+                        class="cm-btn cm-btn-danger"
                         :disabled="busy"
                         @click="remove"
                     >
@@ -213,7 +213,7 @@ onBeforeUnmount(revokePreview)
                     </button>
                     <button
                         type="button"
-                        class="inline-flex min-h-11 items-center rounded-full border border-border-interactive px-4 text-sm font-semibold text-foreground disabled:opacity-60"
+                        class="cm-btn cm-btn-outline"
                         :disabled="busy"
                         @click="cancelRemove"
                     >
@@ -224,7 +224,7 @@ onBeforeUnmount(revokePreview)
                 <button
                     v-if="errorMessage && selectedFile && !uploading"
                     type="button"
-                    class="inline-flex min-h-11 items-center rounded-full border border-border-interactive px-4 text-sm font-semibold text-foreground"
+                    class="cm-btn cm-btn-outline"
                     @click="retry"
                 >
                     Reintentar

@@ -2,14 +2,12 @@ import { expect, test } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
 
-async function loginDemo(page: import('@playwright/test').Page) {
+async function loginDemo(page: import('@playwright/test').Page, email: string) {
     await page.goto('/login');
-    await page.locator('#email').fill('beneficiario@clubmas.test');
+    await page.locator('#email').fill(email);
     await page.locator('#password').fill('password');
     await page.getByRole('button', { name: 'Entrar' }).click();
     await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
-    await page.goto('/app/profile');
-    await expect(page.getByRole('heading', { name: 'Perfil', exact: true })).toBeVisible();
 }
 
 async function syntheticPng(page: import('@playwright/test').Page): Promise<Buffer> {
@@ -28,22 +26,67 @@ async function syntheticPng(page: import('@playwright/test').Page): Promise<Buff
     return Buffer.from(dataUrl.split(',')[1] ?? '', 'base64');
 }
 
-test('AvatarField permite subir, confirmar eliminación y muestra estados accesibles', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile-390', 'flujo de escritura solo en mobile-390');
-    await loginDemo(page);
-    const section = page.locator('section', { hasText: 'Foto de perfil' }).first();
+type Scenario = {
+    email: string;
+    pagePath: string;
+    label: string;
+    uploadPath: string;
+};
+
+function scenarioFor(project: string): Scenario | null {
+    if (project === 'mobile-390') {
+        return {
+            email: 'beneficiario@clubmas.test',
+            pagePath: '/app/profile',
+            label: 'Foto de perfil',
+            uploadPath: '/app/profile/avatar',
+        };
+    }
+    if (project === 'desktop-1440' || project === 'webkit-mobile-390') {
+        return {
+            email: 'empresa@clubmas.test',
+            pagePath: '/organization',
+            label: 'Imagen de la organización',
+            uploadPath: '/organization/avatar',
+        };
+    }
+    return null;
+}
+
+test('AvatarField permite subir, reemplazar, confirmar eliminación y operar con teclado', async ({ page }, testInfo) => {
+    const scenario = scenarioFor(testInfo.project.name);
+    if (!scenario) {
+        test.skip(true, 'flujo de escritura solo en proyectos seleccionados');
+        return;
+    }
+    if (testInfo.project.name === 'desktop-1440' && process.env.CI) {
+        test.skip(true, 'en CI escritura se cubre en mobile-390 y WebKit');
+        return;
+    }
+
+    await loginDemo(page, scenario.email);
+    await page.goto(scenario.pagePath);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const section = page.locator('section', { hasText: scenario.label }).first();
     await expect(section).toBeVisible();
 
-    // Si quedó una imagen de una ejecución previa, se elimina primero.
-    const removeButton = section.getByRole('button', { name: 'Quitar imagen' });
-    if (await removeButton.isVisible()) {
-        await removeButton.click();
-        await section.getByRole('button', { name: 'Confirmar' }).click();
-        await expect(removeButton).toBeHidden();
+    const remove = section.getByRole('button', { name: 'Quitar imagen' });
+    if (await remove.isVisible()) {
+        await remove.focus();
+        await expect(remove).toBeFocused();
+        await page.keyboard.press('Enter');
+        const confirmExisting = section.getByRole('button', { name: 'Confirmar' });
+        await confirmExisting.focus();
+        await expect(confirmExisting).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(remove).toBeHidden({ timeout: 15_000 });
     }
 
     const fileInput = section.locator('input[type="file"]');
     await expect(fileInput).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
+    await fileInput.focus();
+    await expect(fileInput).toBeFocused();
     await fileInput.setInputFiles({
         name: 'sintetica.png',
         mimeType: 'image/png',
@@ -53,24 +96,39 @@ test('AvatarField permite subir, confirmar eliminación y muestra estados accesi
     await expect(section.getByRole('button', { name: 'Quitar imagen' })).toBeVisible({ timeout: 15_000 });
     await expect(section.getByText('JPEG, PNG o WebP de hasta 2 MB')).toBeVisible();
 
-    await section.getByRole('button', { name: 'Quitar imagen' }).click();
+    // Reemplazo desde la interfaz.
+    const replaceResponse = page.waitForResponse(
+        (response) => response.url().includes(scenario.uploadPath) && response.request().method() === 'POST',
+        { timeout: 30_000 },
+    );
+    await fileInput.setInputFiles({
+        name: 'sintetica-2.png',
+        mimeType: 'image/png',
+        buffer: await syntheticPng(page),
+    });
+    await replaceResponse;
+
+    // Eliminación con confirmación usando teclado.
+    const removeButton = section.getByRole('button', { name: 'Quitar imagen' });
+    await removeButton.focus();
+    await expect(removeButton).toBeFocused();
+    await page.keyboard.press('Enter');
     const confirmGroup = section.getByRole('group', { name: 'Confirmar eliminación de imagen' });
     await expect(confirmGroup).toBeVisible();
-    await expect(section.getByRole('button', { name: 'Confirmar' })).toBeVisible();
-    await expect(section.getByRole('button', { name: 'Cancelar' })).toBeVisible();
+    const cancel = section.getByRole('button', { name: 'Cancelar' });
+    await cancel.focus();
+    await expect(cancel).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(confirmGroup).toBeHidden();
 
-    await section.getByRole('button', { name: 'Confirmar' }).click();
+    await removeButton.focus();
+    await page.keyboard.press('Enter');
+    const confirm = section.getByRole('button', { name: 'Confirmar' });
+    await confirm.focus();
+    await expect(confirm).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(section.getByRole('button', { name: 'Quitar imagen' })).toBeHidden({ timeout: 15_000 });
     await expect(fileInput).toBeEnabled();
-});
-
-test('AvatarField accesible en WebKit móvil', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'webkit-mobile-390', 'solo WebKit en CI');
-    await loginDemo(page);
-    const section = page.locator('section', { hasText: 'Foto de perfil' }).first();
-    await expect(section).toBeVisible();
-    await expect(section.locator('input[type="file"]')).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
-    await expect(section.getByText('JPEG, PNG o WebP de hasta 2 MB')).toBeVisible();
 });
 
 test('capturas del AvatarField en móvil y escritorio', async ({ page }, testInfo) => {
@@ -80,7 +138,8 @@ test('capturas del AvatarField en móvil y escritorio', async ({ page }, testInf
         'capturas solo en mobile-390 y desktop-1440',
     );
 
-    await loginDemo(page);
+    await loginDemo(page, 'beneficiario@clubmas.test');
+    await page.goto('/app/profile');
     const section = page.locator('section', { hasText: 'Foto de perfil' }).first();
     await section.scrollIntoViewIfNeeded();
 
@@ -99,7 +158,6 @@ test('capturas del AvatarField en móvil y escritorio', async ({ page }, testInf
     await expect(section.getByRole('group', { name: 'Confirmar eliminación de imagen' })).toBeVisible();
     await section.screenshot({ path: `docs/reviews/avatars/avatar-confirm-${suffix}.png` });
     await section.getByRole('button', { name: 'Cancelar' }).click();
-    // Limpia la imagen para no dejar estado en el usuario demo.
     await section.getByRole('button', { name: 'Quitar imagen' }).click();
     await section.getByRole('button', { name: 'Confirmar' }).click();
     await expect(section.getByRole('button', { name: 'Quitar imagen' })).toBeHidden({ timeout: 15_000 });

@@ -85,6 +85,9 @@ func TestMemoryStoreRejectsForeignEnvironmentDeletion(t *testing.T) {
 	if err := store.Delete(t.Context(), "clubmas/users/1/legado"); err == nil {
 		t.Fatal("no debe permitir borrar un recurso legado")
 	}
+	if err := store.Delete(t.Context(), "nonify/development/../production/users/avatars/x"); err == nil {
+		t.Fatal("no debe permitir traversal entre entornos")
+	}
 	if err := store.Delete(t.Context(), publicID); err != nil {
 		t.Fatalf("debe borrar el recurso propio: %v", err)
 	}

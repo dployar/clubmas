@@ -86,6 +86,12 @@ func TestResolveConfigRejectsInvalidConfigurations(t *testing.T) {
 		"producción sin credenciales": {
 			"APP_ENV": "production",
 		},
+		"staging sin credenciales": {
+			"APP_ENV": "staging",
+		},
+		"staging con memoria": {
+			"APP_ENV": "staging", "AVATARS_DRIVER": "memory",
+		},
 		"credenciales parciales": {
 			"APP_ENV": "development", "CLOUDINARY_CLOUD_NAME_DEV": "solo-cloud",
 		},
