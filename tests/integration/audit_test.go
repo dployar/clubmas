@@ -27,11 +27,11 @@ func TestAuditLogJSONSerialization(t *testing.T) {
 
 func TestAuditLogModelFields(t *testing.T) {
 	log := models.AuditLog{
-		Action:          "test_action",
-		AuditableType:   "benefit",
-		AuditableID:     7,
-		Details:         models.JSON{"key": "value"},
-		IP:              "127.0.0.1",
+		Action:        "test_action",
+		AuditableType: "benefit",
+		AuditableID:   7,
+		Details:       models.JSON{"key": "value"},
+		IP:            "127.0.0.1",
 	}
 
 	if log.Action != "test_action" {
