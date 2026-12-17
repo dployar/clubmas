@@ -34,3 +34,22 @@ región o las garantías no están en el repositorio se indica **NO VERIFICADO**
 El titular legal declarado es una persona física (Guillermo Peralta) con RUC. La facturación, el IVA
 y la forma jurídica de contratación deben validarse con asesoría fiscal antes de emitir documentos
 definitivos.
+
+## Clasificación operativa (2026-12-17)
+
+No se considera proveedor activo de producción por el solo hecho de aparecer en el repositorio.
+
+| Proveedor | Clase | Evidencia |
+|---|---|---|
+| DigitalOcean | **Activo** | Droplet `nyc1` documentado en el despliegue |
+| Namecheap | **Activo** | DNS documentado |
+| GitHub / GHCR | **Activo** (desarrollo/entrega) | Flujo de imágenes del despliegue |
+| Bunny Fonts | **Activo** (sitio público) | Hojas de tipografía en vistas públicas |
+| Cloudinary | **Previsto / activo según configuración** | Código de avatares; en desarrollo usa almacén en memoria si no hay `CLOUDINARY_URL` |
+| Resend | **Previsto** | Clave disponible inválida según el informe de despliegue |
+| Cloudflare | **Previsto** | Zona documentada en estado `pending`; DNS aún en Namecheap |
+| Google Analytics 4 | **Previsto** | No habilitado; requiere consentimiento |
+| Cloudflare Turnstile | **Previsto según otra feature** | No integrado en este worktree; sí en `public-site-commercial` |
+| Neon | **No identificado / descontinuado en este entorno** | Sin configuración en este despliegue |
+
+Estado **pendiente de verificación** para todos los proveedores cuya región, entidad prestadora o garantías contractuales no estén documentadas en el repositorio.
