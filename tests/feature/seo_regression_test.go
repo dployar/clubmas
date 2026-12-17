@@ -56,11 +56,11 @@ func TestSingleFontStrategy(t *testing.T) {
 	client := tests.New(t)
 	body := client.Get("/").Body
 
-	if got := strings.Count(body, "fonts.bunny.net/css"); got != 1 {
-		t.Errorf("se esperaba una sola hoja de tipografías, se encontraron %d", got)
+	if strings.Contains(body, "fonts.bunny.net") || strings.Contains(body, "fonts.googleapis.com") {
+		t.Error("no debe depender de proveedores externos de tipografías")
 	}
-	if strings.Contains(body, "fonts.googleapis.com") {
-		t.Error("no debe cargarse Google Fonts además de Bunny Fonts")
+	if !strings.Contains(body, "/fonts/inter-latin-400-normal.woff2") {
+		t.Error("debe precargar la tipografía local crítica")
 	}
 }
 
