@@ -1,15 +1,12 @@
 package feature_test
 
 import (
-	"regexp"
 	"strings"
 	"testing"
 
 	"app/services/site"
 	"app/tests"
 )
-
-var internalLink = regexp.MustCompile(`href="(/[^"#?]*)"`)
 
 // TestPublicSurfaceMetadataLinksAndHeadings recorre las rutas públicas
 // disponibles y comprueba metadatos, un único H1 y que no haya enlaces
@@ -34,28 +31,10 @@ func TestPublicSurfaceMetadataLinksAndHeadings(t *testing.T) {
 
 	checked := map[string]bool{}
 	for _, path := range paths {
-		response := client.Get(path).AssertOK()
-		body := response.Body
-
-		if got := strings.Count(body, "<h1"); got != 1 {
-			t.Errorf("%s tiene %d elementos H1, se esperaba exactamente 1", path, got)
-		}
-		for _, want := range []string{`rel="canonical"`, `property="og:title"`, `name="twitter:card"`, `name="description"`} {
-			if !strings.Contains(body, want) {
-				t.Errorf("%s no contiene %s", path, want)
-			}
-		}
-
-		for _, link := range internalLink.FindAllStringSubmatch(body, -1) {
-			target := link[1]
-			if target == "" || checked[target] {
-				continue
-			}
-			checked[target] = true
-			if response := client.Get(target); response.Status >= 400 {
-				t.Errorf("enlace interno roto %s (desde %s): %d", target, path, response.Status)
-			}
-		}
+		body := client.Get(path).AssertOK().Body
+		assertSEOHead(t, path, body)
+		assertSingleH1(t, path, body)
+		assertNoBrokenInternalLinks(t, client, path, body, checked)
 	}
 }
 
