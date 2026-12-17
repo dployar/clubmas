@@ -119,16 +119,17 @@ limitan el consumo.
 
 ## 9. Ejecución real
 
-- **CI**: https://github.com/dployar/clubmas/actions/runs/50110901886 · commit `a2aeb0c` · **success**
+- **CI**: https://github.com/dployar/clubmas/actions/runs/50124607458 · commit `897893d` · **success**
   - Backend (Go + PostgreSQL): ✅
   - Frontend (Bun + Vite): ✅
   - E2E (Chromium + WebKit): ✅
-- **Security**: https://github.com/dployar/clubmas/actions/runs/50110902124 · commit `a2aeb0c` · **success**
+- **Security**: https://github.com/dployar/clubmas/actions/runs/50124607517 · commit `897893d` · **success**
   - Go vulnerabilities: ✅
   - JavaScript dependencies: ✅
   - Secret scan: ✅
-- **Primera ejecución** (`d1a8749`): falló el formato Go (dos archivos preexistentes) y el secret scan (el patrón se detectaba a sí mismo). Ambos se corrigieron en `a2aeb0c`.
-- **HEAD local y remoto**: `a2aeb0c45778e5b1a3f8d10d2283d1ee2db33f07` en ambas ejecuciones.
+- **Ejecución previa relevante** (`ff5fd50`): CI y Security exitosos; se corrigieron luego hallazgos de la segunda revisión de código (S16–S18).
+- **Primera ejecución** (`d1a8749`): falló formato Go y el secret scan; corregido en `a2aeb0c`.
+- **HEAD verificado en CI/Security**: `897893d8b7f95a0433160353f2160de1bd7776d1`.
 
 ## 10. Dictamen
 
