@@ -1,5 +1,7 @@
 package site
 
+import "fmt"
+
 // FAQEntry es una pregunta frecuente con su origen normativo.
 type FAQEntry struct {
 	ID             string
@@ -14,6 +16,7 @@ type FAQEntry struct {
 // FAQ devuelve la fuente única de preguntas frecuentes. La página visible y el
 // JSON-LD FAQPage se generan desde esta misma lista.
 func FAQ() []FAQEntry {
+	pricing := CommercialPricing()
 	return []FAQEntry{
 		{
 			ID:             "que-es-nonify",
@@ -25,10 +28,11 @@ func FAQ() []FAQEntry {
 			Source:         "spec 017 / identidad",
 		},
 		{
-			ID:             "cuanto-cuesta",
-			Category:       "Precios",
-			Question:       "¿Cuánto cuesta Nonify para una empresa?",
-			Answer:         "El mínimo mensual es Gs. 150.000 más IVA por organización, con hasta 15 colaboradores habilitados, más Gs. 10.000 más IVA por cada colaborador adicional. Se factura por colaborador habilitado y el pago anual anticipado tiene 10% de descuento.",
+			ID:       "cuanto-cuesta",
+			Category: "Precios",
+			Question: "¿Cuánto cuesta Nonify para una empresa?",
+			Answer: fmt.Sprintf("El mínimo mensual es Gs. %s más IVA por organización, con hasta %d colaboradores habilitados, más Gs. %s más IVA por cada colaborador adicional. Se factura por colaborador habilitado y el pago anual anticipado tiene %d%% de descuento.",
+				pricing.MinimumLabel(), pricing.IncludedCollaborators, pricing.ExtraLabel(), pricing.AnnualDiscountPercent),
 			Visible:        true,
 			SchemaEligible: true,
 			Source:         "constitución VI",

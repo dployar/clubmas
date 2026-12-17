@@ -27,6 +27,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/empresas", publichandlers.Empresas).Name("public.empresas")
 	route.Get("/comercios", publichandlers.Comercios).Name("public.comercios")
 	route.Get("/colaboradores", publichandlers.Colaboradores).Name("public.colaboradores")
+	route.Get("/precios", publichandlers.Precios).Name("public.pricing")
 	route.Get("/preguntas-frecuentes", publichandlers.FAQ).Name("public.faq")
 	route.Get("/privacidad", publichandlers.Privacy).Name("public.privacy")
 	route.Get("/terminos", publichandlers.Terms).Name("public.terms")

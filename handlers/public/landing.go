@@ -28,6 +28,7 @@ type LandingData struct {
 	Merchants  []models.Merchant
 	Status     string
 	LeadKind   string
+	Pricing    site.Pricing
 }
 
 // Home renderiza la landing pública.
@@ -75,6 +76,7 @@ func Home(r *web.Request) *web.Response {
 		Merchants:  merchants,
 		Status:     status,
 		LeadKind:   leadKind,
+		Pricing:    site.CommercialPricing(),
 	})
 }
 

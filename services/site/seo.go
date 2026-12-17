@@ -12,14 +12,15 @@ const (
 
 // PageMeta describe los metadatos de una ruta pública.
 type PageMeta struct {
-	Path        string
-	Title       string
-	Description string
-	Type        string
-	Robots      string
-	Approved    bool
-	Sitemap     bool
-	ApprovalKey string
+	Path          string
+	Title         string
+	TitleTemplate string
+	Description   string
+	Type          string
+	Robots        string
+	Approved      bool
+	Sitemap       bool
+	ApprovalKey   string
 }
 
 var publicPages = []PageMeta{
@@ -27,6 +28,7 @@ var publicPages = []PageMeta{
 	{Path: "/empresas", Title: "Nonify para empresas: beneficios corporativos", Description: "Programas de beneficios, bienestar y fidelización para empresas, cooperativas y organizaciones en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
 	{Path: "/comercios", Title: "Nonify para comercios: sumá beneficios", Description: "Ofrecé beneficios a comunidades de colaboradores y fidelizá clientes con Nonify. Afiliación de comercios en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
 	{Path: "/colaboradores", Title: "Nonify para colaboradores: tus beneficios", Description: "Descubrí cómo acceder a tus beneficios, cupones y puntos de Nonify desde cualquier dispositivo en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
+	{Path: "/precios", Title: "Precios y planes de beneficios corporativos | Nonify", TitleTemplate: "%s", Description: "Conocé los precios de Nonify. Beneficios corporativos desde Gs. 150.000 + IVA al mes, con 30 días de prueba gratuita en Paraguay.", Type: "website", Robots: "noindex, nofollow", Approved: false, Sitemap: true, ApprovalKey: "pricing"},
 	{Path: "/preguntas-frecuentes", Title: "Preguntas frecuentes sobre Nonify", Description: "Respuestas sobre funcionamiento, precios, prueba gratuita, afiliación de comercios, puntos y acceso a Nonify.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true},
 	{Path: "/privacidad", Title: "Política de privacidad de Nonify", Description: "Cómo Nonify recopila, usa y protege los datos personales de empresas, colaboradores y comercios.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "privacy"},
 	{Path: "/terminos", Title: "Términos y condiciones de Nonify", Description: "Condiciones de uso de la plataforma de beneficios corporativos, cupones y fidelización de Nonify.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "terms"},

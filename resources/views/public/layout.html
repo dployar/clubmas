@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|space-grotesk:500,600,700&display=swap">
     {{vite "resources/css/app.css"}}
     {{vite "resources/js/consent.ts"}}
+    {{block "head" .}}{{end}}
 </head>
 <body class="min-h-screen bg-background text-foreground antialiased">
     {{template "public.partials.header" .}}

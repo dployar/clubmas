@@ -17,6 +17,7 @@
             <a href="#beneficios">Para colaboradores</a>
             <a href="#aliados">Comercios aliados</a>
             <a href="#como-funciona">Cómo funciona</a>
+            <a href="/precios">Precios</a>
         </nav>
         <div class="header-actions">
             <a href="/login" class="login-link">Ingresar</a>
@@ -131,6 +132,24 @@
                     <h3>Medí y mejorá</h3>
                     <p>Seguí uso, canjes y satisfacción en reportes claros para ajustar el programa.</p>
                 </article>
+            </div>
+        </section>
+
+        <section id="precios" class="section section-white">
+            <div class="shell">
+                <div class="section-head">
+                    <span class="kicker">Precios claros</span>
+                    <h2>Beneficios desde Gs. {{.Pricing.MinimumLabel}} + IVA al mes.</h2>
+                </div>
+                <div class="facts">
+                    <span class="fact">{{.Pricing.IncludedLabel}} colaboradores incluidos</span>
+                    <span class="fact">Gs. {{.Pricing.ExtraLabel}} + IVA por adicional</span>
+                    <span class="fact">{{.Pricing.DiscountLabel}}% OFF por pago anual</span>
+                    <span class="fact">{{.Pricing.TrialDaysLabel}} días de prueba</span>
+                </div>
+                <div class="hero-actions">
+                    <a href="/precios" class="btn btn-dark">Ver precios y calcular</a>
+                </div>
             </div>
         </section>
 
@@ -283,6 +302,7 @@
             <a href="/colaboradores">Colaboradores</a>
             {{end}}
             {{if .Settings.IsPublished "resources"}}<a href="/recursos">Recursos</a>{{end}}
+            <a href="/precios">Precios</a>
             <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
             {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
             {{if .Settings.IsPublished "terms"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}

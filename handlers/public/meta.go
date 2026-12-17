@@ -21,11 +21,12 @@ func applyHead(r *web.Request, path string, settings site.Landing) {
 	}
 
 	head.Merge(r, head.Head{
-		Title:       meta.Title,
-		Description: meta.Description,
-		Type:        meta.Type,
-		Robots:      meta.Robots,
-		Schemas:     schemas,
+		Title:         meta.Title,
+		TitleTemplate: meta.TitleTemplate,
+		Description:   meta.Description,
+		Type:          meta.Type,
+		Robots:        meta.Robots,
+		Schemas:       schemas,
 	})
 }
 

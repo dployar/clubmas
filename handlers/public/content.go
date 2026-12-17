@@ -1,7 +1,10 @@
 package public
 
 import (
+	"strconv"
+
 	"go.laravel.com/head"
+	"go.laravel.com/head/jsonld"
 	"go.laravel.com/web"
 
 	"app/services/site"
@@ -84,4 +87,42 @@ func commercialPage(r *web.Request, path, view string) *web.Response {
 	return web.View(view, struct {
 		Settings site.Landing
 	}{settings})
+}
+
+// Precios publica la página de precios y la calculadora comercial.
+func Precios(r *web.Request) *web.Response {
+	settings, err := site.LoadLanding(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	applyHead(r, "/precios", settings)
+
+	pricing := site.CommercialPricing()
+	meta, _ := site.Page("/precios")
+	indexable := meta.Approved && settings.IsPublished("pricing")
+	if indexable {
+		head.Merge(r, head.Head{Robots: "index, follow"})
+	}
+
+	head.Merge(r, head.Head{Schemas: []head.Schema{
+		jsonld.Thing{
+			"@type":               "SoftwareApplication",
+			"name":                site.BrandName,
+			"applicationCategory": "BusinessApplication",
+			"operatingSystem":     "Web",
+			"url":                 baseURL(r) + "/precios",
+			"offers": jsonld.Offer{
+				Price:    strconv.FormatInt(pricing.MinimumMonthly, 10),
+				Currency: "PYG",
+				URL:      baseURL(r) + "/precios",
+			},
+		},
+	}})
+
+	return web.View("public.precios", struct {
+		Settings  site.Landing
+		Pricing   site.Pricing
+		Indexable bool
+	}{settings, pricing, indexable})
 }

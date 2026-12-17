@@ -71,6 +71,9 @@ func Sitemap(r *web.Request) *web.Response {
 	body.WriteString(`<?xml version="1.0" encoding="UTF-8"?>`)
 	body.WriteString(`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">`)
 	for _, page := range site.PublicPages() {
+		if !page.Approved {
+			continue
+		}
 		if page.ApprovalKey != "" && !settings.IsPublished(page.ApprovalKey) {
 			continue
 		}
