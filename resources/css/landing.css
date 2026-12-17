@@ -1,25 +1,26 @@
 :root {
-    --background: #f8f7ff;
-    --surface: #ffffff;
-    --elevated: #f3f0ff;
-    --foreground: #39255c;
-    --muted: #716581;
-    --border: #e4def2;
-    --border-strong: #8b7aa8;
-    --primary: #7047c7;
-    --primary-hover: #6238b5;
-    --primary-foreground: #ffffff;
-    --violet: #a78bfa;
-    --blue: #60a5fa;
-    --amber: #fbbf24;
-    --pink: #f472b6;
-    --identity-bg: #ede9fe;
-    --benefit-bg: #fef3c7;
-    --benefit-ink: #926000;
-    --connect-bg: #dbeafe;
-    --connect-ink: #245db0;
-    --community-bg: #fce7f3;
-    --community-ink: #ad3476;
+    /* Alias de tokens: la fuente canónica vive en app.css (@theme). */
+    --background: var(--color-background);
+    --surface: var(--color-surface);
+    --elevated: var(--color-surface-elevated);
+    --foreground: var(--color-foreground);
+    --muted: var(--color-muted-foreground);
+    --border: var(--color-border);
+    --border-strong: var(--color-border-interactive);
+    --primary: var(--color-primary);
+    --primary-hover: var(--color-primary-hover);
+    --primary-foreground: var(--color-primary-foreground);
+    --violet: var(--color-brand-primary);
+    --blue: var(--color-brand-blue);
+    --amber: var(--color-brand-amber);
+    --pink: var(--color-brand-pink);
+    --identity-bg: var(--color-identity-surface);
+    --benefit-bg: var(--color-benefits-surface);
+    --benefit-ink: var(--color-benefits);
+    --connect-bg: var(--color-connect-surface);
+    --connect-ink: var(--color-connect);
+    --community-bg: var(--color-community-surface);
+    --community-ink: var(--color-community);
 }
 * {
     box-sizing: border-box;
@@ -505,7 +506,7 @@ h2 {
 }
 .cta-card p {
     margin: 14px 0 0;
-    color: #ede9fe;
+    color: var(--color-identity-surface);
     font-size: 17px;
 }
 .cta-card .btn {
@@ -532,17 +533,17 @@ h2 {
 .notice {
     margin-top: 20px;
     border-radius: 14px;
-    background: #dcfce7;
+    background: var(--color-success-surface);
     padding: 14px 18px;
-    color: #166534;
+    color: var(--color-success);
     font-size: 14px;
 }
 .error-list {
     margin: 20px 0 0;
     border-radius: 14px;
-    background: #fee2e2;
+    background: var(--color-danger-surface);
     padding: 14px 18px 14px 34px;
-    color: #b91c1c;
+    color: var(--color-danger);
     font-size: 14px;
 }
 .lead-form {
@@ -584,7 +585,7 @@ h2 {
     border-color: var(--primary);
 }
 .field-error {
-    color: #b91c1c;
+    color: var(--color-danger);
     font-weight: 500;
 }
 .privacy-note {

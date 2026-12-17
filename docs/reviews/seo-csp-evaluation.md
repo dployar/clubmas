@@ -25,6 +25,18 @@ object-src 'none'
   probarse con `bun run build`.
 - Faltan verificar integraciones externas (Cloudflare RUM, analítica cuando se habilite).
 
+## Requisitos para pasar a enforce en staging
+
+1. **CSP Report-Only no protege contra XSS**: solo informa violaciones. No debe presentarse como
+   control efectivo hasta aplicar la política en modo enforce.
+2. Validar la política integrada con Turnstile (`challenges.cloudflare.com` en `script-src`,
+   `frame-src` y `connect-src`), Cloudinary (`res.cloudinary.com` en `img-src`/`connect-src`),
+   Bunny Fonts ya no aplica (fuentes locales), y cualquier analítica autorizada.
+3. Probar con el build de producción detrás de Nginx y Cloudflare todas las rutas públicas y
+   paneles, formularios, QR, descargas y login.
+4. No habilitar `upgrade-insecure-requests` ni `includeSubDomains` sin verificar todos los
+   subdominios.
+
 ## Criterio para pasar a enforce
 
 1. Eliminar los estilos inline pendientes o migrarlos a `app.css`.

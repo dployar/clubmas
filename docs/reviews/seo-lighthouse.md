@@ -33,7 +33,7 @@ Condiciones: servidor local Go (`SERVER_HOST=0.0.0.0`, `APP_URL=http://host.dock
 - **TBT no es INP**: no se reporta como medición de INP. No hay datos de campo (CrUX) disponibles.
 - “Buenas prácticas” 78 se debe a que el servidor local usa HTTP sin redirección a HTTPS (`is-on-https`, `redirects-http`), esperado fuera del despliegue TLS.
 - No se compara con la auditoría inicial: la línea de base no tenía métricas de rendimiento comparables.
-- LCP móvil del homepage (2,615 s) queda levemente por encima del objetivo de 2,5 s; requiere optimización adicional.
+- Objetivo de la especificación: LCP ≤ 2,5 s. Objetivo aspiracional posterior: ≤ 1,8 s. El LCP móvil del homepage (2,104 s en la re-medición) cumple el objetivo de la especificación pero no el aspiracional.
 
 ## Re-medición post optimización móvil (2026-12-17)
 

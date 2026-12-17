@@ -75,6 +75,15 @@ server {
         add_header Cache-Control "public, max-age=2592000" always;
     }
 
+    location /fonts/ {
+        proxy_pass $backend;
+        proxy_http_version 1.1;
+        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_hide_header Cache-Control;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+    }
+
     location / {
         proxy_pass $backend;
         proxy_http_version 1.1;
