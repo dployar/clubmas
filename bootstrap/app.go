@@ -52,6 +52,7 @@ func Options() laravel.Options {
 				}
 			}
 			m.Global.Append(appmiddleware.SecurityHeaders{})
+			m.Web.Append(web.MiddlewareFunc(appmiddleware.VerificationMeta))
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
