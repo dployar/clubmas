@@ -49,38 +49,64 @@ type resourceIndex struct {
 	Articles []ResourceArticle `json:"articles"`
 }
 
-// LegalDocuments carga y valida todos los textos legales embebidos.
-func LegalDocuments() ([]LegalDocument, error) {
-	raw, err := fs.ReadFile(resources.Content, "legal/index.json")
+// loadIndexed carga un índice JSON embebido, valida slug/archivo y adjunta el
+// cuerpo de cada entrada. Compartido por documentos legales y artículos.
+func loadIndexed[T any](
+	indexPath string,
+	dir string,
+	unpack func([]byte) ([]T, error),
+	slugOf func(T) string,
+	fileOf func(T) string,
+	setBody func(*T, []byte),
+) ([]T, error) {
+	raw, err := fs.ReadFile(resources.Content, indexPath)
 	if err != nil {
 		return nil, err
 	}
 
-	var index legalIndex
-	if err := json.Unmarshal(raw, &index); err != nil {
+	items, err := unpack(raw)
+	if err != nil {
 		return nil, err
 	}
-
-	documents := make([]LegalDocument, 0, len(index.Documents))
-	seen := map[string]bool{}
-	for _, document := range index.Documents {
-		if err := validateContentMeta(document.Slug, document.File); err != nil {
+	seen := make(map[string]bool, len(items))
+	result := make([]T, 0, len(items))
+	for _, item := range items {
+		slug, file := slugOf(item), fileOf(item)
+		if err := validateContentMeta(slug, file); err != nil {
 			return nil, err
 		}
-		if seen[document.Slug] {
-			return nil, errDuplicateSlug(document.Slug)
+		if seen[slug] {
+			return nil, errDuplicateSlug(slug)
 		}
-		seen[document.Slug] = true
+		seen[slug] = true
 
-		body, err := fs.ReadFile(resources.Content, path.Join("legal", document.File))
+		body, err := fs.ReadFile(resources.Content, path.Join(dir, file))
 		if err != nil {
 			return nil, err
 		}
-		document.Body = template.HTML(body)
-		documents = append(documents, document)
+		setBody(&item, body)
+		result = append(result, item)
 	}
 
-	return documents, nil
+	return result, nil
+}
+
+// LegalDocuments carga y valida todos los textos legales embebidos.
+func LegalDocuments() ([]LegalDocument, error) {
+	return loadIndexed(
+		"legal/index.json",
+		"legal",
+		func(raw []byte) ([]LegalDocument, error) {
+			var index legalIndex
+			if err := json.Unmarshal(raw, &index); err != nil {
+				return nil, err
+			}
+			return index.Documents, nil
+		},
+		func(document LegalDocument) string { return document.Slug },
+		func(document LegalDocument) string { return document.File },
+		func(document *LegalDocument, body []byte) { document.Body = template.HTML(body) },
+	)
 }
 
 // LegalDocumentBySlug devuelve un texto legal por su slug.
@@ -100,36 +126,20 @@ func LegalDocumentBySlug(slug string) (LegalDocument, bool, error) {
 
 // ResourceArticles carga y valida los artículos educativos embebidos.
 func ResourceArticles() ([]ResourceArticle, error) {
-	raw, err := fs.ReadFile(resources.Content, "recursos/index.json")
-	if err != nil {
-		return nil, err
-	}
-
-	var index resourceIndex
-	if err := json.Unmarshal(raw, &index); err != nil {
-		return nil, err
-	}
-
-	articles := make([]ResourceArticle, 0, len(index.Articles))
-	seen := map[string]bool{}
-	for _, article := range index.Articles {
-		if err := validateContentMeta(article.Slug, article.File); err != nil {
-			return nil, err
-		}
-		if seen[article.Slug] {
-			return nil, errDuplicateSlug(article.Slug)
-		}
-		seen[article.Slug] = true
-
-		body, err := fs.ReadFile(resources.Content, path.Join("recursos", article.File))
-		if err != nil {
-			return nil, err
-		}
-		article.Body = template.HTML(body)
-		articles = append(articles, article)
-	}
-
-	return articles, nil
+	return loadIndexed(
+		"recursos/index.json",
+		"recursos",
+		func(raw []byte) ([]ResourceArticle, error) {
+			var index resourceIndex
+			if err := json.Unmarshal(raw, &index); err != nil {
+				return nil, err
+			}
+			return index.Articles, nil
+		},
+		func(article ResourceArticle) string { return article.Slug },
+		func(article ResourceArticle) string { return article.File },
+		func(article *ResourceArticle, body []byte) { article.Body = template.HTML(body) },
+	)
 }
 
 // ResourceBySlug devuelve un artículo aprobado por su slug.
