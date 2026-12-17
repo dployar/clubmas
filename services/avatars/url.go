@@ -8,7 +8,7 @@ type URLBuilder interface {
 }
 
 // CloudinaryURLs construye URLs de entrega de Cloudinary con recorte cuadrado,
-// detección de rostro y formato/calidad automáticos.
+// detección de rostro para personas y formato/calidad automáticos.
 type CloudinaryURLs struct {
 	CloudName string
 	// BaseURL permite apuntar a otro dominio de entrega; por defecto usa
@@ -18,7 +18,7 @@ type CloudinaryURLs struct {
 
 // URL devuelve la URL transformada para el tamaño pedido. Nunca devuelve el
 // archivo original sin transformar, salvo que el identificador ya sea una URL
-// absoluta (imágenes externas de demostración).
+// absoluta (imágenes externas de demostración heredadas).
 func (c CloudinaryURLs) URL(publicID string, size Size) string {
 	publicID = strings.TrimSpace(publicID)
 	if publicID == "" {
@@ -34,7 +34,11 @@ func (c CloudinaryURLs) URL(publicID string, size Size) string {
 	}
 
 	dimension := itoa(int64(size.PixelSize()))
-	transformation := "c_fill,g_face,w_" + dimension + ",h_" + dimension + ",f_auto,q_auto"
+	crop := "c_fill,w_" + dimension + ",h_" + dimension
+	if strings.Contains(publicID, "/users/") {
+		crop = "c_fill,g_face,w_" + dimension + ",h_" + dimension
+	}
+	transformation := crop + ",f_auto,q_auto,fl_strip_profile"
 
 	return strings.TrimSuffix(base, "/") + "/" + c.CloudName + "/image/upload/" + transformation + "/" + publicID
 }

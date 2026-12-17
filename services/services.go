@@ -3,7 +3,6 @@ package services
 import (
 	"context"
 	"strings"
-	"sync"
 
 	laravel "go.laravel.com"
 	"go.laravel.com/config"
@@ -31,41 +30,52 @@ func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
 }
 
-var (
-	avatarOnce    sync.Once
-	avatarService *avatars.Service
-)
-
-// newAvatarService construye el servicio una sola vez. Sin CLOUDINARY_URL usa
-// un almacén en memoria, útil para desarrollo y pruebas sin credenciales.
+// newAvatarService resuelve y valida la configuración al iniciar. Si Cloudinary
+// está mal configurado o producción intenta usar memoria, devuelve un almacén
+// de error en lugar de caer silenciosamente al almacén en memoria.
 func newAvatarService(env *config.Env) *avatars.Service {
-	avatarOnce.Do(func() {
-		cloudinaryURL := strings.TrimSpace(env.String("CLOUDINARY_URL", ""))
-		cloudName := cloudNameFrom(cloudinaryURL)
+	cfg, err := avatars.ResolveConfig(env)
+	if err != nil {
+		return avatars.NewService(avatars.NewErrorStore(err), avatars.CloudinaryURLs{}, avatars.DefaultRootFolder)
+	}
 
-		var store avatars.Store = avatars.NewMemoryStore()
-		if cloudinaryURL != "" && env.String("AVATARS_DRIVER", "cloudinary") != "memory" {
-			if cloudinaryStore, err := avatars.NewCloudinaryStore(cloudinaryURL); err == nil {
-				store = cloudinaryStore
-			}
+	var store avatars.Store
+	switch {
+	case cfg.UseMemory:
+		store = avatars.NewMemoryStore(cfg.RootFolder)
+	default:
+		cloudinaryStore, storeErr := avatars.NewCloudinaryStoreForConfig(cfg)
+		if storeErr != nil {
+			store = avatars.NewErrorStore(storeErr)
+		} else {
+			store = cloudinaryStore
 		}
+	}
 
-		avatarService = avatars.NewService(store, avatars.CloudinaryURLs{CloudName: cloudName})
-	})
+	urls := avatars.CloudinaryURLs{CloudName: cfg.CloudName}
+	if urls.CloudName == "" {
+		urls.CloudName = cloudNameFromEnv(env)
+	}
 
-	return avatarService
+	return avatars.NewService(store, urls, cfg.RootFolder)
 }
 
-// cloudNameFrom extrae el cloud_name de una URL cloudinary://key:secret@cloud.
-func cloudNameFrom(cloudinaryURL string) string {
-	if cloudinaryURL == "" {
-		return ""
+// cloudNameFromEnv conserva el nombre de nube para construcciones de URL aunque
+// la configuración esté incompleta; no expone credenciales.
+func cloudNameFromEnv(env *config.Env) string {
+	raw := strings.TrimSpace(env.String("CLOUDINARY_URL", ""))
+	if _, cloud, found := strings.Cut(raw, "@"); found {
+		return strings.TrimSuffix(strings.TrimSpace(cloud), "/")
 	}
-
-	_, cloud, found := strings.Cut(cloudinaryURL, "@")
-	if !found {
-		return ""
+	for _, key := range []string{
+		"CLOUDINARY_CLOUD_NAME",
+		"CLOUDINARY_CLOUD_NAME_DEV",
+		"CLOUDINARY_CLOUD_NAME_STAGING",
+		"CLOUDINARY_CLOUD_NAME_PROD",
+	} {
+		if value := strings.TrimSpace(env.String(key, "")); value != "" {
+			return value
+		}
 	}
-
-	return strings.TrimSuffix(strings.TrimSpace(cloud), "/")
+	return ""
 }

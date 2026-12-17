@@ -2,12 +2,14 @@ package avatars
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"strings"
+	"time"
 
 	cloudinary "github.com/cloudinary/cloudinary-go/v2"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
-	"go.laravel.com/str"
 )
 
 // ErrUploadFailed indica que el proveedor externo no pudo guardar la imagen.
@@ -22,23 +24,51 @@ type Store interface {
 	Delete(ctx context.Context, publicID string) error
 }
 
-// cloudinaryStore implementa Store con el SDK oficial de Cloudinary.
-type cloudinaryStore struct {
-	client *cloudinary.Cloudinary
+// ErrorStore representa un almacén no disponible por configuración inválida.
+// Devuelve el error en cada operación en lugar de caer silenciosamente a memoria.
+type ErrorStore struct {
+	Err error
 }
 
-// NewCloudinaryStore construye un Store a partir de una URL de Cloudinary con
-// el formato cloudinary://{api_key}:{api_secret}@{cloud_name}.
+func NewErrorStore(err error) *ErrorStore { return &ErrorStore{Err: err} }
+
+func (s *ErrorStore) Upload(context.Context, Target, File) (string, error) { return "", s.Err }
+func (s *ErrorStore) Delete(context.Context, string) error                 { return s.Err }
+
+// cloudinaryStore implementa Store con el SDK oficial de Cloudinary.
+type cloudinaryStore struct {
+	client     *cloudinary.Cloudinary
+	rootFolder string
+	folderMode string
+}
+
+// NewCloudinaryStore construye un Store legado a partir de una URL
+// cloudinary://{api_key}:{api_secret}@{cloud_name}.
 func NewCloudinaryStore(cloudinaryURL string) (Store, error) {
 	client, err := cloudinary.NewFromURL(strings.TrimSpace(cloudinaryURL))
 	if err != nil {
 		return nil, err
 	}
 
-	return &cloudinaryStore{client: client}, nil
+	return &cloudinaryStore{client: client, rootFolder: DefaultRootFolder, folderMode: "dynamic"}, nil
 }
 
-// Upload envía la imagen y devuelve su identificador público.
+// NewCloudinaryStoreForConfig construye el Store desde la configuración validada.
+func NewCloudinaryStoreForConfig(cfg Config) (Store, error) {
+	client, err := cloudinary.NewFromParams(cfg.CloudName, cfg.APIKey, cfg.APISecret)
+	if err != nil {
+		return nil, err
+	}
+
+	folderMode := cfg.FolderMode
+	if folderMode == "" {
+		folderMode = "dynamic"
+	}
+
+	return &cloudinaryStore{client: client, rootFolder: cfg.RootFolder, folderMode: folderMode}, nil
+}
+
+// Upload envía la imagen al entorno configurado y devuelve su identificador opaco.
 func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) (string, error) {
 	if file == nil {
 		return "", ErrFileRequired
@@ -50,13 +80,23 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 	}
 	defer opened.Close()
 
-	result, err := s.client.Upload.Upload(ctx, opened, uploader.UploadParams{
-		PublicID:       target.Folder() + "/" + str.Random(20),
-		Folder:         target.Folder(),
+	target.RootFolder = s.rootFolder
+	folder := target.Folder()
+	fullID := folder + "/" + randomPublicID()
+
+	params := uploader.UploadParams{
+		PublicID:       fullID,
 		ResourceType:   "image",
 		AllowedFormats: []string{"jpg", "jpeg", "png", "webp"},
 		Overwrite:      boolPtr(false),
-	})
+	}
+	if s.folderMode == "fixed" {
+		params.AssetFolder = folder
+	} else {
+		params.Folder = folder
+	}
+
+	result, err := s.client.Upload.Upload(ctx, opened, params)
 	if err != nil {
 		return "", errors.Join(ErrUploadFailed, err)
 	}
@@ -67,11 +107,15 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 	return result.PublicID, nil
 }
 
-// Delete elimina la imagen del proveedor. Es idempotente: borrar un
-// identificador inexistente no es un error.
+// Delete elimina la imagen del proveedor solo si pertenece a este entorno.
+// Es idempotente: borrar un identificador inexistente no es un error.
 func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
-	if strings.TrimSpace(publicID) == "" {
+	publicID = strings.TrimSpace(publicID)
+	if publicID == "" {
 		return nil
+	}
+	if !strings.HasPrefix(publicID, s.rootFolder+"/") {
+		return ErrOutsideEnvironment
 	}
 
 	_, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
@@ -86,6 +130,13 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 	return nil
 }
 
-func boolPtr(value bool) *bool {
-	return &value
+func boolPtr(value bool) *bool { return &value }
+
+// randomPublicID genera un identificador opaco criptográficamente aleatorio.
+func randomPublicID() string {
+	buffer := make([]byte, 16)
+	if _, err := rand.Read(buffer); err == nil {
+		return hex.EncodeToString(buffer)
+	}
+	return hex.EncodeToString([]byte(time.Now().UTC().Format("20060102150405.000000000")))
 }

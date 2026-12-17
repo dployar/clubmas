@@ -1,7 +1,6 @@
 package merchant
 
 import (
-	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
@@ -19,7 +18,7 @@ type MerchantAvatarForm struct {
 
 func (f *MerchantAvatarForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Avatar, rule.Image, rule.Max(2048)),
+		rule.Field(&f.Avatar, rule.Mimes("image/jpeg", "image/png", "image/webp"), rule.Max(2048)),
 	)
 }
 
@@ -37,9 +36,9 @@ func AvatarStore(r *web.Request) *web.Response {
 
 	target := avatars.Target{Kind: avatars.KindMerchant, ID: merchant.ID, Name: merchant.Name}
 
-	err = services.From(r).Avatars().Set(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, avatars.PublicIDOf(merchant.AvatarPublicID), avatars.FromUpload(form.Avatar), func(publicID string) error {
-		_, err := db.Table("merchants").WhereEq("id", merchant.ID).Update(r, db.Values{"avatar_public_id": publicID})
-		return err
+	previous := avatars.PublicIDOf(merchant.AvatarPublicID)
+	err = services.From(r).Avatars().Set(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, previous, avatars.FromUpload(form.Avatar), func(publicID string) error {
+		return avatars.SaveConditional(r, "merchants", merchant.ID, previous, publicID)
 	})
 	if err != nil {
 		if avatars.IsInputError(err) {
@@ -63,11 +62,15 @@ func AvatarDestroy(r *web.Request) *web.Response {
 
 	target := avatars.Target{Kind: avatars.KindMerchant, ID: merchant.ID, Name: merchant.Name}
 
-	err := services.From(r).Avatars().Clear(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, avatars.PublicIDOf(merchant.AvatarPublicID), func(string) error {
-		_, err := db.Table("merchants").WhereEq("id", merchant.ID).Update(r, db.Values{"avatar_public_id": nil})
-		return err
+	previous := avatars.PublicIDOf(merchant.AvatarPublicID)
+	err := services.From(r).Avatars().Clear(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, previous, func(value string) error {
+		return avatars.SaveConditional(r, "merchants", merchant.ID, previous, value)
 	})
 	if err != nil {
+		if avatars.IsInputError(err) {
+			return web.Invalid("avatar", "El avatar cambió. Intentá de nuevo.")
+		}
+
 		return web.Fail(err)
 	}
 
