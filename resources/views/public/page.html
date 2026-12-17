@@ -13,7 +13,7 @@
     {{if .Document.CorporateInfo}}
     <aside class="mt-10 rounded-2xl border border-border bg-surface p-6 text-sm text-muted-foreground">
         <p class="font-semibold text-foreground">Nonify, un producto de Dployar</p>
-        <p class="mt-1">Paraguay · <a class="text-primary hover:underline" href="mailto:hola@nonify.app">hola@nonify.app</a></p>
+        <p class="mt-1">Paraguay · <a class="text-primary hover:underline" href="mailto:{{.Settings.ContactEmail}}">{{.Settings.ContactEmail}}</a>{{with .Settings.ContactPhone}} · <a class="text-primary hover:underline" href="tel:{{.}}">{{.}}</a>{{end}}</p>
     </aside>
     {{end}}
 </article>

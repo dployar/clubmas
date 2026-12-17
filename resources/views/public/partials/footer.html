@@ -9,7 +9,8 @@
             {{if .Settings.IsLinkable "/recursos"}}<a class="hover:text-primary" href="/recursos">Recursos</a>{{end}}
             {{if .Settings.IsLinkable "/privacidad"}}<a class="hover:text-primary" href="/privacidad">Privacidad</a>{{end}}
             {{if .Settings.IsLinkable "/terminos"}}<a class="hover:text-primary" href="/terminos">Términos</a>{{end}}
-            <a class="hover:text-primary" href="mailto:hola@nonify.app">Contacto</a>
+            {{with .Settings.ContactEmail}}<a class="hover:text-primary" href="mailto:{{.}}">Contacto</a>{{end}}
+            {{with .Settings.ContactPhone}}<a class="hover:text-primary" href="tel:{{.}}">{{.}}</a>{{end}}
             <button type="button" class="consent-preferences-link hover:text-primary" data-consent-action="open">Preferencias de cookies</button>
         </nav>
     </div>

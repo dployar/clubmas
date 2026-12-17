@@ -74,3 +74,38 @@ func TestSessionResponsesAreNotPubliclyCacheable(t *testing.T) {
 		}
 	}
 }
+
+func TestRobotsDeclaresAIPolicy(t *testing.T) {
+	client := tests.New(t)
+
+	body := client.Get("/robots.txt").
+		AssertOK().
+		AssertHeader("Content-Type", "text/plain; charset=utf-8").
+		AssertSee("User-agent: OAI-SearchBot").
+		AssertSee("User-agent: GPTBot\nDisallow: /").
+		AssertSee("User-agent: Google-Extended\nDisallow: /").
+		AssertSee("No es un control de acceso").Body
+
+	if strings.Contains(body, "Disallow: /app") {
+		t.Error("robots.txt no debe bloquear rutas privadas que llevan noindex")
+	}
+}
+
+func TestLlmsDeclaresAIPolicy(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/llms.txt").
+		AssertOK().
+		AssertSee("## Política de IA").
+		AssertSee("no es un control de seguridad").
+		AssertSee("/robots.txt")
+}
+
+func TestFooterShowsApprovedContactPhoneWhenConfigured(t *testing.T) {
+	client := tests.New(t)
+
+	body := client.Get("/").AssertOK().Body
+	if !strings.Contains(body, `href="tel:`) || !strings.Contains(body, "595992043157") {
+		t.Error("el footer debe mostrar el teléfono de contacto aprobado cuando está configurado")
+	}
+}

@@ -12,31 +12,42 @@ import (
 	"app/services/site"
 )
 
+// robotsGroups describe la política de rastreo: búsqueda y agentes por
+// consulta de usuario permitidos; rastreadores de entrenamiento bloqueados.
+// Es una declaración de preferencia, no un control de seguridad ni una
+// garantía de exclusión del entrenamiento.
+func robotsGroups() []struct{ Agent, Directive string } {
+	return []struct{ Agent, Directive string }{
+		{"*", "Allow: /"},
+		{"OAI-SearchBot", "Allow: /"},
+		{"ChatGPT-User", "Allow: /"},
+		{"PerplexityBot", "Allow: /"},
+		{"Claude-SearchBot", "Allow: /"},
+		{"Claude-User", "Allow: /"},
+		{"GPTBot", "Disallow: /"},
+		{"ClaudeBot", "Disallow: /"},
+		{"Google-Extended", "Disallow: /"},
+		{"Applebot-Extended", "Disallow: /"},
+		{"CCBot", "Disallow: /"},
+	}
+}
+
 // Robots publica el fichero robots.txt. No bloquea rutas HTML privadas que ya
 // llevan noindex: la autorización sigue siendo la protección real.
 func Robots(r *web.Request) *web.Response {
 	base := site.BaseURL(config.From(r).App.URL)
 
-	body := strings.Join([]string{
-		"User-agent: *",
-		"Allow: /",
-		"",
-		"# Política de IA: búsqueda y recuperación permitidas. El uso para",
-		"# entrenamiento se configura por el propietario. Ver /llms.txt.",
-		"User-agent: OAI-SearchBot",
-		"Allow: /",
-		"",
-		"User-agent: PerplexityBot",
-		"Allow: /",
-		"",
-		"User-agent: GPTBot",
-		"Allow: /",
-		"",
-		"Sitemap: " + base + "/sitemap.xml",
-		"",
-	}, "\n")
+	lines := []string{
+		"# Política de rastreo: búsqueda y consultas de usuario permitidas;",
+		"# rastreadores de entrenamiento bloqueados. No es un control de acceso",
+		"# ni garantiza la exclusión del entrenamiento. Ver /llms.txt.",
+	}
+	for _, group := range robotsGroups() {
+		lines = append(lines, "User-agent: "+group.Agent, group.Directive, "")
+	}
+	lines = append(lines, "Sitemap: "+base+"/sitemap.xml", "")
 
-	response := web.Text(body)
+	response := web.Text(strings.Join(lines, "\n"))
 	response.Header.Set("Content-Type", "text/plain; charset=utf-8")
 	response.Header.Set("Cache-Control", "public, max-age=3600")
 

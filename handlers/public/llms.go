@@ -43,6 +43,12 @@ func LlmsTxt(r *web.Request) *web.Response {
 		body.WriteString("- " + entry.Question + " " + entry.Answer + "\n")
 	}
 
+	body.WriteString("\n## Política de IA\n")
+	body.WriteString("- Rastreo permitido para motores de búsqueda y agentes que responden consultas iniciadas por usuarios (por ejemplo OAI-SearchBot, ChatGPT-User, PerplexityBot, Claude-SearchBot y Claude-User).\n")
+	body.WriteString("- Rastreadores oficialmente destinados al entrenamiento de modelos bloqueados en /robots.txt (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended y CCBot).\n")
+	body.WriteString("- Esta política es una declaración de preferencia: no es un control de seguridad ni garantiza la exclusión del entrenamiento.\n")
+	body.WriteString("- No se exponen rutas privadas, credenciales ni documentación interna en este archivo.\n")
+
 	body.WriteString("\n## Contacto\n")
 	body.WriteString("- Sitio oficial: " + base + "/\n")
 	if settings.ContactEmail != "" {

@@ -303,6 +303,7 @@
             {{if .Settings.IsLinkable "/privacidad"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
             {{if .Settings.IsLinkable "/terminos"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
             <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
+            {{with .Settings.ContactPhone}}<a href="tel:{{.}}">{{.}}</a>{{end}}
             <button type="button" class="consent-preferences-link" data-consent-action="open">Preferencias de cookies</button>
             {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}
             {{with .Settings.Facebook}}<a href="{{.}}">Facebook</a>{{end}}
