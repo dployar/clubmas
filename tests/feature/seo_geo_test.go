@@ -53,3 +53,12 @@ func TestSecurityHeadersArePresent(t *testing.T) {
 	// En HTTP no se anuncia HSTS.
 	response.AssertHeaderMissing("Strict-Transport-Security")
 }
+
+func TestVerificationMetaOnlyAppearsWhenConfigured(t *testing.T) {
+	client := tests.New(t)
+
+	client.Get("/").AssertOK().AssertDontSee("google-site-verification")
+
+	t.Setenv("GOOGLE_SITE_VERIFICATION", "token-de-prueba")
+	client.Get("/").AssertOK().AssertSee("google-site-verification").AssertSee("token-de-prueba")
+}

@@ -15,6 +15,9 @@ export default defineConfig({
         { name: 'mobile-320', use: { viewport: { width: 320, height: 640 } } },
         { name: 'mobile-375', use: { viewport: { width: 375, height: 812 } } },
         { name: 'mobile-390', use: { viewport: { width: 390, height: 844 } } },
+        { name: 'tablet-768', use: { viewport: { width: 768, height: 1024 } } },
+        { name: 'desktop-1024', use: { viewport: { width: 1024, height: 768 } } },
+        { name: 'desktop-1440', use: { viewport: { width: 1440, height: 900 } } },
     ],
     webServer: {
         command: 'GOTOOLCHAIN=go1.27.5 go run .',
