@@ -3,13 +3,16 @@ package unit_test
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"image"
 	"image/color"
 	"image/png"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -103,9 +106,17 @@ func TestLiveCloudinaryDevLifecycle(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("falló la subida a development: %v", err)
 	}
-	if !strings.HasPrefix(created, "nonify/development/users/avatars/") {
-		t.Fatalf("public_id fuera de la carpeta de desarrollo: %s", created)
+	if matched, _ := regexp.MatchString(`^nonify/development/users/avatars/[0-9a-f]{32}$`, created); !matched {
+		t.Fatalf("public_id con estructura inesperada: %s", created)
 	}
+	status, folder, assetFolder := adminResourceMeta(t, cfg, created)
+	if status != http.StatusOK {
+		t.Fatalf("no se pudo leer el recurso recién creado por Admin API: status=%d", status)
+	}
+	if folder != "nonify/development/users/avatars" && assetFolder != "nonify/development/users/avatars" {
+		t.Fatalf("carpeta remota inesperada: folder=%q asset_folder=%q", folder, assetFolder)
+	}
+	t.Logf("estructura Cloudinary verificada: public_id=%s carpeta=nonify/development/users/avatars", created)
 
 	httpClient := &http.Client{Timeout: 20 * time.Second}
 	for _, size := range []avatars.Size{avatars.SizeSmall, avatars.SizeMedium, avatars.SizeLarge} {
@@ -168,4 +179,31 @@ func waitUntilDeleted(t *testing.T, client *http.Client, url, label string) {
 		time.Sleep(1500 * time.Millisecond)
 	}
 	t.Fatalf("%s sigue entregándose tras 20s (status=%d)", label, status)
+}
+
+func adminResourceMeta(t *testing.T, cfg avatars.Config, publicID string) (int, string, string) {
+	t.Helper()
+	endpoint := "https://api.cloudinary.com/v1_1/" + url.PathEscape(cfg.CloudName) + "/resources/image/upload/" + url.PathEscape(publicID)
+	request, err := http.NewRequest(http.MethodGet, endpoint, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.SetBasicAuth(cfg.APIKey, cfg.APISecret)
+	response, err := (&http.Client{Timeout: 20 * time.Second}).Do(request)
+	if err != nil {
+		t.Fatalf("consulta Admin API falló: %v", err)
+	}
+	defer response.Body.Close()
+	var payload struct {
+		PublicID    string `json:"public_id"`
+		Folder      string `json:"folder"`
+		AssetFolder string `json:"asset_folder"`
+	}
+	if response.StatusCode == http.StatusOK {
+		if err := json.NewDecoder(io.LimitReader(response.Body, 1<<20)).Decode(&payload); err != nil {
+			t.Fatalf("respuesta Admin API inválida: %v", err)
+		}
+	}
+	_, _ = io.Copy(io.Discard, io.LimitReader(response.Body, 4096))
+	return response.StatusCode, payload.Folder, payload.AssetFolder
 }

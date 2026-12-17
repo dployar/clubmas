@@ -82,17 +82,20 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 
 	target.RootFolder = s.rootFolder
 	folder := target.Folder()
-	fullID := folder + "/" + randomPublicID()
+	opaqueID := randomPublicID()
+	fullID := folder + "/" + opaqueID
 
 	params := uploader.UploadParams{
-		PublicID:       fullID,
 		ResourceType:   "image",
 		AllowedFormats: []string{"jpg", "jpeg", "png", "webp"},
 		Overwrite:      boolPtr(false),
 	}
 	if s.folderMode == "fixed" {
+		params.PublicID = fullID
 		params.AssetFolder = folder
 	} else {
+		// En carpetas dinámicas Cloudinary antepone Folder al public_id.
+		params.PublicID = opaqueID
 		params.Folder = folder
 	}
 

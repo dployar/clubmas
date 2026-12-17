@@ -70,3 +70,12 @@ Cada subida genera un recurso original; las transformaciones son derivadas bajo 
 - Integración: EXIF, aislamiento de borrado, tareas persistentes/reintento, conflicto concurrente, reconciliación dry-run, prueba live opt-in contra Cloudinary Dev (`CLOUDINARY_LIVE_MODE=dev`) y verificación read-only de producción (`CLOUDINARY_LIVE_MODE=prod-config`).
 - Feature: CRUD y permisos existentes actualizados.
 - E2E Playwright: flujo de UI AvatarField en móvil/escritorio con seed demo y capturas en `docs/reviews/avatars/`.
+
+## Evidencia de verificación (2026-12-17)
+
+- **Cloudinary Dev (real, solo desarrollo)**: prueba controlada con imagen PNG sintética 96×96; se verificó `public_id` con patrón `nonify/development/users/avatars/<32 hex>`, Admin API confirmó `asset_folder=nonify/development/users/avatars`, lectura/transformaciones 40/96/256, reemplazo y eliminación. Al finalizar, la consulta Admin API bajo `nonify/development/` devolvió **0 recursos**; los restos sintéticos de una ejecución fallida previa también se eliminaron (2 recursos) y la verificación posterior quedó en 0.
+- **UI real (Chromium móvil 390 y escritorio 1440)** con Cloudinary Dev: creación, visualización de imagen transformada, reemplazo y eliminación con confirmación; capturas en `docs/reviews/avatars/{empty,created,replaced,confirm,deleted}-{mobile,desktop}.png`.
+- **Prueba UI con almacén simulado** (`avatar-ui.spec.ts`): creación/eliminación con confirmación, estados accesibles y capturas de AvatarField; WebKit móvil valida la sección en CI.
+- **Producción**: `TestLiveCloudinaryProductionConfigOnly` valida en memoria `APP_ENV=production`, `CLOUDINARY_*_PROD` completos y raíz `nonify/production`, sin crear cliente ni realizar peticiones. Docker CLI/daemon no está disponible en esta sesión WSL para ejecutar `docker compose config`; queda pendiente esa comprobación en el host con Docker. No se realizaron operaciones reales en producción.
+- **Fallos y concurrencia**: pruebas de subida/borrado fallido, limpieza de imagen nueva si falla persistencia, conflicto de actualización concurrente (`ErrConflict`), tarea persistente de reintento y reintento idempotente, reconciliación dry-run, preservación de imágenes legadas y rechazo de eliminación de otro entorno.
+- **Privacidad/tenant**: pruebas de permisos existentes de usuario, organización, comercio y superadmin; organizaciones nunca expuestas en páginas públicas; auditoría sin secretos; EXIF eliminado de JPEG/PNG y WebP con `fl_strip_profile`.
