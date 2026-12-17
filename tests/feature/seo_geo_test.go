@@ -1,6 +1,7 @@
 package feature_test
 
 import (
+	"strings"
 	"testing"
 
 	"app/services/site"
@@ -61,4 +62,15 @@ func TestVerificationMetaOnlyAppearsWhenConfigured(t *testing.T) {
 
 	t.Setenv("GOOGLE_SITE_VERIFICATION", "token-de-prueba")
 	client.Get("/").AssertOK().AssertSee("google-site-verification").AssertSee("token-de-prueba")
+}
+
+func TestSessionResponsesAreNotPubliclyCacheable(t *testing.T) {
+	client := tests.New(t)
+
+	for _, path := range []string{"/", "/login"} {
+		response := client.Get(path).AssertOK()
+		if cache := response.Header.Get("Cache-Control"); strings.Contains(cache, "public") {
+			t.Errorf("%s no debe ser cacheable públicamente: %q", path, cache)
+		}
+	}
 }
