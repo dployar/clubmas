@@ -31,16 +31,13 @@ type LandingData struct {
 
 // Home renderiza la landing pública.
 func Home(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{
-		Title:       "Beneficios reales para tu equipo",
-		Description: "Nonify conecta empresas, beneficiarios y comercios con beneficios y cupones digitales.",
-		Type:        "website",
-	})
-
 	settings, err := site.LoadLanding(r)
 	if err != nil {
 		return web.Fail(err)
 	}
+
+	applyHead(r, "/", settings)
+	head.Merge(r, head.Head{Schemas: []head.Schema{site.SoftwareApplicationSchema(baseURL(r))}})
 
 	categories, err := availableCategories(r)
 	if err != nil {

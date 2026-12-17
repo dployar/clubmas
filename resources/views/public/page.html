@@ -1,0 +1,20 @@
+{{template "public.layout" .}}
+
+{{define "content"}}
+<article class="mx-auto max-w-3xl">
+    <p class="text-xs font-semibold uppercase tracking-widest text-primary">Documento legal</p>
+    <h1 class="mt-2 font-display text-3xl font-bold sm:text-4xl">{{.Document.Title}}</h1>
+    <p class="mt-2 text-sm text-muted-foreground">Versión {{.Document.Version}} · Actualizado {{.Document.UpdatedAt}}</p>
+
+    <div class="cm-prose mt-8 space-y-4 text-foreground">
+        {{.Document.Body}}
+    </div>
+
+    {{if .Document.CorporateInfo}}
+    <aside class="mt-10 rounded-2xl border border-border bg-surface p-6 text-sm text-muted-foreground">
+        <p class="font-semibold text-foreground">Nonify, un producto de Dployar</p>
+        <p class="mt-1">Paraguay · <a class="text-primary hover:underline" href="mailto:hola@nonify.app">hola@nonify.app</a></p>
+    </aside>
+    {{end}}
+</article>
+{{end}}

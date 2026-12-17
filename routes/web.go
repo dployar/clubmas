@@ -24,6 +24,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 
 	route.Get("/merchants/{merchant}", publichandlers.MerchantShow).Name("public.merchants.show")
 	route.Get("/benefits/{benefit}", publichandlers.BenefitShow).Name("public.benefits.show")
+	route.Get("/empresas", publichandlers.Empresas).Name("public.empresas")
+	route.Get("/comercios", publichandlers.Comercios).Name("public.comercios")
+	route.Get("/colaboradores", publichandlers.Colaboradores).Name("public.colaboradores")
+	route.Get("/preguntas-frecuentes", publichandlers.FAQ).Name("public.faq")
+	route.Get("/privacidad", publichandlers.Privacy).Name("public.privacy")
+	route.Get("/terminos", publichandlers.Terms).Name("public.terms")
+	route.Get("/recursos", publichandlers.ResourcesIndex).Name("public.resources.index")
+	route.Get("/recursos/{slug}", publichandlers.ResourceShow).Name("public.resources.show")
+	route.Get("/llms.txt", publichandlers.LlmsTxt).Name("public.llms")
 	route.Get("/sitemap.xml", publichandlers.Sitemap).Name("public.sitemap")
 	route.Get("/robots.txt", publichandlers.Robots).Name("public.robots")
 	route.Post("/demo-request", publichandlers.LeadsStore).Name("public.leads.store").
@@ -31,23 +40,27 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/request-demo", publichandlers.LeadsStore).Name("public.leads.demo").
 		Middleware(middleware.ThrottlePerMinute(6).WithBucket("commercial-leads"))
 
-	route.Get("/enroll/{token}", orghandlers.EnrollmentShow).Name("enrollment.show")
-	route.Post("/enroll/{token}", orghandlers.EnrollmentStore).Name("enrollment.store")
+	route.Get("/enroll/{token}", orghandlers.EnrollmentShow).Name("enrollment.show").
+		WithHead(head.Head{Robots: "noindex, nofollow"})
+	route.Post("/enroll/{token}", orghandlers.EnrollmentStore).Name("enrollment.store").
+		WithHead(head.Head{Robots: "noindex, nofollow"})
 
-	route.Middleware(web.MiddlewareFunc(appmiddleware.RedirectAuthenticated)).Group(func(route *routing.Router) {
-		route.Get("/login", authhandlers.Create).Name("login")
-		route.Post("/login", authhandlers.Store)
+	route.Middleware(web.MiddlewareFunc(appmiddleware.RedirectAuthenticated)).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
+		Group(func(route *routing.Router) {
+			route.Get("/login", authhandlers.Create).Name("login")
+			route.Post("/login", authhandlers.Store)
 
-		route.Get("/forgot-password", authhandlers.ShowForgotPassword).Name("password.request")
-		route.Post("/forgot-password", authhandlers.SendResetLink)
+			route.Get("/forgot-password", authhandlers.ShowForgotPassword).Name("password.request")
+			route.Post("/forgot-password", authhandlers.SendResetLink)
 
-		route.Get("/reset-password/{token}", authhandlers.ShowResetPassword).Name("password.reset")
-		route.Post("/reset-password", authhandlers.ResetPassword)
+			route.Get("/reset-password/{token}", authhandlers.ShowResetPassword).Name("password.reset")
+			route.Post("/reset-password", authhandlers.ResetPassword)
 
-		route.Get("/register", authhandlers.ShowRegister).Name("register")
-		route.Get("/register/{token}", authhandlers.ShowRegistration).Name("register.invitation")
-		route.Post("/register", authhandlers.StoreRegistration).Name("register.store")
-	})
+			route.Get("/register", authhandlers.ShowRegister).Name("register")
+			route.Get("/register/{token}", authhandlers.ShowRegistration).Name("register.invitation")
+			route.Post("/register", authhandlers.StoreRegistration).Name("register.store")
+		})
 
 	route.Middleware(goauth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", authhandlers.Destroy)

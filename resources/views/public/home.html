@@ -36,14 +36,14 @@
         h1, h2, h3, .brand { font-family: "Space Grotesk", Inter, sans-serif; }
         a { color: inherit; text-decoration: none; }
         .shell { max-width: 1440px; margin: 0 auto; }
-        .site-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 64px; max-width: 1440px; margin: 0 auto; }
+        .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 64px; max-width: 1440px; margin: 0 auto; }
         .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 700; color: var(--foreground); }
         .brand-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); display: inline-block; position: relative; }
         .brand-signature { font-family: Inter, sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-left: 4px; }
         .brand-mark::after { content: ""; position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
         .main-nav { display: flex; gap: 26px; font-size: 15px; font-weight: 500; color: var(--muted); }
         .main-nav a:hover { color: var(--primary); }
-        .header-actions { display: flex; align-items: center; gap: 18px; font-size: 15px; font-weight: 500; }
+        .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; font-size: 15px; font-weight: 500; }
         .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 16px 28px; font-size: 16px; font-weight: 600; line-height: 1; transition: transform .15s ease, background .15s ease; }
         .btn:hover { transform: translateY(-1px); }
         .btn-dark { background: var(--primary); color: var(--primary-foreground); }
@@ -52,6 +52,8 @@
         .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
         .btn-small { padding: 13px 22px; font-size: 15px; }
         .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 64px; padding: 48px 64px 88px; }
+        .hero > *, .winners-grid > *, .steps-grid > *, .lead-form > *, .phone-grid > * { min-width: 0; }
+        .phone, .phone-wrap { min-width: 0; max-width: 100%; }
         .eyebrow { display: inline-block; border-radius: 999px; background: var(--identity-bg); color: var(--primary); padding: 8px 16px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
         .hero h1 { margin: 28px 0 0; max-width: 640px; font-size: clamp(40px, 4.6vw, 64px); line-height: 1.04; letter-spacing: -.02em; font-weight: 700; }
         .hero p { max-width: 520px; margin: 24px 0 0; color: var(--muted); font-size: 19px; line-height: 1.55; }
@@ -62,7 +64,7 @@
         .phone-greeting { margin: 0; color: var(--muted); font-size: 12px; }
         .phone-title { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
         .points { border-radius: 999px; background: var(--benefit-bg); color: var(--benefit-ink); padding: 7px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-        .phone-chips { display: flex; gap: 8px; margin-top: 20px; overflow: hidden; }
+        .phone-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; overflow: hidden; }
         .chip { border-radius: 999px; background: var(--elevated); color: var(--muted); padding: 7px 14px; font-size: 12px; white-space: nowrap; }
         .chip-active { background: var(--primary); color: var(--primary-foreground); }
         .phone-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
@@ -83,7 +85,7 @@
         h2 { margin: 0; max-width: 720px; font-size: clamp(32px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -.015em; }
         .winners-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 44px; }
         .facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-        .fact { border: 1px solid var(--border); border-radius: 999px; padding: 9px 15px; color: var(--muted); font-size: 13px; font-weight: 500; background: var(--surface); }
+        .fact { border: 1px solid var(--border); border-radius: 999px; padding: 9px 15px; color: var(--muted); font-size: 13px; font-weight: 500; background: var(--surface); max-width: 100%; overflow-wrap: anywhere; }
         .feature-card { display: flex; flex-direction: column; gap: 14px; border-radius: 24px; background: var(--surface); border: 1px solid var(--border); padding: 32px; min-height: 248px; box-shadow: 0 1px 3px rgba(57, 37, 92, .06); }
         .feature-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; background: var(--identity-bg); color: var(--primary); }
         .feature-card:nth-child(2) .feature-icon { background: var(--connect-bg); color: var(--connect-ink); }
@@ -96,14 +98,14 @@
         .step h3 { margin: 0; font-size: 22px; }
         .step p { margin: 0; color: var(--muted); line-height: 1.55; }
         .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-        .pill { border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 10px 18px; font-size: 14px; color: var(--foreground); }
+        .pill { border-radius: 999px; border: 1px solid var(--border); background: var(--surface); padding: 10px 18px; font-size: 14px; color: var(--foreground); max-width: 100%; overflow-wrap: anywhere; }
         .pill:hover { border-color: var(--border-strong); background: var(--elevated); }
         .featured { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; margin-top: 34px; border-radius: 24px; background: var(--benefit-bg); padding: 28px; }
         .featured h3 { margin: 0; font-size: 24px; color: var(--foreground); }
         .featured p { margin: 8px 0 0; color: var(--benefit-ink); }
         .featured .btn { background: var(--primary); color: var(--primary-foreground); }
         .allies { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-        .ally { border-radius: 999px; background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; color: var(--foreground); }
+        .ally { border-radius: 999px; background: var(--surface); border: 1px solid var(--border); padding: 8px 14px; font-size: 13px; color: var(--foreground); max-width: 100%; overflow-wrap: anywhere; }
         .cta-section { padding: 64px; }
         .cta-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; border-radius: 32px; background: var(--primary); padding: 48px; color: var(--primary-foreground); }
         .cta-card h2 { color: var(--primary-foreground); max-width: 640px; }
@@ -122,6 +124,8 @@
         .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface); padding: 12px 14px; font: inherit; color: var(--foreground); }
         .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
         .field-error { color: #b91c1c; font-weight: 500; }
+        .privacy-note { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+        .privacy-note a { color: var(--primary); text-decoration: underline; }
         .site-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 0 64px 40px; color: var(--muted); font-size: 14px; }
         .footer-brand { font-family: "Space Grotesk", sans-serif; color: var(--foreground); font-weight: 700; }
         .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
@@ -143,6 +147,16 @@
             .phone-grid { gap: 8px; }
             .cta-card { border-radius: 24px; }
         }
+        @media (max-width: 380px) {
+            .site-header, .hero, .section, .cta-section, .lead-section, .site-footer { padding-left: 16px; padding-right: 16px; }
+            .hero h1 { font-size: 34px; }
+            .btn { padding: 14px 20px; font-size: 15px; }
+            .cta-card, .lead-card { padding: 20px; }
+            .phone { padding: 14px; }
+            .phone-top { gap: 8px; }
+            .phone-title { font-size: 18px; }
+        }
+        img, svg { max-width: 100%; height: auto; }
     </style>
 </head>
 <body>
@@ -398,6 +412,10 @@
                     </label>
 
                     <button type="submit" class="btn btn-dark field-full">Enviar solicitud</button>
+                    <p class="privacy-note field-full">
+                        Usamos tus datos solo para responder esta solicitud. Ver
+                        {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">la política de privacidad</a>{{else}}nuestra política de privacidad{{end}}.
+                    </p>
                 </form>
             </div>
         </section>
@@ -407,8 +425,13 @@
         <span class="footer-brand">Nonify <span class="brand-signature">by dployar</span></span>
         <span>© 2026 Nonify. Todos los derechos reservados.</span>
         <div class="footer-links">
-            <a href="{{.Settings.PrivacyURL}}">Privacidad</a>
-            <a href="{{.Settings.TermsURL}}">Términos</a>
+            <a href="/empresas">Empresas</a>
+            <a href="/comercios">Comercios</a>
+            <a href="/colaboradores">Colaboradores</a>
+            <a href="/recursos">Recursos</a>
+            <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
+            {{if .Settings.IsPublished "privacy"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
+            {{if .Settings.IsPublished "terms"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
             <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
             {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}
             {{with .Settings.Facebook}}<a href="{{.}}">Facebook</a>{{end}}

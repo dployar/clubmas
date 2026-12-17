@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {{head}}
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600,700|space-grotesk:500,600,700&display=swap">
+    {{vite "resources/css/app.css"}}
+</head>
+<body class="min-h-screen bg-background text-foreground antialiased">
+    <header class="border-b border-border bg-surface">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
+            <a href="/" class="font-display text-xl font-bold text-primary">
+                Nonify <span class="font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">by dployar</span>
+            </a>
+            <nav aria-label="Navegación principal" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-muted-foreground">
+                <a class="hover:text-primary" href="/empresas">Empresas</a>
+                <a class="hover:text-primary" href="/comercios">Comercios</a>
+                <a class="hover:text-primary" href="/colaboradores">Colaboradores</a>
+                <a class="hover:text-primary" href="/recursos">Recursos</a>
+                <a class="hover:text-primary" href="/preguntas-frecuentes">Preguntas</a>
+                <a class="hover:text-primary" href="/login">Ingresar</a>
+                <a class="rounded-full bg-primary px-4 py-2 text-primary-foreground hover:bg-primary-hover" href="/#solicitud">Pedir demo</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        {{template "content" .}}
+    </main>
+
+    <footer class="mt-10 border-t border-border bg-surface">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <p>© 2026 Nonify · Desarrollado por Dployar · Paraguay</p>
+            <nav aria-label="Enlaces del pie" class="flex flex-wrap gap-4">
+                <a class="hover:text-primary" href="/preguntas-frecuentes">Preguntas frecuentes</a>
+                {{if .Settings.IsPublished "privacy"}}<a class="hover:text-primary" href="/privacidad">Privacidad</a>{{end}}
+                {{if .Settings.IsPublished "terms"}}<a class="hover:text-primary" href="/terminos">Términos</a>{{end}}
+                <a class="hover:text-primary" href="mailto:hola@nonify.app">Contacto</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

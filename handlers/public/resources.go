@@ -1,0 +1,72 @@
+package public
+
+import (
+	"go.laravel.com/head"
+	"go.laravel.com/web"
+
+	"app/services/site"
+)
+
+// ResourcesIndex publica el índice de artículos aprobados.
+func ResourcesIndex(r *web.Request) *web.Response {
+	settings, err := site.LoadLanding(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !settings.IsPublished("resources") {
+		return web.Abort(404)
+	}
+
+	all, err := site.ResourceArticles()
+	if err != nil {
+		return web.Fail(err)
+	}
+	articles := make([]site.ResourceArticle, 0, len(all))
+	for _, article := range all {
+		if article.Approved {
+			articles = append(articles, article)
+		}
+	}
+
+	applyHead(r, "/recursos", settings)
+
+	return web.View("public.resources.index", struct {
+		Articles []site.ResourceArticle
+		Settings site.Landing
+	}{articles, settings})
+}
+
+// ResourceShow publica un artículo aprobado.
+func ResourceShow(r *web.Request) *web.Response {
+	settings, err := site.LoadLanding(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !settings.IsPublished("resources") {
+		return web.Abort(404)
+	}
+
+	article, ok, err := site.ResourceBySlug(r.RouteField("slug"))
+	if err != nil {
+		return web.Fail(err)
+	}
+	if !ok || !article.Approved {
+		return web.Abort(404)
+	}
+
+	head.Merge(r, head.Head{
+		Title:       article.Title,
+		Description: article.Description,
+		Type:        "article",
+		Robots:      "index, follow",
+		Schemas: []head.Schema{
+			site.OrganizationSchema(settings.SameAs()),
+			site.WebPageSchema(article.Title, article.Description, baseURL(r)+"/recursos/"+article.Slug),
+		},
+	})
+
+	return web.View("public.resources.show", struct {
+		Article  site.ResourceArticle
+		Settings site.Landing
+	}{article, settings})
+}

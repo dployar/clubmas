@@ -1,0 +1,40 @@
+{
+    "articles": [
+        {
+            "slug": "beneficios-corporativos-paraguay",
+            "title": "Cómo diseñar un programa de beneficios corporativos en Paraguay",
+            "description": "Claves para definir segmentos, presupuesto, reglas y medición de un programa de beneficios para equipos en Paraguay.",
+            "published_at": "2026-12-17",
+            "updated_at": "2026-12-17",
+            "approved": false,
+            "file": "beneficios-corporativos-paraguay.html",
+            "related_path": "/empresas",
+            "cta_label": "Solicitar una demo",
+            "cta_url": "/#solicitud"
+        },
+        {
+            "slug": "fidelizacion-clientes",
+            "title": "Fidelización de clientes: qué medir antes de sumar puntos",
+            "description": "Por qué definir objetivos, recurrencia y costos antes de implementar un programa de fidelización.",
+            "published_at": "2026-12-17",
+            "updated_at": "2026-12-17",
+            "approved": false,
+            "file": "fidelizacion-clientes.html",
+            "related_path": "/comercios",
+            "cta_label": "Conocer Nonify para comercios",
+            "cta_url": "/comercios"
+        },
+        {
+            "slug": "bienestar-organizacional",
+            "title": "Bienestar organizacional: del beneficio aislado al programa",
+            "description": "Cómo pasar de descuentos sueltos a un programa de bienestar medible para colaboradores.",
+            "published_at": "2026-12-17",
+            "updated_at": "2026-12-17",
+            "approved": false,
+            "file": "bienestar-organizacional.html",
+            "related_path": "/colaboradores",
+            "cta_label": "Ver la experiencia para colaboradores",
+            "cta_url": "/colaboradores"
+        }
+    ]
+}

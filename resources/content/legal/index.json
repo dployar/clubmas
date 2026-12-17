@@ -1,0 +1,26 @@
+{
+    "documents": [
+        {
+            "slug": "privacidad",
+            "title": "Política de privacidad",
+            "version": "2026-12-17-draft",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "privacidad.html",
+            "corporate_info": true
+        },
+        {
+            "slug": "terminos",
+            "title": "Términos y condiciones",
+            "version": "2026-12-17-draft",
+            "approved": false,
+            "approved_at": "",
+            "approved_by": "",
+            "updated_at": "2026-12-17",
+            "file": "terminos.html",
+            "corporate_info": true
+        }
+    ]
+}

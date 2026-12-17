@@ -3,6 +3,7 @@ package site
 import (
 	"context"
 	"encoding/json"
+	"slices"
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
@@ -14,24 +15,44 @@ const landingKey = "landing"
 
 // Landing agrupa los datos configurables del sitio público.
 type Landing struct {
-	ContactEmail      string `json:"contact_email"`
-	ContactPhone      string `json:"contact_phone"`
-	Instagram         string `json:"instagram"`
-	Facebook          string `json:"facebook"`
-	TermsURL          string `json:"terms_url"`
-	PrivacyURL        string `json:"privacy_url"`
-	FAQURL            string `json:"faq_url"`
-	FeaturedBenefitID int64  `json:"featured_benefit_id"`
+	ContactEmail      string   `json:"contact_email"`
+	ContactPhone      string   `json:"contact_phone"`
+	Instagram         string   `json:"instagram"`
+	Facebook          string   `json:"facebook"`
+	TermsURL          string   `json:"terms_url"`
+	PrivacyURL        string   `json:"privacy_url"`
+	FAQURL            string   `json:"faq_url"`
+	FeaturedBenefitID int64    `json:"featured_benefit_id"`
+	VerifiedProfiles  []string `json:"verified_profiles"`
+	PublishedPages    []string `json:"published_pages"`
+	UpdatedAt         string   `json:"updated_at"`
+}
+
+// IsPublished indica si una página aprobada puede publicarse.
+func (l Landing) IsPublished(key string) bool {
+	return slices.Contains(l.PublishedPages, key)
+}
+
+// SameAs devuelve los perfiles oficiales declarados y verificados.
+func (l Landing) SameAs() []string {
+	var profiles []string
+	for _, profile := range l.VerifiedProfiles {
+		if profile != "" {
+			profiles = append(profiles, profile)
+		}
+	}
+
+	return profiles
 }
 
 // LoadLanding devuelve la configuración pública, con valores por defecto.
 func LoadLanding(ctx context.Context) (Landing, error) {
 	settings := Landing{
-		ContactEmail: "hola@nonify.app",
-		ContactPhone: "+595 21 000 000",
-		TermsURL:     "/terminos",
-		PrivacyURL:   "/privacidad",
-		FAQURL:       "/preguntas-frecuentes",
+		ContactEmail:   "hola@nonify.app",
+		TermsURL:       "/terminos",
+		PrivacyURL:     "/privacidad",
+		FAQURL:         "/preguntas-frecuentes",
+		PublishedPages: []string{},
 	}
 
 	setting, err := model.Query[models.SiteSetting]().WhereEq("key", landingKey).First(ctx)

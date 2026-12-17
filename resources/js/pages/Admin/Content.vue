@@ -11,6 +11,8 @@ interface LandingSettings {
     privacy_url: string
     faq_url: string
     featured_benefit_id: number
+    verified_profiles: string[]
+    published_pages: string[]
 }
 
 interface BenefitOption {
@@ -32,6 +34,8 @@ const form = useForm({
     privacy_url: props.settings.privacy_url,
     faq_url: props.settings.faq_url,
     featured_benefit_id: props.settings.featured_benefit_id || '',
+    verified_profiles: (props.settings.verified_profiles ?? []).join(', '),
+    published_pages: (props.settings.published_pages ?? []).join(', '),
 })
 
 function submit(): void {
@@ -124,6 +128,34 @@ defineOptions({ layout: PortalLayout })
                         {{ benefit.title }}
                     </option>
                 </select>
+            </label>
+
+            <label>
+                <span class="cm-label">Perfiles oficiales verificados</span>
+                <input
+                    v-model="form.verified_profiles"
+                    type="text"
+                    class="cm-input"
+                    placeholder="https://..., https://..."
+                />
+                <span class="cm-muted"
+                    >Solo URLs verificadas; se usan en sameAs. Vacío = no se
+                    declara ninguno.</span
+                >
+            </label>
+
+            <label>
+                <span class="cm-label">Páginas publicadas</span>
+                <input
+                    v-model="form.published_pages"
+                    type="text"
+                    class="cm-input"
+                    placeholder="privacy, terms, commercial, resources"
+                />
+                <span class="cm-muted"
+                    >Publica contenido ya aprobado. No aprueba textos
+                    legales.</span
+                >
             </label>
         </div>
 
