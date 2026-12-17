@@ -79,3 +79,32 @@ func TestFormatGuaranies(t *testing.T) {
 		}
 	}
 }
+
+func TestPricingAcrossApprovedRanges(t *testing.T) {
+	pricing := site.CommercialPricing()
+	cases := []struct {
+		collaborators        int
+		subtotal, vat, total int64
+	}{
+		{1, 150_000, 15_000, 165_000},
+		{15, 150_000, 15_000, 165_000},
+		{16, 160_000, 16_000, 176_000},
+		{30, 300_000, 30_000, 330_000},
+		{50, 500_000, 50_000, 550_000},
+		{100, 1_000_000, 100_000, 1_100_000},
+		{250, 2_500_000, 250_000, 2_750_000},
+		{500, 5_000_000, 500_000, 5_500_000},
+		{1000, 10_000_000, 1_000_000, 11_000_000},
+	}
+
+	for _, c := range cases {
+		quote, err := pricing.Calculate(c.collaborators, false)
+		if err != nil {
+			t.Fatalf("Calculate(%d) error = %v", c.collaborators, err)
+		}
+		if quote.Subtotal != c.subtotal || quote.VAT != c.vat || quote.Total != c.total {
+			t.Errorf("Calculate(%d) = {%d %d %d}, se esperaba {%d %d %d}",
+				c.collaborators, quote.Subtotal, quote.VAT, quote.Total, c.subtotal, c.vat, c.total)
+		}
+	}
+}

@@ -64,6 +64,7 @@
                     value="{{.Pricing.IncludedCollaborators}}"
                 >
                 <p class="mt-1 text-xs text-muted-foreground">Entre {{.Pricing.MinCollaborators}} y {{.Pricing.MaxCollaborators}} personas. Hasta {{.Pricing.IncludedLabel}} aplica el mínimo.</p>
+                <p class="mt-1 text-xs text-muted-foreground">Si tu empresa tiene más de {{.Pricing.MaxCollaborators}} colaboradores, <a class="text-primary underline" href="/#solicitud">contactanos para una propuesta empresarial</a>.</p>
             </div>
 
             <fieldset>
@@ -95,7 +96,7 @@
                 <dd id="pricing-total" class="font-display text-xl font-bold text-primary">Gs. 0</dd>
             </div>
             <div id="pricing-saving-row" class="flex items-center justify-between gap-4 py-2" hidden>
-                <dt class="text-sm text-muted-foreground">Ahorro anual</dt>
+                <dt class="text-sm text-muted-foreground">Ahorro anual (sin IVA)</dt>
                 <dd id="pricing-saving" class="font-semibold text-success">Gs. 0</dd>
             </div>
         </dl>

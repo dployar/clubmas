@@ -25,3 +25,13 @@ curl -s http://localhost:8000/ > /tmp/nonify-home.html
 - Nonify: nombre, URL oficial, logotipo y descripción verificables.
 - Dployar: desarrollador explícito en SoftwareApplication (`publisher`).
 - Sin precios, valoraciones, testimonios ni perfiles no verificados.
+
+## Ampliación 2026-12-17: `/precios`
+
+El schema de `/precios` representa `SoftwareApplication` con un `Offer` real:
+
+- `price`: `150000`, `priceCurrency`: `PYG`.
+- `priceSpecification`: `UnitPriceSpecification` con `billingDuration: P1M`, `billingIncrement: 1`, `unitCode: MON` y `valueAddedTaxIncluded: false`.
+- `description`: incluye hasta 15 colaboradores habilitados y el costo del adicional.
+
+Limitaciones de elegibilidad: Google puede no mostrar resultados enriquecidos para `SoftwareApplication` aunque el marcado sea válido. No se incluyen valoraciones ni reseñas, por lo que no se esperan estrellas. No se prometen resultados enriquecidos. La validación externa en Schema Markup Validator sigue pendiente.

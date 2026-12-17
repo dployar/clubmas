@@ -95,3 +95,26 @@ Solo se consigna lo que la otra feature o el propietario reportan. No se verific
 ## 8. Regla de trabajo
 
 No se modifica `public-site-commercial` desde esta rama. La integración se planifica cuando el propietario autorice un merge controlado, con resolución de conflictos dentro del worktree de la feature que se integre.
+
+## 9. Ampliación 2026-12-17: precios y consentimiento
+
+Hecho verificado en este worktree:
+
+- **Precios**: fuente única `services/site/pricing.go`; `/precios` y la homepage la consumen; la calculadora recibe los valores por `data-*`. No hay precios duplicados en JavaScript.
+- **Facturación**: solo se muestra en la calculadora. No se modificó el backend de facturación ni se implementaron cobros.
+- **Formularios**: `handlers/public/leads.go` sigue siendo el punto compartido; en esta rama no hay Turnstile.
+- **Navegación y plantillas**: `partials/{header,footer}.html`, `home.html`, `precios.html` y el layout compartido.
+- **Legales**: `resources/content/legal/` con 9 documentos embebidos, `approved=false`. La rama comercial usa vistas `privacidad.html`/`terminos.html`.
+- **CSP**: report-only; incluye `www.googletagmanager.com` y `www.google-analytics.com` por el consentimiento, pero no `challenges.cloudflare.com` de Turnstile.
+- **Consentimiento**: `resources/js/consent.ts` con `localStorage` y GA4 desactivado por defecto. La rama comercial no tiene este gestor.
+- **Turnstile**: no integrado en esta rama; sí en la comercial.
+
+Riesgos de integración nuevos:
+
+1. Dos fuentes de precios si la rama comercial tiene sus propios valores: reconciliar contra `services/site/pricing.go`.
+2. Dos gestores de consentimiento o ninguno: debe quedar uno solo.
+3. Turnstile requiere ampliar la CSP (`script-src`, `frame-src`, `connect-src`) y decidir su base jurídica de cookies.
+4. Los formularios pueden romperse al sumar Turnstile y consentimiento a la vez.
+5. La página de precios puede enlazar a rutas que la otra rama no publique: verificar enlaces.
+
+Pruebas de integración añadidas a la lista de la sección 6: cálculo de precios idéntico en servidor y cliente, banner de consentimiento único, Turnstile + consentimiento juntos y CSP con ambos.

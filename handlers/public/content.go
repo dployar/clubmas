@@ -1,6 +1,7 @@
 package public
 
 import (
+	"fmt"
 	"strconv"
 
 	"go.laravel.com/head"
@@ -112,10 +113,21 @@ func Precios(r *web.Request) *web.Response {
 			"applicationCategory": "BusinessApplication",
 			"operatingSystem":     "Web",
 			"url":                 baseURL(r) + "/precios",
-			"offers": jsonld.Offer{
-				Price:    strconv.FormatInt(pricing.MinimumMonthly, 10),
-				Currency: "PYG",
-				URL:      baseURL(r) + "/precios",
+			"offers": jsonld.Thing{
+				"@type":         "Offer",
+				"price":         strconv.FormatInt(pricing.MinimumMonthly, 10),
+				"priceCurrency": "PYG",
+				"url":           baseURL(r) + "/precios",
+				"description":   fmt.Sprintf("Mínimo mensual con hasta %d colaboradores habilitados; Gs. %s más IVA por colaborador adicional", pricing.IncludedCollaborators, pricing.ExtraLabel()),
+				"priceSpecification": jsonld.Thing{
+					"@type":                 "UnitPriceSpecification",
+					"price":                 strconv.FormatInt(pricing.MinimumMonthly, 10),
+					"priceCurrency":         "PYG",
+					"billingDuration":       "P1M",
+					"billingIncrement":      1,
+					"unitCode":              "MON",
+					"valueAddedTaxIncluded": false,
+				},
 			},
 		},
 	}})
