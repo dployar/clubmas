@@ -26,11 +26,12 @@ func applyHead(r *web.Request, path string, settings site.Landing) {
 		Description:   meta.Description,
 		Type:          meta.Type,
 		Robots:        meta.Robots,
+		Canonical:     head.CanonicalURL(site.OfficialURL + meta.Path),
 		Schemas:       schemas,
 	})
 }
 
-// baseURL devuelve la raíz absoluta de la petición sin barra final.
-func baseURL(r *web.Request) string {
-	return site.BaseURL(r.Root())
+// baseURL devuelve el dominio oficial, sin confiar en el Host de la petición.
+func baseURL(*web.Request) string {
+	return site.OfficialURL
 }

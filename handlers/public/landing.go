@@ -1,6 +1,7 @@
 package public
 
 import (
+	"fmt"
 	"net/http"
 
 	"go.laravel.com/date"
@@ -94,6 +95,7 @@ func MerchantShow(r *web.Request) *web.Response {
 		Title:       merchant.Name,
 		Description: merchant.Description,
 		Type:        "website",
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/merchants/%d", site.OfficialURL, merchant.ID)),
 	})
 
 	branches, err := model.Query[models.MerchantBranch]().WhereEq("merchant_id", merchant.ID).OrderBy("name").Get(r)
@@ -147,6 +149,7 @@ func BenefitShow(r *web.Request) *web.Response {
 		Title:       benefit.Title,
 		Description: benefit.Description,
 		Type:        "article",
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/benefits/%d", site.OfficialURL, benefit.ID)),
 	})
 
 	links, err := model.Query[models.BenefitBranch]().WhereEq("benefit_id", benefit.ID).With("branch").Get(r)

@@ -67,6 +67,7 @@ func ResourceShow(r *web.Request) *web.Response {
 		Description: article.Description,
 		Type:        "article",
 		Robots:      "index, follow",
+		Canonical:   head.CanonicalURL(site.OfficialURL + "/recursos/" + article.Slug),
 		Schemas: []head.Schema{
 			site.OrganizationSchema(settings.SameAs()),
 			site.WebPageSchema(article.Title, article.Description, baseURL(r)+"/recursos/"+article.Slug),

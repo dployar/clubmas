@@ -63,15 +63,17 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Post("/register", authhandlers.StoreRegistration).Name("register.store")
 		})
 
-	route.Middleware(goauth.Authenticate{}).Group(func(route *routing.Router) {
-		route.Post("/logout", authhandlers.Destroy)
+	route.Middleware(goauth.Authenticate{}).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
+		Group(func(route *routing.Router) {
+			route.Post("/logout", authhandlers.Destroy)
 
-		route.Get("/verify-email", authhandlers.Notice).Name("verification.notice")
-		route.Post("/email/verification-notification", authhandlers.Resend).Name("verification.send").
-			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
-		route.Get("/verify-email/{id}/{hash}", authhandlers.Verify).Name("verification.verify").
-			Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
-	})
+			route.Get("/verify-email", authhandlers.Notice).Name("verification.notice")
+			route.Post("/email/verification-notification", authhandlers.Resend).Name("verification.send").
+				Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-resend"))
+			route.Get("/verify-email/{id}/{hash}", authhandlers.Verify).Name("verification.verify").
+				Middleware(middleware.ThrottlePerMinute(6).WithBucket("verification-verify"))
+		})
 
 	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
