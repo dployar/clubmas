@@ -49,6 +49,7 @@ func (l Landing) SameAs() []string {
 func LoadLanding(ctx context.Context) (Landing, error) {
 	settings := Landing{
 		ContactEmail:   "hola@nonify.app",
+		ContactPhone:   "+595992043157",
 		TermsURL:       "/terminos",
 		PrivacyURL:     "/privacidad",
 		FAQURL:         "/preguntas-frecuentes",

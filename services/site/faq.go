@@ -28,7 +28,7 @@ func FAQ() []FAQEntry {
 			ID:             "cuanto-cuesta",
 			Category:       "Precios",
 			Question:       "¿Cuánto cuesta Nonify para una empresa?",
-			Answer:         "El modelo vigente tiene un mínimo mensual de Gs. 150.000 por organización, que incluye hasta 15 colaboradores, más Gs. 10.000 mensuales por cada colaborador adicional. El pago anual anticipado tiene 10% de descuento.",
+			Answer:         "El mínimo mensual es Gs. 150.000 más IVA por organización, con hasta 15 colaboradores habilitados, más Gs. 10.000 más IVA por cada colaborador adicional. Se factura por colaborador habilitado y el pago anual anticipado tiene 10% de descuento.",
 			Visible:        true,
 			SchemaEligible: true,
 			Source:         "constitución VI",

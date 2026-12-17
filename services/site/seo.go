@@ -23,14 +23,14 @@ type PageMeta struct {
 }
 
 var publicPages = []PageMeta{
-	{Path: "/", Title: HomeTitle, Description: HomeDescription, Type: "website", Robots: "index, follow", Sitemap: true},
-	{Path: "/empresas", Title: "Nonify para empresas: beneficios corporativos", Description: "Programas de beneficios, bienestar y fidelización para empresas, cooperativas y organizaciones en Paraguay.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "commercial"},
-	{Path: "/comercios", Title: "Nonify para comercios: sumá beneficios", Description: "Ofrecé beneficios a comunidades de colaboradores y fidelizá clientes con Nonify. Afiliación de comercios en Paraguay.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "commercial"},
-	{Path: "/colaboradores", Title: "Nonify para colaboradores: tus beneficios", Description: "Descubrí cómo acceder a tus beneficios, cupones y puntos de Nonify desde cualquier dispositivo en Paraguay.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "commercial"},
-	{Path: "/preguntas-frecuentes", Title: "Preguntas frecuentes sobre Nonify", Description: "Respuestas sobre funcionamiento, precios, prueba gratuita, afiliación de comercios, puntos y acceso a Nonify.", Type: "website", Robots: "index, follow", Sitemap: true},
-	{Path: "/privacidad", Title: "Política de privacidad de Nonify", Description: "Cómo Nonify recopila, usa y protege los datos personales de empresas, colaboradores y comercios.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "privacy"},
-	{Path: "/terminos", Title: "Términos y condiciones de Nonify", Description: "Condiciones de uso de la plataforma de beneficios corporativos, cupones y fidelización de Nonify.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "terms"},
-	{Path: "/recursos", Title: "Recursos sobre beneficios corporativos", Description: "Guías y artículos sobre beneficios para equipos, fidelización de clientes y bienestar organizacional en Paraguay.", Type: "website", Robots: "index, follow", Sitemap: true, ApprovalKey: "resources"},
+	{Path: "/", Title: HomeTitle, Description: HomeDescription, Type: "website", Robots: "index, follow", Approved: true, Sitemap: true},
+	{Path: "/empresas", Title: "Nonify para empresas: beneficios corporativos", Description: "Programas de beneficios, bienestar y fidelización para empresas, cooperativas y organizaciones en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
+	{Path: "/comercios", Title: "Nonify para comercios: sumá beneficios", Description: "Ofrecé beneficios a comunidades de colaboradores y fidelizá clientes con Nonify. Afiliación de comercios en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
+	{Path: "/colaboradores", Title: "Nonify para colaboradores: tus beneficios", Description: "Descubrí cómo acceder a tus beneficios, cupones y puntos de Nonify desde cualquier dispositivo en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "commercial"},
+	{Path: "/preguntas-frecuentes", Title: "Preguntas frecuentes sobre Nonify", Description: "Respuestas sobre funcionamiento, precios, prueba gratuita, afiliación de comercios, puntos y acceso a Nonify.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true},
+	{Path: "/privacidad", Title: "Política de privacidad de Nonify", Description: "Cómo Nonify recopila, usa y protege los datos personales de empresas, colaboradores y comercios.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "privacy"},
+	{Path: "/terminos", Title: "Términos y condiciones de Nonify", Description: "Condiciones de uso de la plataforma de beneficios corporativos, cupones y fidelización de Nonify.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "terms"},
+	{Path: "/recursos", Title: "Recursos sobre beneficios corporativos", Description: "Guías y artículos sobre beneficios para equipos, fidelización de clientes y bienestar organizacional en Paraguay.", Type: "website", Robots: "index, follow", Approved: true, Sitemap: true, ApprovalKey: "resources"},
 }
 
 // Page devuelve los metadatos registrados para una ruta.
