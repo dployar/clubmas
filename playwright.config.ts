@@ -41,7 +41,7 @@ export default defineConfig({
     },
     projects,
     webServer: {
-        command: 'GA4_MEASUREMENT_ID=G-TEST123456 GA4_ENABLED=true GOTOOLCHAIN=go1.27.5 go run .',
+        command: 'GA4_MEASUREMENT_ID=G-TEST123456 GA4_ENABLED=true GOTOOLCHAIN=auto go run .',
         url: 'http://localhost:8000/up',
         reuseExistingServer: true,
         timeout: 120_000,

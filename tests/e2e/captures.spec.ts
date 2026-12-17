@@ -1,12 +1,7 @@
 import { expect, test } from '@playwright/test';
+import { PUBLIC_PATHS } from './public-paths';
 
-const publicPaths = [
-    { path: '/', name: 'home' },
-    { path: '/precios', name: 'precios' },
-    { path: '/preguntas-frecuentes', name: 'faq' },
-];
-
-for (const { path, name } of publicPaths) {
+for (const { path, name } of PUBLIC_PATHS) {
     test(`captura móvil completa de ${path}`, async ({ page }, testInfo) => {
         test.skip(testInfo.project.name !== 'mobile-390', 'capturas solo en móvil 390');
 

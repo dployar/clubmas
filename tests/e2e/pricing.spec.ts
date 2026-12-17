@@ -1,5 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import vectors from '../../tests/fixtures/pricing-vectors.json';
+
+type PricingVector = {
+    collaborators: number;
+    monthly: { subtotal: number; vat: number; total: number; saving: number };
+    annual: { subtotal: number; vat: number; total: number; saving: number };
+};
+
+const vectors = JSON.parse(
+    readFileSync(new URL('../../tests/fixtures/pricing-vectors.json', import.meta.url), 'utf8'),
+) as PricingVector[];
 
 function guaranies(value: number): string {
     return `Gs. ${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.')}`;
