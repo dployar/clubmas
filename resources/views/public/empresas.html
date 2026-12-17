@@ -97,10 +97,6 @@
         </div>
     </dl>
 
-    <div class="mt-10 rounded-2xl bg-surface-elevated p-6">
-        <p class="font-display text-xl font-semibold">¿Querés verlo con tus propios datos?</p>
-        <p class="mt-1 text-sm text-muted-foreground">Agendá una demo de 30 minutos o envianos tu consulta.</p>
-        <a class="mt-4 inline-block rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary-hover" href="/#solicitud">Solicitar una demo</a>
-    </div>
+    {{template "public.partials.cta" (dict "Title" "¿Querés verlo con tus propios datos?" "Text" "Agendá una demo de 30 minutos o envianos tu consulta." "URL" "/#solicitud" "Label" "Solicitar una demo")}}
 </article>
 {{end}}

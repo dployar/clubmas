@@ -100,10 +100,6 @@
         También podés consultar los términos y condiciones del servicio en este mismo sitio.
     </p>
 
-    <div class="mt-10 rounded-2xl bg-surface-elevated p-6">
-        <p class="font-display text-xl font-semibold">¿Tu organización todavía no usa Nonify?</p>
-        <p class="mt-1 text-sm text-muted-foreground">Compartí esta página con el área de personas o administración.</p>
-        <a class="mt-4 inline-block rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary-hover" href="/empresas">Conocer Nonify para empresas</a>
-    </div>
+    {{template "public.partials.cta" (dict "Title" "¿Tu organización todavía no usa Nonify?" "Text" "Compartí esta página con el área de personas o administración." "URL" "/empresas" "Label" "Conocer Nonify para empresas")}}
 </article>
 {{end}}

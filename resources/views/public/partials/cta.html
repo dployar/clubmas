@@ -1,0 +1,5 @@
+<aside class="mt-10 rounded-2xl bg-surface-elevated p-6">
+    <p class="font-display text-xl font-semibold">{{.Title}}</p>
+    {{with .Text}}<p class="mt-1 text-sm text-muted-foreground">{{.}}</p>{{end}}
+    <a class="mt-4 inline-block rounded-full bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary-hover" href="{{.URL}}">{{.Label}}</a>
+</aside>
