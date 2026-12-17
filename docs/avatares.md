@@ -1,40 +1,72 @@
 # Avatares de entidades (Cloudinary)
 
-Documenta cómo funciona la gestión de imágenes de usuarios, organizaciones y comercios.
+Documentación del ciclo de vida de avatares para usuarios, colaboradores, organizaciones y comercios.
 
-## Configuración
+## Configuración por entorno
 
-Variable de entorno (nunca en el repositorio):
+No versionar `.env` ni `.env.prod`. El servicio resuelve y valida la configuración al iniciar:
 
+- `APP_ENV=development|staging|production` (también acepta `local`/`testing` como desarrollo).
+- `CLOUDINARY_ROOT_FOLDER`: por defecto `nonify/<entorno>`; si se define, debe coincidir con el entorno (`nonify/development`, `nonify/staging` o `nonify/production`). Un valor de otro entorno impide iniciar la configuración.
+- Credenciales: `CLOUDINARY_CLOUD_NAME_DEV|STAGING|PROD`, `CLOUDINARY_API_KEY_*`, `CLOUDINARY_API_SECRET_*` (según el entorno), o las variables sin sufijo `CLOUDINARY_*`, o el formato legado `CLOUDINARY_URL=cloudinary://key:secret@cloud_name`.
+- `AVATARS_DRIVER=cloudinary|memory` (por defecto `cloudinary`).
+- `CLOUDINARY_FOLDER_MODE=dynamic|fixed` (por defecto `dynamic`; `fixed` envía `asset_folder` en lugar de `folder`).
+
+Reglas de validación:
+
+- En producción `AVATARS_DRIVER=memory` es rechazado y faltar credenciales es error de configuración.
+- Si hay variables de Cloudinary pero están incompletas o son inválidas, se devuelve un almacén de error: **nunca se cae silenciosamente a memoria**.
+- En desarrollo/pruebas sin ninguna credencial configurada se usa memoria (no persiste entre procesos).
+- CI y pruebas usan `AVATARS_DRIVER=memory`; no requieren credenciales reales.
+- No se imprimen secretos en logs; el `public_id` no contiene datos personales.
+
+## Estructura de carpetas
+
+```text
+nonify/development/users/avatars/<public_id-opaco>
+nonify/development/organizations/avatars/<public_id-opaco>
+nonify/development/merchants/avatars/<public_id-opaco>
+nonify/staging/{users,organizations,merchants}/avatars/<public_id-opaco>
+nonify/production/{users,organizations,merchants}/avatars/<public_id-opaco>
 ```
-CLOUDINARY_URL=cloudinary://{api_key}:{api_secret}@{cloud_name}
-```
 
-- `AVATARS_DRIVER=cloudinary` (por defecto) usa el SDK oficial de Cloudinary.
-- `AVATARS_DRIVER=memory` o `CLOUDINARY_URL` vacío usan un almacén en memoria: sirve para desarrollo y pruebas, no persiste entre procesos y **no debe usarse en producción**.
+El `public_id` es aleatorio (32 hex criptográficos) dentro de `{root}/{kind}s/avatars`. No se usa el nombre ni el ID de la entidad en la ruta. En cuentas con carpetas dinámicas se usa `folder` + `public_id`; en cuentas de carpetas fijas usar `CLOUDINARY_FOLDER_MODE=fixed` para enviar `asset_folder`.
 
-## Modelo
+## CRUD y reglas
 
-Solo se guarda el identificador público en `users.avatar_public_id`, `organizations.avatar_public_id` y `merchants.avatar_public_id`. Las imágenes se entregan transformadas (`c_fill,g_face,w_N,h_N,f_auto,q_auto`) en tres tamaños: `sm` (40 px), `md` (96 px) y `lg` (256 px).
+| Entidad | Subida (Create/Update) | Baja (Delete) | Autorización |
+|---|---|---|---|
+| Usuario/colaborador | `POST /app/profile/avatar` | `DELETE /app/profile/avatar` | Propietario autenticado |
+| Organización | `POST /organization/avatar` | `DELETE /organization/avatar` | Administrador con `ManageOrganization` y membresía actual |
+| Comercio | `POST /merchant/avatar` | `DELETE /merchant/avatar` | Operador/admin del comercio |
+| Superadmin | `POST/DELETE /admin/organizations/{organization}/avatar`, `POST/DELETE /admin/merchants/{merchant}/avatar` | igual | Superadministrador |
 
-## Endpoints
+- **Validación de imagen**: contenido real detectado (JPEG/PNG/WebP), MIME falsificado rechazado, SVG/ejecutables rechazados, máximo 2 MB, dimensiones máximas 4096×4096 y 16 MP. JPEG/PNG se re-codifican para eliminar EXIF/geolocalización antes de subir; WebP se valida y se entrega con `fl_strip_profile`.
+- **Transformaciones**: tres tamaños fijos `sm` 40×40, `md` 96×96, `lg` 256×256 con `f_auto,q_auto`; usuarios usan `c_fill,g_face`; organizaciones y comercios usan `c_fill` sin detección facial. Todas las URLs agregan `fl_strip_profile`.
+- **Create/Update**: sube primero; persiste con actualización condicional (`WHERE id = ? AND avatar_public_id = ?`) para detectar reemplazos concurrentes; si falla la persistencia limpia la imagen nueva y conserva la anterior; solo tras confirmar elimina la anterior si pertenece al entorno actual.
+- **Delete**: retira la referencia, elimina el recurso solo si el `public_id` empieza con la raíz del entorno actual, solicita invalidación de caché (`Invalidate=true`), audita (`avatar.updated`/`avatar.removed` sin datos personales) y es idempotente. Si falla la eliminación externa se registra una tarea persistente en `avatar_cleanup_tasks` (reintentada por el job `jobs.DeleteAvatarAsset` y la tarea programada cada 5 minutos).
+- **Aislamiento**: el store y el servicio rechazan eliminar recursos de otro entorno; las organizaciones nunca se exponen en páginas públicas; las URLs de organizaciones solo se comparten con usuarios autorizados por la aplicación.
 
-| Entidad | Subida | Baja |
-|---------|--------|------|
-| Usuario | `POST /app/profile/avatar` | `DELETE /app/profile/avatar` |
-| Organización | `POST /organization/avatar` | `DELETE /organization/avatar` |
-| Comercio | `POST /merchant/avatar` | `DELETE /merchant/avatar` |
-| Superadmin | `POST/DELETE /admin/organizations/{organization}/avatar` | `POST/DELETE /admin/merchants/{merchant}/avatar` |
+## Privacidad y CSP
 
-## Reglas
+- Los avatares son imágenes de perfil; el `public_id` opaco evita enumeración. La entrega es pública con transformaciones; las imágenes de organizaciones no se publican en páginas públicas. Evaluación de delivery firmado/autenticado: pendiente para cuando exista requisito de confidencialidad de imagen; no se cambió el esquema de entrega en esta iteración.
+- CSP Report-Only amplía únicamente `img-src` con `https://res.cloudinary.com` (sin comodines). No se pasó a enforce ni se tocó Cloudflare.
+- Auditoría: `audit_logs` registra acción, tipo, entidad, `has_image` y fecha; nunca secretos ni nombres.
 
-- JPEG, PNG o WebP de hasta 2 MB; el tipo se valida por contenido.
-- Si la subida falla, la entidad conserva su avatar anterior.
-- Al reemplazar se borra la imagen anterior (best effort).
-- La imagen de organización nunca se expone en páginas públicas; la del comercio sí.
-- Cada cambio se registra en `audit_logs` (`avatar.updated`, `avatar.removed`).
+## Huérfanos, reconciliación y compatibilidad
 
-## Componentes de interfaz
+- Comando seguro (dry-run): `go run . avatars:reconcile` (también `laravel avatars:reconcile`) informa referencias en el entorno actual, referencias legadas/ajenas preservadas y tareas de limpieza pendientes. No elimina ni modifica recursos.
+- Reintentos: job `DeleteAvatarAsset` procesa tareas por `public_id`; la programación encola pendientes cada 5 minutos. La eliminación es idempotente.
+- Imágenes legadas (`clubmas/...` o URLs absolutas) siguen sirviéndose; no se mueven, renombran ni eliminan automáticamente. Un reemplazo o baja preserva el recurso legado y solo actualiza la referencia.
+- Plan de migración independiente: (1) inventariar `avatar_public_id` legados con lectura; (2) copiar a `nonify/<env>/...` en ventana autorizada con script idempotente; (3) validar URLs; (4) actualizar referencias por lotes verificados; (5) recién después evaluar limpieza del legado con autorización expresa. No ejecutar en producción sin aprobación.
 
-- `resources/js/components/Avatar.vue`: muestra la imagen o las iniciales con tamaño reservado (sin layout shift).
-- `resources/js/components/AvatarField.vue`: bloque de subida y baja reutilizable.
+## Costos y consumo
+
+Cada subida genera un recurso original; las transformaciones son derivadas bajo demanda de Cloudinary. Se limitan a tres tamaños y `f_auto,q_auto` para evitar transformaciones innecesarias. La limpieza de reemplazos fallidos y bajas es inmediata o reintentada por cola.
+
+## Pruebas
+
+- Unitarias: resolución de configuración (DEV/PROD/STAGING/URL legada/errores), transformaciones, validación de imágenes.
+- Integración: EXIF, aislamiento de borrado, tareas persistentes/reintento, conflicto concurrente, reconciliación dry-run, prueba live opt-in contra Cloudinary Dev (`CLOUDINARY_LIVE_MODE=dev`) y verificación read-only de producción (`CLOUDINARY_LIVE_MODE=prod-config`).
+- Feature: CRUD y permisos existentes actualizados.
+- E2E Playwright: flujo de UI AvatarField en móvil/escritorio con seed demo y capturas en `docs/reviews/avatars/`.
