@@ -15,7 +15,7 @@
 | T6 | No hay aceptación de términos por versión | No se encontró registro de aceptación | Falta de trazabilidad contractual | Feature independiente de aceptación versionada |
 | T7 | Regiones de proveedores no verificadas | Matriz de proveedores | Transferencias internacionales sin evaluación | Obtener contratos y regiones de cada proveedor |
 | T8 | Turnstile no está integrado | Búsqueda en código | Antispam limitado a throttling | Evaluar si se necesita; no declararlo en la lista de subprocesadores |
-| T9 | GA4 no habilitado ni con consentimiento implementado | No hay integración completa | Sin métricas y posible riesgo si se agrega mal | Implementar consentimiento antes de habilitar |
+| T9 | GA4 no habilitado ni verificado externamente; el gestor de consentimiento ya está implementado | `resources/js/consent.ts`, `tests/e2e/consent.spec.ts` | Sin ID real no hay medición; cargar sin consentimiento sería un riesgo | Mantener deshabilitado hasta autorización, ID real y verificación externa |
 | T10 | La analítica de campo de CWV no está disponible | Sin tráfico real | No se pueden medir INP de campo | Reportar laboratorio y campo por separado |
 | T11 | El correo de contacto no puede verificarse como operativo desde el entorno | Restricción de no enviar correos reales | Contacto legal inoperativo | Verificación manual del propietario antes de publicar |
 | T12 | El formulario comercial no registra consentimiento explícito | `handlers/public/leads.go` | Prueba de base jurídica | Añadir checkbox y registro de consentimiento |

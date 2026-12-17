@@ -1,8 +1,8 @@
 <section class="doc-control">
-    <p><strong>Documento:</strong> NONIFY-LEG-003 · <strong>Título:</strong> Política de cookies · <strong>Versión:</strong> 0.1-borrador</p>
+    <p><strong>Documento:</strong> NONIFY-LEG-003 · <strong>Título:</strong> Política de cookies · <strong>Versión:</strong> 0.2-borrador</p>
     <p><strong>Elaborado:</strong> 2026-12-17 · <strong>Última modificación:</strong> 2026-12-17 · <strong>Entrada en vigor:</strong> pendiente de aprobación</p>
     <p><strong>Estado:</strong> borrador para revisión del propietario y revisión jurídica profesional · <strong>Aprobación:</strong> propietario y asesoría jurídica</p>
-    <p><strong>Historial:</strong> 0.1 (2026-12-17) borrador inicial.</p>
+    <p><strong>Historial:</strong> 0.1 (2026-12-17) borrador inicial; 0.2 (2026-12-17) gestor de consentimiento y GA4 con Consent Mode v2 básico.</p>
 </section>
 
 <p class="cm-notice">
@@ -45,9 +45,9 @@
             <td>No, si solo almacena la decisión.</td>
         </tr>
         <tr>
-            <td>Analítica</td>
-            <td>Medir visitas y eventos comerciales. Solo se activa si está configurada y la persona acepta.</td>
-            <td>Según el proveedor de analítica.</td>
+            <td>Analítica (opcional)</td>
+            <td>Medir visitas y eventos comerciales anónimos con Google Analytics 4. Solo se activa si la integración está configurada y la persona acepta. Cookies propias de GA4: <code>_ga</code> y <code>_ga_&lt;id&gt;</code>.</td>
+            <td>Hasta 2 años según GA4; se eliminan al revocar el consentimiento cuando son accesibles.</td>
             <td>Sí.</td>
         </tr>
     </tbody>
@@ -87,3 +87,24 @@
 <p>
     Para datos personales, consultá NONIFY-LEG-001. Para proveedores, NONIFY-LEG-008.
 </p>
+
+<h2>8. Gestor de consentimiento</h2>
+<ul>
+    <li>Categorías: <strong>estrictamente necesarias</strong> (siempre activas) y <strong>analítica</strong> (desactivada por defecto).</li>
+    <li>No se implementan publicidad personalizada, remarketing, Google Signals ni seguimiento entre plataformas.</li>
+    <li>El banner permite aceptar o rechazar con la misma facilidad. No hay casillas opcionales premarcadas ni bloqueo del acceso por rechazar.</li>
+    <li>La decisión se guarda en <code>localStorage</code> bajo la clave <code>nonify_consent</code> con: categoría aceptada, fecha de la decisión, versión de esta política y versión del esquema. No se guardan IP, huellas ni identificadores adicionales para el consentimiento.</li>
+    <li>Con una decisión válida el banner no se repite. Se puede cambiar o revocar desde “Preferencias de cookies” en el pie de página.</li>
+    <li><strong>Plazo de validez propuesto:</strong> 12 meses. Está pendiente de aprobación del propietario y revisión jurídica.</li>
+    <li>La revocación elimina la preferencia, desactiva la analítica, retira el script cuando es posible y borra las cookies <code>_ga</code>, <code>_ga_*</code> y <code>_gid</code> accesibles.</li>
+</ul>
+
+<h2>9. Google Analytics 4 y Consent Mode</h2>
+<ul>
+    <li>GA4 solo se carga si existe <code>GA4_MEASUREMENT_ID</code> válido y <code>GA4_ENABLED=true</code>, y además la persona aceptó la analítica. Por defecto está deshabilitado.</li>
+    <li>Se usa Consent Mode v2 en modo básico: <code>analytics_storage</code> empieza en <code>denied</code> y pasa a <code>granted</code> solo con aceptación. Las señales publicitarias permanecen en <code>denied</code>.</li>
+    <li>No se envía ninguna solicitud a Google antes del consentimiento. Los eventos son anónimos: <code>page_view</code>, <code>demo_cta_click</code>, <code>merchant_cta_click</code>, <code>demo_request_success</code> y <code>merchant_request_success</code>; no incluyen nombres, correos, teléfonos, RUC ni contenido de formularios.</li>
+    <li>La analítica se limita al sitio público comercial: no se carga en <code>app.nonify.app</code>, paneles, áreas autenticadas, cupones, canjes ni formularios con datos personales.</li>
+    <li>La IP se anonimiza y no se habilitan Google Signals ni personalización de anuncios.</li>
+    <li>La integración no está activa en producción hasta que el propietario autorice un identificador real.</li>
+</ul>
