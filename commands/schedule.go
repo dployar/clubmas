@@ -12,6 +12,8 @@ import (
 func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Command("inspire").Hourly()
 
+	s.Call("avatars.retry-cleanups", RetryPendingCleanups).EveryFiveMinutes()
+
 	// 03:05 UTC equivale a las 00:05 de America/Asuncion (UTC-3).
 	s.Call("billing.close-periods", func(ctx context.Context) error {
 		return billing.CloseDuePeriods(ctx, date.Now(ctx))

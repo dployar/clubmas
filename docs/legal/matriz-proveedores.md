@@ -53,3 +53,10 @@ No se considera proveedor activo de producción por el solo hecho de aparecer en
 | Neon | **No identificado / descontinuado en este entorno** | Sin configuración en este despliegue |
 
 Estado **pendiente de verificación** para todos los proveedores cuya región, entidad prestadora o garantías contractuales no estén documentadas en el repositorio.
+
+## Actualización Cloudinary (2026-12-17, borrador)
+
+- Cloudinary procesa imágenes de avatar en desarrollo (`CLOUDINARY_*_DEV`, raíz `nonify/development`) y producción (`CLOUDINARY_*_PROD`, raíz `nonify/production`), con credenciales separadas y sin credenciales en CI (driver simulado).
+- Región efectiva y garantías contractuales continúan **NO VERIFICADO en el repositorio**; no se declaran certificaciones.
+- La CSP Report-Only solo permite `https://res.cloudinary.com` en `img-src`.
+- Los documentos legales permanecen `approved=false`; este cambio es documentación técnica borrador.

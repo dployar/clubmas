@@ -1,7 +1,6 @@
 package admin
 
 import (
-	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -20,7 +19,7 @@ type AdminAvatarForm struct {
 
 func (f *AdminAvatarForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Avatar, rule.Image, rule.Max(2048)),
+		rule.Field(&f.Avatar, rule.Mimes("image/jpeg", "image/png", "image/webp"), rule.Max(2048)),
 	)
 }
 
@@ -31,7 +30,7 @@ func OrganizationAvatarStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return storeAvatar(r, db.Table("organizations"), organization.ID, avatars.Target{
+	return storeAvatar(r, "organizations", organization.ID, avatars.Target{
 		Kind: avatars.KindOrganization,
 		ID:   organization.ID,
 		Name: organization.TradeName,
@@ -45,7 +44,7 @@ func OrganizationAvatarDestroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return destroyAvatar(r, db.Table("organizations"), organization.ID, avatars.Target{
+	return destroyAvatar(r, "organizations", organization.ID, avatars.Target{
 		Kind: avatars.KindOrganization,
 		ID:   organization.ID,
 		Name: organization.TradeName,
@@ -59,7 +58,7 @@ func MerchantAvatarStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return storeAvatar(r, db.Table("merchants"), merchant.ID, avatars.Target{
+	return storeAvatar(r, "merchants", merchant.ID, avatars.Target{
 		Kind: avatars.KindMerchant,
 		ID:   merchant.ID,
 		Name: merchant.Name,
@@ -73,22 +72,21 @@ func MerchantAvatarDestroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return destroyAvatar(r, db.Table("merchants"), merchant.ID, avatars.Target{
+	return destroyAvatar(r, "merchants", merchant.ID, avatars.Target{
 		Kind: avatars.KindMerchant,
 		ID:   merchant.ID,
 		Name: merchant.Name,
 	}, avatars.PublicIDOf(merchant.AvatarPublicID))
 }
 
-func storeAvatar(r *web.Request, table *db.Query, id int64, target avatars.Target, previous string) *web.Response {
+func storeAvatar(r *web.Request, table string, id int64, target avatars.Target, previous string) *web.Response {
 	form, err := r.Validate[AdminAvatarForm]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	err = services.From(r).Avatars().Set(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, previous, avatars.FromUpload(form.Avatar), func(publicID string) error {
-		_, err := table.WhereEq("id", id).Update(r, db.Values{"avatar_public_id": publicID})
-		return err
+		return avatars.SaveConditional(r, table, id, previous, publicID)
 	})
 	if err != nil {
 		if avatars.IsInputError(err) {
@@ -103,12 +101,15 @@ func storeAvatar(r *web.Request, table *db.Query, id int64, target avatars.Targe
 	return web.Back()
 }
 
-func destroyAvatar(r *web.Request, table *db.Query, id int64, target avatars.Target, publicID string) *web.Response {
-	err := services.From(r).Avatars().Clear(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, publicID, func(string) error {
-		_, err := table.WhereEq("id", id).Update(r, db.Values{"avatar_public_id": nil})
-		return err
+func destroyAvatar(r *web.Request, table string, id int64, target avatars.Target, publicID string) *web.Response {
+	err := services.From(r).Avatars().Clear(r, avatars.ActingFor(models.CurrentUser(r).ID, r.IP()), target, publicID, func(value string) error {
+		return avatars.SaveConditional(r, table, id, publicID, value)
 	})
 	if err != nil {
+		if avatars.IsInputError(err) {
+			return web.Invalid("avatar", "El avatar cambió. Intentá de nuevo.")
+		}
+
 		return web.Fail(err)
 	}
 

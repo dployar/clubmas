@@ -78,9 +78,10 @@ func TestTargetFolderFollowsDataModel(t *testing.T) {
 		target avatars.Target
 		want   string
 	}{
-		{avatars.Target{Kind: avatars.KindUser, ID: 7}, "clubmas/users/7"},
-		{avatars.Target{Kind: avatars.KindOrganization, ID: 12}, "clubmas/organizations/12"},
-		{avatars.Target{Kind: avatars.KindMerchant, ID: 3}, "clubmas/merchants/3"},
+		{avatars.Target{Kind: avatars.KindUser, ID: 7, RootFolder: "nonify/development"}, "nonify/development/users/avatars"},
+		{avatars.Target{Kind: avatars.KindOrganization, ID: 12, RootFolder: "nonify/development"}, "nonify/development/organizations/avatars"},
+		{avatars.Target{Kind: avatars.KindMerchant, ID: 3, RootFolder: "nonify/production"}, "nonify/production/merchants/avatars"},
+		{avatars.Target{Kind: avatars.KindUser, ID: 7}, "nonify/development/users/avatars"},
 	}
 
 	for _, tc := range cases {

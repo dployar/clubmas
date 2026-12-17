@@ -51,3 +51,10 @@ no habilitar cuentas de menores de 16 años sin el consentimiento legal exigido.
 - No hay backup externo duradero autorizado.
 - La aceptación de términos por versión no está implementada.
 - La región efectiva de varios proveedores no está verificada.
+
+## Actualización avatares (2026-12-17, borrador)
+
+- Almacenamiento de avatares en Cloudinary con separación por entorno `nonify/development|staging|production` y credenciales propias; `public_id` opaco sin datos personales.
+- Se eliminan metadatos EXIF/geolocalización de JPEG/PNG antes de subir; WebP se entrega con `fl_strip_profile`.
+- Auditoría de cambios de avatar sin nombres ni secretos; imágenes de organizaciones no se publican en páginas públicas.
+- No se aprueban ni publican documentos legales en esta iteración.

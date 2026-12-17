@@ -1,7 +1,6 @@
 package auth
 
 import (
-	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -20,7 +19,7 @@ type AvatarForm struct {
 
 func (f *AvatarForm) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Avatar, rule.Image, rule.Max(2048)),
+		rule.Field(&f.Avatar, rule.Mimes("image/jpeg", "image/png", "image/webp"), rule.Max(2048)),
 	)
 }
 
@@ -38,9 +37,9 @@ func AvatarStore(r *web.Request) *web.Response {
 
 	target := avatars.Target{Kind: avatars.KindUser, ID: current.ID, Name: current.Name}
 
-	err = services.From(r).Avatars().Set(r, avatars.ActingFor(current.ID, r.IP()), target, avatars.PublicIDOf(current.AvatarPublicID), avatars.FromUpload(form.Avatar), func(publicID string) error {
-		_, err := db.Table("users").WhereEq("id", current.ID).Update(r, db.Values{"avatar_public_id": publicID})
-		return err
+	previous := avatars.PublicIDOf(current.AvatarPublicID)
+	err = services.From(r).Avatars().Set(r, avatars.ActingFor(current.ID, r.IP()), target, previous, avatars.FromUpload(form.Avatar), func(publicID string) error {
+		return avatars.SaveConditional(r, "users", current.ID, previous, publicID)
 	})
 	if err != nil {
 		if avatars.IsInputError(err) {
@@ -64,11 +63,15 @@ func AvatarDestroy(r *web.Request) *web.Response {
 
 	target := avatars.Target{Kind: avatars.KindUser, ID: current.ID, Name: current.Name}
 
-	err = services.From(r).Avatars().Clear(r, avatars.ActingFor(current.ID, r.IP()), target, avatars.PublicIDOf(current.AvatarPublicID), func(string) error {
-		_, err := db.Table("users").WhereEq("id", current.ID).Update(r, db.Values{"avatar_public_id": nil})
-		return err
+	previous := avatars.PublicIDOf(current.AvatarPublicID)
+	err = services.From(r).Avatars().Clear(r, avatars.ActingFor(current.ID, r.IP()), target, previous, func(value string) error {
+		return avatars.SaveConditional(r, "users", current.ID, previous, value)
 	})
 	if err != nil {
+		if avatars.IsInputError(err) {
+			return web.Invalid("avatar", "El avatar cambió. Intentá de nuevo.")
+		}
+
 		return web.Fail(err)
 	}
 

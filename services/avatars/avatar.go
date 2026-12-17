@@ -35,18 +35,38 @@ func (s Size) PixelSize() int {
 	}
 }
 
+// DefaultRootFolder es la raíz por defecto para pruebas y desarrollo.
+const DefaultRootFolder = "nonify/development"
+
 // Target describe la entidad cuyo avatar se gestiona.
 type Target struct {
 	Kind Kind
 	ID   int64
 	// Name es el nombre visible, usado para las iniciales y el texto alternativo.
 	Name string
+	// RootFolder es la raíz de entorno configurada (nonify/<entorno>).
+	RootFolder string
 }
 
-// Folder devuelve la carpeta de Cloudinary donde se guardan las imágenes
-// de esta entidad, tal como define data-model.md.
+// Folder devuelve la carpeta lógica de Cloudinary para avatares de la entidad.
+// No incluye datos personales ni identificadores de la entidad.
 func (t Target) Folder() string {
-	return "clubmas/" + string(t.Kind) + "s/" + itoa(t.ID)
+	root := strings.Trim(strings.TrimSpace(t.RootFolder), "/")
+	if root == "" {
+		root = DefaultRootFolder
+	}
+	return root + "/" + kindFolder(t.Kind) + "/avatars"
+}
+
+func kindFolder(kind Kind) string {
+	switch kind {
+	case KindOrganization:
+		return "organizations"
+	case KindMerchant:
+		return "merchants"
+	default:
+		return "users"
+	}
 }
 
 // Avatar es el value object que se envía al frontend.
