@@ -1,0 +1,35 @@
+// Politica de acceso Tailscale para Nonify (tailnet productivo).
+// Reemplazar OPERATOR_LOGIN por el login verificado del operador
+// (tailscale whois <ip-del-operador> -> User Name). No commitear el
+// valor real si el repositorio es publico.
+//
+// Aplicacion manual: https://login.tailscale.com/admin/acls
+// Pasos previos en la consola:
+//   1. Machines -> nonify-01 -> Edit ACL tags -> tag:nonify-prod
+//   2. Machines -> nonify-01 -> Disable key expiry (servidor)
+//   3. Pegar este archivo, guardar y validar el resumen de acceso.
+//
+// Sin Tailscale SSH, Funnel, Serve, exit nodes ni subnet routing:
+// OpenSSH con clave publica viaja sobre tailscale0.
+
+{
+  "tagOwners": {
+    "tag:nonify-prod": ["group:operators"],
+  },
+
+  "groups": {
+    "group:operators": [
+      "OPERATOR_LOGIN",
+    ],
+  },
+
+  "grants": [
+    {
+      "src": ["group:operators"],
+      "dst": ["tag:nonify-prod"],
+      "ip": ["tcp:22"],
+    },
+  ],
+
+  "ssh": [],
+}
