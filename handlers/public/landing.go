@@ -23,13 +23,14 @@ type CategoryCard struct {
 }
 
 type LandingData struct {
-	Settings   site.Landing
-	Categories []CategoryCard
-	Featured   *models.Benefit
-	Merchants  []models.Merchant
-	Status     string
-	LeadKind   string
-	Pricing    site.Pricing
+	PlatformURL string
+	Settings    site.Landing
+	Categories  []CategoryCard
+	Featured    *models.Benefit
+	Merchants   []models.Merchant
+	Status      string
+	LeadKind    string
+	Pricing     site.Pricing
 }
 
 // Home renderiza la landing pública.
@@ -71,13 +72,14 @@ func Home(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.home", LandingData{
-		Settings:   settings,
-		Categories: categories,
-		Featured:   featured,
-		Merchants:  merchants,
-		Status:     status,
-		LeadKind:   leadKind,
-		Pricing:    site.CommercialPricing(),
+		PlatformURL: platformBase(r),
+		Settings:    settings,
+		Categories:  categories,
+		Featured:    featured,
+		Merchants:   merchants,
+		Status:      status,
+		LeadKind:    leadKind,
+		Pricing:     site.CommercialPricing(),
 	})
 }
 
@@ -93,9 +95,9 @@ func MerchantShow(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{
 		Title:       merchant.Name,
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/merchants/%d", site.OfficialURL, merchant.ID)),
 		Description: merchant.Description,
 		Type:        "website",
-		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/merchants/%d", site.OfficialURL, merchant.ID)),
 	})
 
 	branches, err := model.Query[models.MerchantBranch]().WhereEq("merchant_id", merchant.ID).OrderBy("name").Get(r)
@@ -109,11 +111,13 @@ func MerchantShow(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.merchant", struct {
-		Merchant models.Merchant
-		Branches []models.MerchantBranch
-		Benefits []models.Benefit
-		Avatar   avatars.Avatar
+		PlatformURL string
+		Merchant    models.Merchant
+		Branches    []models.MerchantBranch
+		Benefits    []models.Benefit
+		Avatar      avatars.Avatar
 	}{
+		platformBase(r),
 		merchant,
 		branches,
 		available,
@@ -147,9 +151,9 @@ func BenefitShow(r *web.Request) *web.Response {
 
 	head.Merge(r, head.Head{
 		Title:       benefit.Title,
+		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/benefits/%d", site.OfficialURL, benefit.ID)),
 		Description: benefit.Description,
 		Type:        "article",
-		Canonical:   head.CanonicalURL(fmt.Sprintf("%s/benefits/%d", site.OfficialURL, benefit.ID)),
 	})
 
 	links, err := model.Query[models.BenefitBranch]().WhereEq("benefit_id", benefit.ID).With("branch").Get(r)
@@ -165,9 +169,10 @@ func BenefitShow(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.benefit", struct {
-		Benefit  models.Benefit
-		Branches []models.MerchantBranch
-	}{benefit, branches})
+		PlatformURL string
+		Benefit     models.Benefit
+		Branches    []models.MerchantBranch
+	}{platformBase(r), benefit, branches})
 }
 
 func availableCategories(r *web.Request) ([]CategoryCard, error) {

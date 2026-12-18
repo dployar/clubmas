@@ -11,6 +11,8 @@ x-runtime: &runtime
     APP_ENV: production
     APP_DEBUG: "false"
     APP_URL: https://${NONIFY_HOST:?set the canonical host}
+    NONIFY_PUBLIC_URL: ${NONIFY_PUBLIC_URL:-}
+    MAIL_FROM_ADDRESS: ${NONIFY_MAIL_FROM_ADDRESS:-notificaciones@nonify.app}
     APP_TIMEZONE: America/Asuncion
     SESSION_DRIVER: database
     SESSION_SECURE_COOKIE: "true"
@@ -69,7 +71,9 @@ services:
       - "${NONIFY_BIND:-0.0.0.0}:${NONIFY_HTTPS_PORT:-443}:443"
     environment:
       NONIFY_HOST: ${NONIFY_HOST:?set the canonical host}
-      NGINX_ENVSUBST_FILTER: ^NONIFY_HOST$
+      NONIFY_PUBLIC_HOST: ${NONIFY_PUBLIC_HOST:-}
+      NONIFY_WWW_HOST: ${NONIFY_WWW_HOST:-}
+      NGINX_ENVSUBST_FILTER: ^NONIFY_(HOST|PUBLIC_HOST|WWW_HOST)$
     volumes:
       - ./docker/nginx.production.conf.template:/etc/nginx/templates/default.conf.template:ro
       - ${NONIFY_TLS_DIR:?set the certificate directory}:/etc/nginx/tls:ro

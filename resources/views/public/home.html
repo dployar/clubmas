@@ -18,7 +18,7 @@
             <a href="/precios">Precios</a>
         </nav>
         <div class="header-actions">
-            <a href="/login" class="login-link">Ingresar</a>
+            <a href="{{.PlatformURL}}/login" class="login-link">Ingresar</a>
             <a href="#solicitud" class="btn btn-dark btn-small" data-analytics-event="demo_cta_click">Pedir demo</a>
         </div>
     </header>
@@ -157,7 +157,7 @@
                 <div class="pills">
                     {{if .Categories}}
                         {{range .Categories}}
-                        <a class="pill" href="/app/benefits?categoria={{.Category.ID}}">{{.Category.Name}}</a>
+                        <a class="pill" href="{{$.PlatformURL}}/app/benefits?categoria={{.Category.ID}}">{{.Category.Name}}</a>
                         {{end}}
                     {{else}}
                         <span class="pill">Próximamente</span>

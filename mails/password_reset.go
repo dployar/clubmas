@@ -9,6 +9,7 @@ type ResetPassword struct {
 
 func (m ResetPassword) Build() mail.Message {
 	return mail.Message{
+		ReplyTo: []mail.Address{{Email: transactionalReplyTo}},
 		Subject: "Restablecé tu contraseña",
 		View:    "mails.reset-password",
 		Data:    m,
