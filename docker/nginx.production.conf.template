@@ -5,6 +5,22 @@ gzip_proxied any;
 gzip_vary on;
 gzip_types text/plain text/css application/javascript application/json application/xml image/svg+xml;
 
+map $host $nonify_www {
+    default 0;
+    "${NONIFY_WWW_HOST}" 1;
+}
+
+map $host $nonify_public_site {
+    default 0;
+    "${NONIFY_PUBLIC_HOST}" 1;
+}
+
+map "$nonify_public_site:$uri" $nonify_public_block {
+    default 0;
+    ~^1:/(?:$|(?:merchants|benefits)/[0-9]+$|(?:demo-request|request-demo|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|empresas|comercios|colaboradores|precios|preguntas-frecuentes|privacidad|terminos)$|recursos(?:/[a-z0-9-]+)?$|favicon\.(?:svg|ico)$|(?:build/assets|icons|images|fonts|storage/merchants)/) 0;
+    ~^1: 1;
+}
+
 server {
     listen 80 default_server;
     server_name _;
@@ -13,19 +29,27 @@ server {
 
 server {
     listen 80;
-    server_name ${NONIFY_HOST} www.${NONIFY_HOST};
+    server_name ${NONIFY_HOST} ${NONIFY_PUBLIC_HOST} ${NONIFY_WWW_HOST};
 
-    # Cloudflare sirve /cdn-cgi/*; no debe redirigirse.
+    # Cloudflare sirve /cdn-cgi/*; no debe redirigirse desde apex a HTTPS.
     location ^~ /cdn-cgi/ {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         proxy_pass http://app:8000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 
+    location ^~ /.well-known/acme-challenge/ {
+        root /etc/nginx/tls/acme-webroot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
+
     location / {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         add_header Strict-Transport-Security "max-age=31536000" always;
-        return 308 https://${NONIFY_HOST}$request_uri;
+        return 308 https://$host$request_uri;
     }
 }
 
@@ -36,17 +60,25 @@ server {
 
 server {
     listen 443 ssl;
-    server_name ${NONIFY_HOST};
-    ssl_certificate /etc/nginx/tls/fullchain.pem;
-    ssl_certificate_key /etc/nginx/tls/privkey.pem;
+    server_name ${NONIFY_HOST} ${NONIFY_PUBLIC_HOST} ${NONIFY_WWW_HOST};
+    ssl_certificate /etc/nginx/tls/cloudflare-fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/cloudflare-privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     client_max_body_size 16m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /etc/nginx/tls/acme-webroot;
+        default_type text/plain;
+        try_files $uri =404;
+    }
 
     # Re-resolve app after Compose replaces the container.
     resolver 127.0.0.11 valid=10s ipv6=off;
     set $backend http://app:8000;
 
     location ^~ /cdn-cgi/ {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         proxy_pass $backend;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -54,43 +86,60 @@ server {
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_hide_header Strict-Transport-Security;
     }
 
     # Assets con hash: caché inmutable.
     location /build/ {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         proxy_pass $backend;
         proxy_http_version 1.1;
-        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_hide_header Cache-Control;
+        proxy_hide_header Strict-Transport-Security;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
     }
 
     location /images/ {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         proxy_pass $backend;
         proxy_http_version 1.1;
-        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_hide_header Cache-Control;
+        proxy_hide_header Strict-Transport-Security;
         add_header Cache-Control "public, max-age=2592000" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
     }
 
     location /fonts/ {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
         proxy_pass $backend;
         proxy_http_version 1.1;
-        proxy_set_header Host ${NONIFY_HOST};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-Proto https;
         proxy_hide_header Cache-Control;
+        proxy_hide_header Strict-Transport-Security;
         add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Strict-Transport-Security "max-age=31536000" always;
     }
 
     location / {
+        if ($nonify_www) { return 301 https://${NONIFY_PUBLIC_HOST}$request_uri; }
+        if ($nonify_public_block) { return 404; }
+
         proxy_pass $backend;
         proxy_http_version 1.1;
-        proxy_set_header Host ${NONIFY_HOST};
-        proxy_set_header X-Forwarded-Host ${NONIFY_HOST};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_hide_header Strict-Transport-Security;
     }
 }

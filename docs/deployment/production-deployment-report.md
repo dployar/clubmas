@@ -86,10 +86,10 @@ La imagen se construyó fuera del VPS y se transfirió por SSH (equivalente a Wi
 | `app-staging.nonify.app` | No publicado. Staging no desplegado. |
 | `mcp.nonify.app` | No publicado. MCP en NO-GO. |
 
-- DNS gestionado en Namecheap (no en Cloudflare: la cuenta de Cloudflare accesible por MCP no tiene zonas).
+- DNS gestionado en Namecheap al momento del despliegue inicial (estado previo a la zona pendiente de Cloudflare documentada en `cloudflare-configuration.md`, 2026-12-16).
 - TLS: Let's Encrypt, `app.nonify.app`, emitido 2026-12-16, vence 2027-03-16. Renovación automática con hooks que detienen y reinician Nginx; `certbot renew --dry-run` exitoso.
 - Nginx sirve HTTPS con redirección 308 desde HTTP y `ssl_reject_handshake` para nombres desconocidos.
-- Al no estar detrás de Cloudflare no hay proxy, WAF ni modo Full (strict). Los rangos de Cloudflare están cargados en `real-ip.conf` para el día que se habilite.
+- Estado inicial sin proxy/WAF de Cloudflare; la preparación de la zona pendiente, reglas y Full (strict) se documenta en `cloudflare-configuration.md`. Los rangos de Cloudflare están cargados en `real-ip.conf` para el día que se habilite.
 
 ## Correo transaccional
 
