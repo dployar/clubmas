@@ -18,18 +18,18 @@ import (
 func SiteURL() string {
 	origin, err := url.Parse(os.Getenv("NONIFY_PUBLIC_URL"))
 	if err != nil || origin.Scheme != "https" || origin.Hostname() == "" ||
-		origin.User != nil || origin.RawQuery != "" || origin.Fragment != "" ||
-		(origin.Path != "" && origin.Path != "/") {
+		origin.Port() != "" || origin.User != nil || origin.RawQuery != "" ||
+		origin.Fragment != "" || (origin.Path != "" && origin.Path != "/") {
 		return ""
 	}
-	return "https://" + origin.Host
+	return "https://" + strings.ToLower(origin.Hostname())
 }
 
 func publicBase(r *web.Request) string {
 	if base := SiteURL(); base != "" {
 		return base
 	}
-	return site.BaseURL(config.From(r).App.URL)
+	return site.OfficialURL
 }
 
 func platformBase(r *web.Request) string {
