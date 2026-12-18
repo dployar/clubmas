@@ -15,7 +15,7 @@
 - `www.nonify.app` → `nonify.app` con 301 conservando ruta y query tanto en HTTP como en HTTPS
   (incluye assets estáticos y `/cdn-cgi/`); el certificado del origen debe cubrir `app`, apex y `www`.
   Cloudflare también aplica una Single Redirect 301 de respaldo.
-- `location ^~ /cdn-cgi/` excluido de redirecciones para no romper Cloudflare RUM.
+- `location ^~ /cdn-cgi/` queda excluido de la redirección HTTP→HTTPS de apex para no romper Cloudflare RUM; en `www` se redirige a `nonify.app` conservando ruta/query.
 - `/build/`: `public, max-age=31536000, immutable`.
 - `/images/`: `public, max-age=2592000`.
 - Usar `proxy_hide_header Cache-Control` antes de `add_header` para evitar valores duplicados.
@@ -31,7 +31,7 @@ curl -sI https://nonify.app/cdn-cgi/rum | grep -iE 'location|access-control'
 ```
 
 La validación de configuración (`nginx -t`) y las cabeceras de borde requieren el entorno de
-despliegue autorizado; la validación local de la integración RC.2/017 se registra al final de este documento.
+despliegue autorizado; la evidencia local de la integración RC.2/017 con tres hosts está en `docs/deployment/cloudflare-configuration.md`.
 
 ## Validación local de Nginx (2026-12-17)
 
