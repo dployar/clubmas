@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	cloudinary "github.com/cloudinary/cloudinary-go/v2"
+	"github.com/cloudinary/cloudinary-go/v2/api"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
 )
 
@@ -91,6 +92,7 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 		ResourceType:   "image",
 		AllowedFormats: []string{"jpg", "jpeg", "png", "webp"},
 		Overwrite:      boolPtr(false),
+		Type:           deliveryTypeFor(target.Kind),
 	}
 	if s.folderMode == "fixed" {
 		params.PublicID = fullID
@@ -123,19 +125,54 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 		return ErrOutsideEnvironment
 	}
 
-	_, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
-		PublicID:     publicID,
-		ResourceType: "image",
-		Invalidate:   boolPtr(true),
-	})
-	if err != nil {
-		return err
+	for _, deliveryType := range deleteDeliveryTypes(publicID) {
+		result, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
+			PublicID:     publicID,
+			ResourceType: "image",
+			Type:         string(deliveryType),
+			Invalidate:   boolPtr(true),
+		})
+		if err != nil {
+			return err
+		}
+		if result == nil {
+			return ErrUploadFailed
+		}
+		if result.Error.Message != "" {
+			return errors.New(result.Error.Message)
+		}
+		if result.Result == "ok" {
+			return nil
+		}
+		if result.Result == "not found" {
+			// Compatibilidad con recursos previos a la entrega autenticada:
+			// si no existe como authenticated, probar upload público.
+			continue
+		}
+		return errors.New("respuesta de eliminación inesperada: " + result.Result)
 	}
 
 	return nil
 }
 
 func boolPtr(value bool) *bool { return &value }
+
+// deliveryTypeFor decide el tipo de entrega Cloudinary: los avatares
+// personales (usuarios y organizaciones) se almacenan como authenticated y no
+// pueden descargarse sin URL firmada; los logotipos de comercios son públicos.
+func deliveryTypeFor(kind Kind) api.DeliveryType {
+	if kind == KindMerchant {
+		return api.Upload
+	}
+	return api.Authenticated
+}
+
+func deleteDeliveryTypes(publicID string) []api.DeliveryType {
+	if strings.Contains(publicID, "/users/avatars/") || strings.Contains(publicID, "/organizations/avatars/") {
+		return []api.DeliveryType{api.Authenticated, api.Upload}
+	}
+	return []api.DeliveryType{api.Upload}
+}
 
 // randomPublicID genera un identificador opaco criptográficamente aleatorio.
 func randomPublicID() (string, error) {

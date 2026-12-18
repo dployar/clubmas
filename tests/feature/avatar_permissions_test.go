@@ -88,31 +88,35 @@ func TestOrganizationAvatarIsNeverPublic(t *testing.T) {
 	organization, _ := createOrganizationBase(t, client)
 	admin := createOrganizationAdmin(t, client, organization)
 
-	publicID := "clubmas/organizations/1/secreto"
+	publicID := "nonify/development/organizations/avatars/secreto"
 	if err := model.Update(client.Context(), &organization, map[string]any{"avatar_public_id": publicID}); err != nil {
 		t.Fatal(err)
 	}
+	avatarRoute := fmt.Sprintf("/media/avatars/organization/%d/md", organization.ID)
 
 	// La página pública del comercio no debe incluir imágenes de organizaciones.
 	merchant := newMerchant(t, client)
 	res := client.Get(fmt.Sprintf("/merchants/%d", merchant.ID))
 	res.AssertStatus(http.StatusOK)
-	if strings.Contains(res.Body, publicID) {
-		t.Fatal("el identificador del avatar de organización no debe exponerse en una página pública")
+	if strings.Contains(res.Body, publicID) || strings.Contains(res.Body, avatarRoute) {
+		t.Fatal("el avatar de organización no debe exponerse en una página pública")
 	}
 
 	// Un usuario sin acceso no puede verla.
 	other := client.Create(factories.User)
 	giveActiveMembership(t, client, other)
 	res = client.ActingAs(&other).Get("/organization")
-	if res.Status == http.StatusOK && strings.Contains(res.Body, publicID) {
+	if res.Status == http.StatusOK && (strings.Contains(res.Body, publicID) || strings.Contains(res.Body, avatarRoute)) {
 		t.Fatal("un usuario sin acceso no debe recibir la imagen de la organización")
 	}
 
-	// El administrador dueño sí la ve.
+	// El administrador dueño ve la ruta autenticada, nunca el public_id.
 	res = client.ActingAs(&admin).Get("/organization")
-	if !strings.Contains(res.Body, publicID) {
-		t.Fatal("el administrador debería ver la imagen de su organización")
+	if !strings.Contains(res.Body, avatarRoute) {
+		t.Fatal("el administrador debería ver la ruta autenticada de su organización")
+	}
+	if strings.Contains(res.Body, publicID) {
+		t.Fatal("el public_id no debe exponerse al frontend")
 	}
 }
 

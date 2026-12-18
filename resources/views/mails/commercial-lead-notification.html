@@ -1,0 +1,21 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Nueva solicitud de demostración</h1>
+<p>Se registró un prospecto desde la landing de Nonify.</p>
+<ul>
+    <li><strong>Contacto:</strong> {{.Lead.ContactName}}{{with .Lead.Position}} ({{.}}){{end}}</li>
+    <li><strong>Organización:</strong> {{.Lead.TradeName}}</li>
+    <li><strong>Razón social:</strong> {{.Lead.LegalName}}</li>
+    <li><strong>RUC:</strong> {{.Lead.TaxID}}</li>
+    <li><strong>Correo:</strong> {{.Lead.Email}}</li>
+    <li><strong>Teléfono:</strong> {{.Lead.Phone}}</li>
+    <li><strong>Tipo:</strong> {{.Lead.Kind}}</li>
+    {{with .Lead.ApproximateBeneficiaries}}<li><strong>Beneficiarios aproximados:</strong> {{.}}</li>{{end}}
+    {{with .Lead.ProgramKind}}<li><strong>Tipo de programa:</strong> {{.}}</li>{{end}}
+    {{with .Lead.Message}}<li><strong>Mensaje:</strong> {{.}}</li>{{end}}
+    <li><strong>Consentimiento de marketing:</strong> {{if .Lead.MarketingConsent}}sí{{else}}no{{end}}</li>
+</ul>
+{{template "mail::button" (dict "Label" "Ver en el panel" "URL" .AdminURL)}}
+<p>Respondé este correo para contactar directamente al solicitante.</p>
+{{end}}

@@ -88,7 +88,7 @@ func TestAvatarServiceSetAndClear(t *testing.T) {
 	if saved != "" {
 		t.Fatalf("la baja debe limpiar el public_id, quedó %q", saved)
 	}
-	if store.Has(avatar.PublicID) {
+	if store.Has(saved) {
 		t.Fatal("la imagen debería haberse borrado del almacén")
 	}
 

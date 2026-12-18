@@ -86,7 +86,8 @@ func TestLiveCloudinaryDevLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatalf("no se pudo crear el store: %v", err)
 	}
-	service := avatars.NewService(store, avatars.CloudinaryURLs{CloudName: cfg.CloudName}, cfg.RootFolder)
+	liveURLs := avatars.CloudinaryURLs{CloudName: cfg.CloudName, APIKey: cfg.APIKey, APISecret: cfg.APISecret}
+	service := avatars.NewService(store, liveURLs, cfg.RootFolder)
 	client := tests.New(t)
 	target := avatars.Target{Kind: avatars.KindUser, ID: 0, Name: "Prueba sintética"}
 
@@ -120,9 +121,16 @@ func TestLiveCloudinaryDevLifecycle(t *testing.T) {
 
 	httpClient := &http.Client{Timeout: 20 * time.Second}
 	for _, size := range []avatars.Size{avatars.SizeSmall, avatars.SizeMedium, avatars.SizeLarge} {
-		status, contentType := httpStatus(httpClient, avatars.CloudinaryURLs{CloudName: cfg.CloudName}.URL(created, size))
+		signed := liveURLs.SignedURL(created, size)
+		if !strings.Contains(signed, "/image/authenticated/s--") {
+			t.Fatalf("la entrega de usuario debe ser autenticada y firmada: %q", signed)
+		}
+		status, contentType := httpStatus(httpClient, signed)
 		if status != http.StatusOK || !strings.HasPrefix(contentType, "image/") {
 			t.Fatalf("lectura/transformación %s falló: status=%d content-type=%q", size, status, contentType)
+		}
+		if publicStatus, _ := httpStatus(httpClient, avatars.CloudinaryURLs{CloudName: cfg.CloudName}.URL(created, size)); publicStatus == http.StatusOK {
+			t.Fatalf("el recurso authenticated no debe ser accesible por URL pública sin firma: %s", created)
 		}
 	}
 
@@ -137,12 +145,12 @@ func TestLiveCloudinaryDevLifecycle(t *testing.T) {
 	}
 	// La entrega del anterior debe quedar inválida tras la eliminación; la
 	// invalidación de CDN puede tardar unos segundos.
-	waitUntilDeleted(t, httpClient, avatars.CloudinaryURLs{CloudName: cfg.CloudName}.URL(created, avatars.SizeSmall), "la imagen anterior")
+	waitUntilDeleted(t, httpClient, liveURLs.SignedURL(created, avatars.SizeSmall), "la imagen anterior")
 
 	if err := service.Clear(client.Context(), avatars.Acting{}, target, replaced, func(string) error { return nil }); err != nil {
 		t.Fatalf("falló la eliminación en development: %v", err)
 	}
-	waitUntilDeleted(t, httpClient, avatars.CloudinaryURLs{CloudName: cfg.CloudName}.URL(replaced, avatars.SizeSmall), "la imagen eliminada")
+	waitUntilDeleted(t, httpClient, liveURLs.SignedURL(replaced, avatars.SizeSmall), "la imagen eliminada")
 	replaced = ""
 	created = ""
 
@@ -183,7 +191,7 @@ func waitUntilDeleted(t *testing.T, client *http.Client, url, label string) {
 
 func adminResourceMeta(t *testing.T, cfg avatars.Config, publicID string) (int, string, string) {
 	t.Helper()
-	endpoint := "https://api.cloudinary.com/v1_1/" + url.PathEscape(cfg.CloudName) + "/resources/image/upload/" + url.PathEscape(publicID)
+	endpoint := "https://api.cloudinary.com/v1_1/" + url.PathEscape(cfg.CloudName) + "/resources/image/authenticated/" + url.PathEscape(publicID)
 	request, err := http.NewRequest(http.MethodGet, endpoint, nil)
 	if err != nil {
 		t.Fatal(err)

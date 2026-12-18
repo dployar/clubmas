@@ -11,6 +11,7 @@ type MerchantOnboarding struct {
 
 func (m MerchantOnboarding) Build() mail.Message {
 	return mail.Message{
+		ReplyTo: []mail.Address{{Email: transactionalReplyTo}},
 		Subject: "Tu comercio se sumó a Nonify",
 		View:    "mails.merchant-onboarding",
 		Data:    m,

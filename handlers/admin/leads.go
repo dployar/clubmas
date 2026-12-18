@@ -31,6 +31,26 @@ func (f *RejectLead) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Reason, rule.Required, rule.Max(500)))
 }
 
+type UpdateLeadStatus struct {
+	Status string `json:"status"`
+	Note   string `json:"note"`
+}
+
+var leadWorkflowStatuses = []string{
+	models.LeadNew,
+	models.LeadContacted,
+	models.LeadQualified,
+	models.LeadDemoScheduled,
+	models.LeadDiscarded,
+}
+
+func (f *UpdateLeadStatus) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Status, rule.Required, rule.In(leadWorkflowStatuses...)),
+		rule.Field(&f.Note, rule.Max(1000)),
+	)
+}
+
 type leadApproval struct {
 	Lead         models.CommercialLead
 	Organization *models.Organization
@@ -205,6 +225,47 @@ func LeadsApprove(r *web.Request) *web.Response {
 	}
 
 	r.Session().Flash("status", "Solicitud aprobada.")
+	return web.RedirectRoute("admin.leads.index")
+}
+
+// LeadsStatus mueve una solicitud dentro del seguimiento comercial sin
+// otorgar todavía la conversión a organización o comercio.
+func LeadsStatus(r *web.Request) *web.Response {
+	lead, err := model.FromRoute[models.CommercialLead](r, "lead")
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[UpdateLeadStatus]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	admin := models.CurrentUser(r.Context())
+	err = db.Transaction(r, func(ctx context.Context) error {
+		locked, err := model.Query[models.CommercialLead]().WhereEq("id", lead.ID).LockForUpdate().First(ctx)
+		if err != nil {
+			return err
+		}
+		if !locked.IsPending() {
+			return web.Errorf(http.StatusConflict, "la solicitud ya fue revisada")
+		}
+		previous := locked.Status
+		if err := model.Update(ctx, &locked, db.Values{"status": form.Status}); err != nil {
+			return err
+		}
+
+		return tenancy.Write(ctx, &admin.ID, "commercial_lead.status_changed", "commercial_lead", locked.ID, map[string]any{
+			"from": previous,
+			"to":   form.Status,
+			"note": strings.TrimSpace(form.Note),
+		}, r.IP())
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	r.Session().Flash("status", "Estado comercial actualizado.")
 	return web.RedirectRoute("admin.leads.index")
 }
 

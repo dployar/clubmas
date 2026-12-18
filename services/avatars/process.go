@@ -42,7 +42,8 @@ func (p processedFile) Open() (io.ReadCloser, error) {
 }
 
 // prepareImage valida contenido real, formato, tamaño y dimensiones; elimina
-// metadatos EXIF innecesarios re-codificando JPEG/PNG antes de almacenar.
+// metadatos innecesarios re-codificando JPEG/PNG/WebP (WebP se convierte a PNG)
+// antes de almacenar.
 func prepareImage(file File) (File, error) {
 	if file == nil {
 		return nil, ErrFileRequired
@@ -109,13 +110,23 @@ func prepareImage(file File) (File, error) {
 		}
 		return processedFile{name: name + ".png", data: buffer.Bytes()}, nil
 	case "webp":
-		// Se decodifica completo para rechazar archivos corruptos/maliciosos.
-		// x/image/webp no expone codificador; se conserva el WebP validado y la
-		// entrega usa fl_strip_profile para eliminar perfiles/EXIF.
-		if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		// Se decodifica completo para rechazar archivos corruptos/maliciosos y
+		// se recodifica a PNG para eliminar de forma efectiva metadatos/chunks
+		// EXIF, XMP, ICC y perfiles del WebP original (x/image/webp no expone
+		// codificador). El PNG resultante conserva transparencia y es compatible
+		// con la lista blanca de carga y la entrega transformada.
+		img, _, err := image.Decode(bytes.NewReader(data))
+		if err != nil {
 			return nil, ErrInvalidImage
 		}
-		return processedFile{name: name + ".webp", data: append([]byte(nil), data...)}, nil
+		var buffer bytes.Buffer
+		if err := png.Encode(&buffer, img); err != nil {
+			return nil, ErrInvalidImage
+		}
+		if buffer.Len() > MaxUploadBytes {
+			return nil, ErrImageTooLarge
+		}
+		return processedFile{name: name + ".png", data: buffer.Bytes()}, nil
 	default:
 		return nil, ErrInvalidImage
 	}
