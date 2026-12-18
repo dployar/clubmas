@@ -12,8 +12,9 @@
 ## Nginx
 
 - Redirección `http` → `https` con 308 y HSTS en la respuesta de redirección.
-- `www.nonify.app` → `nonify.app` en el servidor de puerto 80. En 443, Cloudflare debe
-  redirigir `www` antes de llegar al origen si el certificado del origen no cubre `www`.
+- `www.nonify.app` → `nonify.app` con 301 conservando ruta y query tanto en HTTP como en HTTPS
+  (incluye assets estáticos y `/cdn-cgi/`); el certificado del origen debe cubrir `app`, apex y `www`.
+  Cloudflare también aplica una Single Redirect 301 de respaldo.
 - `location ^~ /cdn-cgi/` excluido de redirecciones para no romper Cloudflare RUM.
 - `/build/`: `public, max-age=31536000, immutable`.
 - `/images/`: `public, max-age=2592000`.
@@ -30,7 +31,7 @@ curl -sI https://nonify.app/cdn-cgi/rum | grep -iE 'location|access-control'
 ```
 
 La validación de configuración (`nginx -t`) y las cabeceras de borde requieren el entorno de
-despliegue autorizado; no se ejecutaron localmente.
+despliegue autorizado; la validación local de la integración RC.2/017 se registra al final de este documento.
 
 ## Validación local de Nginx (2026-12-17)
 

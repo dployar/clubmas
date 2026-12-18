@@ -66,4 +66,11 @@ func TestPublicSiteUsesSeparatePlatformAndCanonicalOrigins(t *testing.T) {
 
 	client.Get("/robots.txt").AssertOK().AssertSee("Sitemap: https://nonify.app/sitemap.xml")
 	client.Get("/sitemap.xml").AssertOK().AssertSee("<loc>https://nonify.app/</loc>")
+
+	for _, path := range []string{"/precios", "/preguntas-frecuentes"} {
+		client.Get(path).AssertOK().
+			AssertSee(`href="https://app.nonify.app/login"`).
+			AssertSee(`rel="canonical" href="https://nonify.app`)
+	}
+	client.Get("/sitemap.xml").AssertOK().AssertDontSee("app.nonify.app")
 }
