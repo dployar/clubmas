@@ -11,16 +11,17 @@
 - **Tag `v0.1.0-rc.2`:** sin mover (`55beacc2190b6fbb2a3503687d33bda8be0cdf41`).
 - **Candidato final:** será el `main` resultante de integrar **secuencialmente** los PR #5 a #8, cada uno actualizado sobre `main`, con CI y Security en verde. No existe aún un commit final de release ni etiqueta nueva.
 - **Protección configurada en `main`:** required checks para Backend, Frontend, E2E, Compose/migraciones/Docker, Go vulnerabilities, JavaScript dependencies y Secret scan; sin force push ni borrado; `enforce_admins=false`.
+- **CI/Security remotos:** Draft PRs #5 (`85d1b88`), #6 (`dd580a2`), #7 (`65cff2b`) y #8 (`56b1b4d`) con todos los checks en `SUCCESS`; `main` post-PR #4 en verde. Los PRs siguen en Draft sin fusionar.
 - **GitHub environment `production`:** creado con política de rama protegida (`main`); sin revisores obligatorios adicionales en el plan actual y con `can_admins_bypass=true`. No reemplaza la aprobación humana del despliegue.
 
 | Integración | Rama / PR | Worktree | Estado |
 |---|---|---|---|
 | RC.2 sobre `main` | PR #4 fusionado en `main` | `.worktrees/rc2-consolidation` | Fusionado; CI/Security verdes |
-| Neon PostgreSQL 18 | `integration/neon-production` · Draft PR [#5](https://github.com/dployar/clubmas/pull/5) · head `fe79798` | `.worktrees/neon-integration` | Listo para autorización; CI/Security verdes |
+| Neon PostgreSQL 18 | `integration/neon-production` · Draft PR [#5](https://github.com/dployar/clubmas/pull/5) · head `85d1b88` | `.worktrees/neon-integration` | Listo para autorización; CI/Security verdes |
 | Cloudflare / dominios | `integration/cloudflare-production` · Draft PR [#6](https://github.com/dployar/clubmas/pull/6) · head `dd580a2` | `.worktrees/cloudflare-integration` | Listo para autorización; CI/Security verdes |
-| Comercial (leads/Turnstile) | `integration/commercial-production` · Draft PR [#8](https://github.com/dployar/clubmas/pull/8) · head `5836c79` | `.worktrees/commercial-integration` | Apilado sobre #5/#6; debe fusionarse después y actualizarse |
+| Comercial (leads/Turnstile) | `integration/commercial-production` · Draft PR [#8](https://github.com/dployar/clubmas/pull/8) · head `56b1b4d` | `.worktrees/commercial-integration` | Apilado sobre #5/#6; debe fusionarse después y actualizarse |
 | Privacidad Cloudinary | `feat/cloudinary-avatar-privacy` · Draft PR [#7](https://github.com/dployar/clubmas/pull/7) · head `65cff2b` | `.worktrees/cloudinary-privacy` | Feature independiente; requiere revisión final y autorización |
-| Reporte/planes de release | `docs/production-release-readiness` | `.worktrees/release-readiness` | Documentación; sin fusión |
+| Reporte/planes de release | `docs/production-release-readiness` · Draft PR [#9](https://github.com/dployar/clubmas/pull/9) | `.worktrees/release-readiness` | Documentación; CI/Security verdes; sin fusión |
 
 **Metodología aplicada:** merge con historial preservado, sin reescritura, sin force push, sin fusionar en paralelo ramas con ancestros compartidos; cambios locales del workspace raíz conservados sin sobrescribir (checksums verificados). Las ramas #5/#6 comparten base `2db8f71`; #8 se apiló sobre ellas y deberá rebasarse/actualizarse secuencialmente. No se modificó infraestructura real, DNS, credenciales, tag ni despliegue.
 
@@ -36,7 +37,7 @@
 | Cloudflare | Nginx/SEO/017 y hosts | Maps públicos, 301 www conservando ruta/query en HTTP/HTTPS y assets, 308 HTTP→HTTPS, bloqueo de rutas privadas en apex, whitelist 017 completa, HSTS sin duplicar, canonical oficial, `PlatformURL` en todas las páginas, certificado de tres hosts y hook con rollback. |
 | Comercial | 017 legal gates y Turnstile | Se preservó la única fuente legal (`resources/content/legal` + `approved`/`published_pages`); no se agregaron vistas legales paralelas ni sitemap legal. Turnstile exige ambas claves; honeypot oculto; consentimiento separado; dedup; cola tolerante a fallos; estados terminales protegidos; CSP amplía `challenges.cloudflare.com`. |
 | Privacidad Cloudinary | Entrega pública y WebP con metadatos | Avatares personales nuevos `authenticated` servidos por ruta autorizada; logotipos de comercio públicos; WebP recodificado a PNG; `public_id` oculto en props/modelos; borrado authenticated con compatibilidad upload; throttle; validación de tipo; legados preservados. |
-| Revisiones | Hallazgos de revisión independiente | Todos los bloqueantes/mayores encontrados fueron corregidos y commiteados en sus ramas; pendiente recheck final estático y CI remoto de los heads finales. |
+| Revisiones | Hallazgos de revisión independiente | Todos los bloqueantes/mayores encontrados fueron corregidos, recheck estático independiente sin bloqueantes/mayores residuales, y CI/Security remotos en verde en los heads finales de #5, #6, #7 y #8. |
 
 ## 3. Inventario de servicios y costos operativos
 

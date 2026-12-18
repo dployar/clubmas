@@ -51,7 +51,7 @@ Se ejecutó un smoke de staging local con PostgreSQL 18 descartable (`nonify_sta
 - `migrate --force` idempotente (41 migraciones, segunda corrida sin pendientes).
 - `db:seed --force demo` sobre base descartable.
 - `/up`, `/`, `/precios`, `/preguntas-frecuentes`, `/login`, `/robots.txt`, `/sitemap.xml`, `/llms.txt`: HTTP 200.
-- `/empresas` y `/recursos`: HTTP 404 por gates de `published_policies`/`published_pages` de 017 (no error).
+- `/empresas` y `/recursos`: HTTP 404 por gates de `published_pages`/`published_pages` de 017 (no error).
 - HTML público sin `googletagmanager` (GA4 desactivado).
 - Suite automatizada del candidato: Go feature/integration/performance/unit, frontend tests, Playwright Chromium+WebKit (CI), axe/overflow/precios/consentimiento, migraciones idempotentes PG18 y build Docker local no publicado.
 
