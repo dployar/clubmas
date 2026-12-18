@@ -77,16 +77,30 @@ if ! docker image inspect --format '{{json .RepoDigests}}' "$ref" | grep -q "@$d
     exit 1
 fi
 
-if [ -n "$backup_archive" ]; then
-    : "${NONIFY_MIGRATION_ENV_FILE:?definí NONIFY_MIGRATION_ENV_FILE para respaldar antes de migrar}"
-    [ -f "$NONIFY_MIGRATION_ENV_FILE" ] || { echo "No existe $NONIFY_MIGRATION_ENV_FILE" >&2; exit 66; }
+: "${NONIFY_MIGRATION_ENV_FILE:?definí NONIFY_MIGRATION_ENV_FILE para migrar y respaldar}"
+[ -f "$NONIFY_MIGRATION_ENV_FILE" ] || { echo "No existe $NONIFY_MIGRATION_ENV_FILE" >&2; exit 66; }
+direct_url=$(sed -n 's/^DATABASE_DIRECT_URL=//p' "$NONIFY_MIGRATION_ENV_FILE" | head -n 1)
+if [ -z "$direct_url" ]; then
     direct_url=$(sed -n 's/^NONIFY_DIRECT_DATABASE_URL=//p' "$NONIFY_MIGRATION_ENV_FILE" | head -n 1)
-    direct_url=${direct_url#\"}
-    direct_url=${direct_url%\"}
-    direct_url=${direct_url#\'}
-    direct_url=${direct_url%\'}
-    [ -n "$direct_url" ] || { echo 'Falta NONIFY_DIRECT_DATABASE_URL en el entorno de migración.' >&2; exit 65; }
-    NONIFY_DIRECT_DATABASE_URL="$direct_url" sh docker/scripts/postgres.sh backup "$backup_archive"
+fi
+direct_url=${direct_url#\"}
+direct_url=${direct_url%\"}
+direct_url=${direct_url#\'}
+direct_url=${direct_url%\'}
+[ -n "$direct_url" ] || { echo 'Falta DATABASE_DIRECT_URL (o NONIFY_DIRECT_DATABASE_URL) en el entorno de migración.' >&2; exit 65; }
+case "$direct_url" in
+    postgres://*|postgresql://*) ;;
+    *) echo 'DATABASE_DIRECT_URL debe ser una URL de PostgreSQL.' >&2; exit 65 ;;
+esac
+case "$direct_url" in
+    *-pooler*)
+        echo 'Las migraciones y respaldos requieren la conexión directa de Neon (sin -pooler).' >&2
+        exit 65
+        ;;
+esac
+
+if [ -n "$backup_archive" ]; then
+    DATABASE_DIRECT_URL="$direct_url" sh docker/scripts/postgres.sh backup "$backup_archive"
 fi
 
 previous_config="${NONIFY_COMPOSE_ENV}.previous"
@@ -119,7 +133,7 @@ rollback_deploy() {
 
 update_compose_env "$ref"
 
-if ! compose_ref "$ref" run --rm --no-deps app migrate --force; then
+if ! compose_ref "$ref" run --rm --no-deps -e DATABASE_URL="$direct_url" app migrate --force; then
     rollback_deploy
 fi
 
