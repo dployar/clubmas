@@ -168,8 +168,8 @@ NONIFY_RESTORE_DATABASE_URL='postgresql://.../restore_aceptacion?...' \
   sh docker/scripts/postgres.sh restore ./verified.dump
 
 # Comprobar recuentos en la base restaurada (sin reutilizar la URL de producción).
-export DATABASE_RESTORE_DIRECT_URL='postgresql://.../restore_aceptacion?...'
-docker run --rm -it -e DATABASE_URL="$DATABASE_RESTORE_DIRECT_URL" postgres:18-alpine \
+export DATABASE_URL='postgresql://.../restore_aceptacion?...'
+docker run --rm -it -e DATABASE_URL postgres:18-alpine \
     sh -ec 'exec psql "$DATABASE_URL" -c "select count(*) from users"'
 ```
 
@@ -197,8 +197,15 @@ bun run types:check
 bun audit # security.yml
 
 # Compose, migraciones descartables e imagen
-# (los jobs de CI levantan PostgreSQL 18 descartable para pruebas y migraciones)
-docker compose -f compose.production.yml config --quiet
+# (los jobs de CI levantan PostgreSQL 18 descartable para pruebas y migraciones;
+# la validación de Compose requiere las variables NONIFY_IMAGE, NONIFY_APP_ENV_FILE,
+# NONIFY_HOST, NONIFY_TLS_DIR y NONIFY_REAL_IP_CONF, como en el job validation)
+NONIFY_IMAGE=ghcr.io/dployar/clubmas:ci-validation \
+NONIFY_APP_ENV_FILE=/tmp/nonify-ci/app.env \
+NONIFY_HOST=app.example.test \
+NONIFY_TLS_DIR=/tmp/nonify-ci/tls \
+NONIFY_REAL_IP_CONF=/tmp/nonify-ci/real-ip.conf \
+  docker compose -f compose.production.yml config --quiet
 docker build --platform linux/amd64 -f docker/Dockerfile -t nonify-ci:test .
 ```
 
