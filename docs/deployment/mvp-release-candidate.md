@@ -168,8 +168,8 @@ NONIFY_RESTORE_DATABASE_URL='postgresql://.../restore_aceptacion?...' \
   sh docker/scripts/postgres.sh restore ./verified.dump
 
 # Comprobar recuentos en la base restaurada (sin reutilizar la URL de producción).
-export DATABASE_RESTORE_DIRECT_URL='postgresql://.../restore_aceptacion?...'
-docker run --rm -it -e DATABASE_URL="$DATABASE_RESTORE_DIRECT_URL" postgres:18-alpine \
+export DATABASE_URL='postgresql://.../restore_aceptacion?...'
+docker run --rm -it -e DATABASE_URL postgres:18-alpine \
     sh -ec 'exec psql "$DATABASE_URL" -c "select count(*) from users"'
 ```
 
