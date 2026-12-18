@@ -7,7 +7,7 @@
 
 Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200. El 2026-12-16 el cutover migró producción a Neon PostgreSQL 18; las secciones históricas sobre PostgreSQL local describen el estado previo.
 
-Quedan tres limitaciones que impiden incorporar clientes reales: no hay clave activa de Resend en el entorno disponible (el correo transaccional no puede enviarse), no existe un destino externo duradero autorizado para los respaldos y el túnel WireGuard del operador no pudo probarse desde el host de despliegue.
+Quedan limitaciones que impiden incorporar clientes reales: no existe un destino externo duradero autorizado para los respaldos, falta confirmar los buzones de recepción y el túnel WireGuard del operador no pudo probarse desde el host de despliegue. El envío transaccional con Resend fue verificado el 2026-12-16.
 
 ## Región
 
@@ -94,7 +94,7 @@ La imagen se construyó fuera del VPS y se transfirió por SSH (equivalente a Wi
 ## Correo transaccional
 
 - Registros DNS existentes de Resend preservados (DKIM `resend._domainkey`, CNAME `send`, DMARC).
-- `RESEND_API_KEY` en el `.env` disponible está vacía. La API de Resend responde `API key is invalid`.
+- `RESEND_API_KEY` en el `.env` disponible estaba vacía al momento del despliegue. **Actualización 2026-12-16:** la clave de producción actual funciona, el dominio `nonify.app` figura verificado en Resend y un correo de prueba a `delivered@resend.dev` fue entregado.
 - Consecuencia: verificación de correo, recuperación de contraseña, invitaciones y notificaciones no pueden entregarse. El administrador de prueba se marcó verificado directamente en la base como intervención de prueba documentada.
 - No se contrataron planes adicionales.
 
@@ -226,7 +226,7 @@ Esta actualización no modifica producción desplegada (`v0.1.0-rc.1`): document
 ### Estado de producción y pendientes
 
 - El cutover a Neon se ejecutó el 2026-12-16 con la imagen `nonify-core:v0.1.0-rc.1` (ver la sección de cutover más abajo). El PostgreSQL local quedó detenido, con su volumen y respaldos preservados.
-- Siguen pendientes: destino externo duradero autorizado para backups cifrados, clave de Resend válida en producción, validación del túnel WireGuard desde el equipo operador, redirección de `nonify.app`, staging y aprobaciones comerciales/legales/fiscales.
+- Siguen pendientes: destino externo duradero autorizado para backups cifrados, confirmación de los buzones `hola@` y `beneficios@`, validación del túnel WireGuard desde el equipo operador, redirección de `nonify.app`, staging y aprobaciones comerciales/legales/fiscales. Resend quedó verificado el 2026-12-16.
 - MCP continúa en NO-GO (T072 y SC-010 pendientes).
 
 ---

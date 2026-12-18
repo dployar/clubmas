@@ -16,6 +16,11 @@ export const statusLabels: Record<string, string> = {
     used: 'Usado',
     approved: 'Aprobado',
     new: 'Nuevo',
+    contacted: 'Contactado',
+    qualified: 'Calificado',
+    demo_scheduled: 'Demo agendada',
+    converted: 'Convertido',
+    discarded: 'Descartado',
     paid: 'Pagado',
     partial: 'Parcial',
 }

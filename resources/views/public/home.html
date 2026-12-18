@@ -211,6 +211,10 @@
 
                 <form method="POST" action="/demo-request" class="lead-form">
                     {{csrfField}}
+                    <input type="hidden" name="source" value="landing" />
+                    <div class="hp-field" aria-hidden="true">
+                        <label>No completar este campo<input name="company_website" tabindex="-1" autocomplete="off" /></label>
+                    </div>
 
                     <label class="field">
                         <span>Tipo de solicitud</span>
@@ -243,6 +247,12 @@
                         <span>Responsable de contacto</span>
                         <input name="contact_name" value="{{old "contact_name"}}" />
                         {{with error "contact_name"}}<span class="field-error">{{.}}</span>{{end}}
+                    </label>
+
+                    <label class="field">
+                        <span>Cargo</span>
+                        <input name="position" value="{{old "position"}}" />
+                        {{with error "position"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
                     <label class="field">
@@ -280,6 +290,17 @@
                         {{with error "message"}}<span class="field-error">{{.}}</span>{{end}}
                     </label>
 
+                    <label class="field field-full consent">
+                        <input type="checkbox" name="marketing_consent" value="1" {{if eq (old "marketing_consent") "1"}}checked{{end}} />
+                        <span>Quiero recibir novedades comerciales de Nonify. Es opcional y no afecta mi solicitud.</span>
+                    </label>
+
+                    {{if .TurnstileSiteKey}}
+                    <div class="field field-full cf-turnstile" data-sitekey="{{.TurnstileSiteKey}}"></div>
+                    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+                    {{end}}
+                    {{with error "cf-turnstile-response"}}<span class="field-error field-full">{{.}}</span>{{end}}
+
                     <button type="submit" class="btn btn-dark field-full">Enviar solicitud</button>
                     <p class="privacy-note field-full">
                         Usamos tus datos solo para responder esta solicitud. Ver
@@ -302,7 +323,8 @@
             <a href="/preguntas-frecuentes">Preguntas frecuentes</a>
             {{if .Settings.IsLinkable "/privacidad"}}<a href="{{.Settings.PrivacyURL}}">Privacidad</a>{{end}}
             {{if .Settings.IsLinkable "/terminos"}}<a href="{{.Settings.TermsURL}}">Términos</a>{{end}}
-            <a href="mailto:{{.Settings.ContactEmail}}">Contacto</a>
+            <a href="/contacto">Contacto</a>
+            <a href="mailto:{{.Settings.ContactEmail}}">{{.Settings.ContactEmail}}</a>
             {{with .Settings.ContactPhone}}<a href="tel:{{.}}">{{.}}</a>{{end}}
             <button type="button" class="consent-preferences-link" data-consent-action="open">Preferencias de cookies</button>
             {{with .Settings.Instagram}}<a href="{{.}}">Instagram</a>{{end}}

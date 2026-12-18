@@ -23,14 +23,15 @@ type CategoryCard struct {
 }
 
 type LandingData struct {
-	PlatformURL string
-	Settings    site.Landing
-	Categories  []CategoryCard
-	Featured    *models.Benefit
-	Merchants   []models.Merchant
-	Status      string
-	LeadKind    string
-	Pricing     site.Pricing
+	PlatformURL      string
+	Settings         site.Landing
+	Categories       []CategoryCard
+	Featured         *models.Benefit
+	Merchants        []models.Merchant
+	Status           string
+	LeadKind         string
+	Pricing          site.Pricing
+	TurnstileSiteKey string
 }
 
 // Home renderiza la landing pública.
@@ -72,14 +73,15 @@ func Home(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.home", LandingData{
-		PlatformURL: platformBase(r),
-		Settings:    settings,
-		Categories:  categories,
-		Featured:    featured,
-		Merchants:   merchants,
-		Status:      status,
-		LeadKind:    leadKind,
-		Pricing:     site.CommercialPricing(),
+		PlatformURL:      platformBase(r),
+		Settings:         settings,
+		Categories:       categories,
+		Featured:         featured,
+		Merchants:        merchants,
+		Status:           status,
+		LeadKind:         leadKind,
+		Pricing:          site.CommercialPricing(),
+		TurnstileSiteKey: turnstileSiteKey(),
 	})
 }
 
