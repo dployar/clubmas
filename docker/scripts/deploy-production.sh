@@ -131,12 +131,72 @@ update_compose_env() {
     mv "$temporary" "$NONIFY_COMPOSE_ENV"
 }
 
+wait_for_url() {
+    url=$1
+    timeout=$2
+    start=$(date +%s)
+    while :; do
+        if curl -fsS --max-time 5 -o /dev/null "$url" 2>/dev/null; then
+            return 0
+        fi
+        now=$(date +%s)
+        [ $((now - start)) -lt "$timeout" ] || return 1
+        sleep 2
+    done
+}
+
+compose_up() {
+    image_ref=$1
+    shift
+    if compose_ref "$image_ref" up --help 2>/dev/null | grep -q -- '--wait-timeout'; then
+        compose_ref "$image_ref" up -d --wait --wait-timeout 120 "$@"
+    else
+        compose_ref "$image_ref" up -d --wait "$@"
+    fi
+}
+
+probe_local_nginx() {
+    host=$1
+    command -v curl >/dev/null 2>&1 || return 0
+    i=0
+    while [ "$i" -lt 15 ]; do
+        if curl -ksS --max-time 5 --resolve "${host}:443:127.0.0.1" -o /dev/null "https://${host}/up"; then
+            return 0
+        fi
+        i=$((i + 1))
+        sleep 1
+    done
+    return 1
+}
+
+reload_nginx() {
+    image_ref=$1
+    host=$2
+    output=$(compose_ref "$image_ref" exec -T nginx nginx -t 2>&1) || {
+        printf '%s\n' "$output" >&2
+        return 1
+    }
+    output=$(compose_ref "$image_ref" exec -T nginx nginx -s reload 2>&1) || {
+        printf '%s\n' "$output" >&2
+        return 1
+    }
+    # La recarga es asíncrona: se sondea Nginx local (con SNI correcto) hasta
+    # que el upstream nuevo responde.
+    probe_local_nginx "$host"
+}
+
 rollback_deploy() {
     echo 'Despliegue fallido; restaurando la configuración anterior...' >&2
     cp -p "$previous_config" "$NONIFY_COMPOSE_ENV"
     if [ -n "$previous_ref" ]; then
-        if ! compose_ref "$previous_ref" up -d --wait app worker scheduler nginx >/dev/null 2>&1; then
+        if ! compose_up "$previous_ref" app worker scheduler >/dev/null 2>&1; then
             echo 'Atención: no se pudo volver a levantar la versión anterior automáticamente.' >&2
+        elif ! compose_up "$previous_ref" --force-recreate nginx >/dev/null 2>&1; then
+            echo 'Atención: no se pudo recrear Nginx con la configuración anterior.' >&2
+        elif ! reload_nginx "$previous_ref" "$host"; then
+            echo 'Atención: la versión anterior arrancó, pero Nginx no pudo validarse/recargarse.' >&2
+        elif [ -n "$host" ] && command -v curl >/dev/null 2>&1 && ! wait_for_url "https://${host}/up" 30; then
+            echo 'Atención: la versión anterior está levantada pero /up no responde.' >&2
         fi
     fi
     exit 1
@@ -151,7 +211,10 @@ if ! (
     rollback_deploy
 fi
 
-if ! compose_ref "$ref" up -d --wait app worker scheduler nginx; then
+host=$(sed -n 's/^NONIFY_HOST=//p' "$NONIFY_COMPOSE_ENV" | head -n 1)
+deploy_started=$(date +%s)
+
+if ! compose_up "$ref" app worker scheduler; then
     rollback_deploy
 fi
 
@@ -159,12 +222,30 @@ if ! compose_ref "$ref" exec -T app wget -q -O /dev/null http://127.0.0.1:8000/u
     rollback_deploy
 fi
 
-host=$(sed -n 's/^NONIFY_HOST=//p' "$NONIFY_COMPOSE_ENV" | head -n 1)
+# La plantilla de Nginx está bind-mounted: el entrypoint solo la renderiza al
+# arrancar el contenedor. Se fuerza la recreación para aplicar el upstream nuevo.
+if ! compose_up "$ref" --force-recreate nginx; then
+    rollback_deploy
+fi
+
+# Tras recrear la app su IP interna cambia. Nginx debe validar, recargar y
+# alcanzar el upstream antes de exponer tráfico.
+if ! reload_nginx "$ref" "$host"; then
+    rollback_deploy
+fi
+
 if [ -n "$host" ] && command -v curl >/dev/null 2>&1; then
-    if ! curl -fsS --max-time 15 "https://${host}/up" >/dev/null; then
+    # Única compuerta de salud: /up. Las páginas se informan sin bloquear.
+    if ! wait_for_url "https://${host}/up" 60; then
         rollback_deploy
     fi
+    for path in / /login; do
+        code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 "https://${host}${path}" 2>/dev/null || echo 000)
+        echo "Smoke ${path}: HTTP ${code}"
+    done
 fi
+
+echo "Despliegue verificado en $(( $(date +%s) - deploy_started ))s"
 
 compose_ref "$ref" ps
 echo "Despliegue OK: ${version:-sin-versión} commit=${commit:-desconocido} digest=${digest}"
