@@ -195,3 +195,36 @@ No se reportan como exitosas las comprobaciones no ejecutadas.
 - **Piloto comercial: GO CONDICIONADO.** Requiere clave de Resend, destino externo de backups, validación de VPN y aprobaciones comerciales, legales y fiscales.
 - **Lanzamiento público general: NO-GO.**
 - **MCP público: NO-GO.**
+
+---
+
+## Actualización · candidato local v0.1.0-rc.2 (2026-12-16)
+
+Esta actualización no modifica producción desplegada (`v0.1.0-rc.1`): documenta el candidato local preparado en el worktree `chore/v0.1.0-rc.2` y la configuración de infraestructura asociada. No se ejecutó cutover, migración de datos, despliegue, push de etiqueta ni borrado de bases o volúmenes.
+
+### Automatización incorporada
+
+- `.github/workflows/ci.yml`: conserva el CI moderno de `main` (PostgreSQL 18 descartable, `AVATARS_DRIVER=memory`, E2E Chromium + WebKit, seed demo, accesibilidad, artifacts, Security y Lighthouse) y suma Staticcheck, `bun run test:frontend`, validación de Compose, migraciones idempotentes y build Docker local sin publicación. Las acciones de terceros están fijadas a SHAs verificados.
+- `.github/workflows/docker-release.yml`: publicación manual en GHCR mediante `workflow_dispatch` con confirmación explícita `confirm=PUBLISH` y validación de que la etiqueta semver (`version` o ref de tag) exista y apunte al commit seleccionado; el disparador automático por etiqueta de release queda deshabilitado hasta autorización expresa (`ghcr.io/dployar/clubmas`), `linux/amd64`, etiquetas de release + commit, digest inmutable, SBOM y provenance. Permisos: `contents: read` global y `packages: write` solo en el job de publicación.
+- `.github/workflows/deploy-production.yml`: aprobación manual con `workflow_dispatch`, input obligatorio `authorized=APPROVED` y environment `production`; acepta versión o digest, valida coincidencia contra GHCR y emite `deployment-manifest.env`. No abre SSH ni corre en el VPS y no se ejecuta sin aprobación explícita.
+
+### Neon PostgreSQL
+
+- Proyecto `Nonify-Prod` (`silent-darkness-01943743`), región `aws-us-east-2`, PostgreSQL 18.7, rama `production` (`br-late-night-bdwgfzwt`), base `nonify_prod`.
+- La base relevada sigue vacía (0 tablas). No se migraron datos ficticios de QA ni datos productivos.
+- Rol de ejecución `nonify_app` con URL pooled; permisos por defecto configurados para tablas y secuencias futuras creadas por `neondb_owner`.
+- Rol `neondb_owner` con URL directa (sin `-pooler`) reservado para migraciones y respaldos en un archivo de operador separado (`.env.migration`, modo `0600`, ignorado por Git). `.env.prod` (modo `0600`, ignorado por Git) contiene solo variables consumidas por la app y la URL pooled.
+- TLS con `sslmode=require` y `channel_binding=require`.
+
+### Compose y recuperación
+
+- `compose.production.yml` sin servicio `postgres`, sin volumen `pgdata` y sin `NONIFY_DB_ENV_FILE`; app, worker y scheduler conectan a Neon con `DATABASE_URL`.
+- `docker/scripts/postgres.sh` adaptado a conexión directa de Neon con cliente efímero `postgres:18-alpine`; backup con `NONIFY_DIRECT_DATABASE_URL` y restauración de ensayo solo en base `restore_*` con `NONIFY_RESTORE_DATABASE_URL`.
+- Scripts operados por VPN en el VPS: `docker/scripts/deploy-production.sh` (config check, backup opcional, migraciones controladas, actualización y health checks con rollback automático de configuración) y `docker/scripts/rollback-production.sh`. Ninguno construye imágenes ni elimina volúmenes.
+- Runbook actualizado en `docs/deployment/mvp-release-candidate.md`.
+
+### Estado de producción y pendientes
+
+- Producción continúa en `v0.1.0-rc.1` con su PostgreSQL local anterior. El cutover a Neon requiere autorización expresa; no se ejecutó.
+- Siguen pendientes: destino externo duradero autorizado para backups cifrados, clave de Resend válida en producción, validación del túnel WireGuard desde el equipo operador, redirección de `nonify.app`, staging y aprobaciones comerciales/legales/fiscales.
+- MCP continúa en NO-GO (T072 y SC-010 pendientes).

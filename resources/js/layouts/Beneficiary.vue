@@ -64,9 +64,16 @@ function signOut(): void {
                     <Avatar :avatar="avatar" size="sm" decorative />
                     <span class="cm-user-email">{{ user.email }}</span>
                 </div>
-                <button type="button" class="cm-nav-item" @click="signOut">
+                <UButton
+                    type="button"
+                    color="neutral"
+                    variant="ghost"
+                    block
+                    class="justify-start"
+                    @click="signOut"
+                >
                     Cerrar sesión
-                </button>
+                </UButton>
             </div>
         </aside>
 

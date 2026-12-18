@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../../lib/labels'
+import { formatDate } from '../../../lib/format'
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 
@@ -116,17 +118,10 @@ defineOptions({ layout: PortalLayout })
                                 </p>
                             </td>
                             <td class="px-4 py-3">
-                                {{
-                                    statusLabels[request.status] ||
-                                    request.status
-                                }}
+                                {{ statusLabel(request.status) }}
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">
-                                {{
-                                    new Date(
-                                        request.created_at,
-                                    ).toLocaleDateString('es-PY')
-                                }}
+                                {{ formatDate(request.created_at) }}
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <template v-if="request.status === 'pending'">

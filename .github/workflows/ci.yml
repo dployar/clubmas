@@ -60,10 +60,14 @@ jobs:
           fi
       - name: Vet
         run: go vet ./...
+      - name: Install staticcheck
+        run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
+      - name: Staticcheck
+        run: '"$(go env GOPATH)/bin/staticcheck" ./...'
       - name: Generate ephemeral test key
         run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - name: Run tests
-        run: go test -p 1 -count=1 ./...
+        run: go test -race -p 1 -count=1 ./...
 
   frontend:
     name: Frontend (Bun + Vite)
@@ -82,8 +86,61 @@ jobs:
         run: bun run types:check
       - name: Format and lint
         run: bun run check
+      - name: Frontend tests
+        run: bun run test:frontend
       - name: Production build
         run: bun run build
+
+  validation:
+    name: Compose, migrations, and container validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: clubmas
+          POSTGRES_PASSWORD: clubmas_ci
+          POSTGRES_DB: clubmas_migrate
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clubmas -d clubmas_migrate"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Go
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+      - name: Validate production Compose configuration
+        run: |
+          mkdir -p /tmp/nonify-ci/tls
+          : > /tmp/nonify-ci/app.env
+          : > /tmp/nonify-ci/real-ip.conf
+          NONIFY_IMAGE="ghcr.io/dployar/clubmas:ci-validation" \
+          NONIFY_APP_ENV_FILE=/tmp/nonify-ci/app.env \
+          NONIFY_HOST=app.example.test \
+          NONIFY_TLS_DIR=/tmp/nonify-ci/tls \
+          NONIFY_REAL_IP_CONF=/tmp/nonify-ci/real-ip.conf \
+          NONIFY_COMPOSE_PROJECT=nonify-ci \
+          docker compose -f compose.production.yml config --quiet
+      - name: Generate ephemeral test key
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Validate migrations on disposable PostgreSQL
+        env:
+          APP_ENV: testing
+          DATABASE_URL: postgres://clubmas:clubmas_ci@127.0.0.1:5432/clubmas_migrate?sslmode=disable
+          GOTOOLCHAIN: local
+        run: |
+          go run . migrate --force
+          go run . migrate --force
+      - name: Build production Docker test image
+        run: docker build --platform linux/amd64 -f docker/Dockerfile -t nonify-ci:test .
 
   e2e:
     name: E2E (Chromium + WebKit)

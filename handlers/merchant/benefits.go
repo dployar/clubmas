@@ -16,6 +16,7 @@ import (
 	"app/models"
 	"app/policies"
 	"app/services/benefits"
+	"app/services/businesshours"
 	"app/services/tenancy"
 )
 
@@ -60,7 +61,7 @@ func (f *BenefitForm) Rules() validation.Rules {
 	)
 }
 
-func (f *BenefitForm) input(r *web.Request) (benefits.MerchantBenefitInput, error) {
+func (f *BenefitForm) input(r *web.Request, schedule models.JSON) (benefits.MerchantBenefitInput, error) {
 	location := time.Now().Location()
 	startsAt, err := time.ParseInLocation("2006-01-02", f.StartsAt, location)
 	if err != nil {
@@ -83,7 +84,7 @@ func (f *BenefitForm) input(r *web.Request) (benefits.MerchantBenefitInput, erro
 		Conditions:              strings.TrimSpace(f.Conditions),
 		StartsAt:                startsAt,
 		EndsAt:                  endsAt,
-		WeeklySchedule:          parseSchedule(f.WeeklySchedule),
+		WeeklySchedule:          schedule,
 		CouponValidHours:        f.CouponValidHours,
 		MaxRedemptionsPerMember: f.MaxRedemptionsPerMember,
 		MaxRedemptionsPerDay:    f.MaxRedemptionsPerDay,
@@ -138,7 +139,11 @@ func BenefitsStore(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	input, err := form.input(r)
+	schedule, err := parseBenefitSchedule(form.WeeklySchedule)
+	if err != nil {
+		return web.Invalid("weekly_schedule", err.Error())
+	}
+	input, err := form.input(r, schedule)
 	if err != nil {
 		return web.Invalid("starts_at", "Ingresá fechas válidas.")
 	}
@@ -185,7 +190,11 @@ func BenefitsUpdate(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	input, err := form.input(r)
+	schedule, err := parseBenefitSchedule(form.WeeklySchedule)
+	if err != nil {
+		return web.Invalid("weekly_schedule", err.Error())
+	}
+	input, err := form.input(r, schedule)
 	if err != nil {
 		return web.Invalid("starts_at", "Ingresá fechas válidas.")
 	}
@@ -275,6 +284,24 @@ func benefitOfMerchant(r *web.Request, merchant *models.Merchant) (models.Benefi
 	}
 
 	return benefit, nil
+}
+
+func parseBenefitSchedule(raw string) (models.JSON, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return businesshours.Parse(trimmed)
+	}
+	if strings.HasPrefix(trimmed, "{") || strings.HasPrefix(trimmed, "[") {
+		return businesshours.Parse(trimmed)
+	}
+	schedule := parseSchedule(trimmed)
+	if len(schedule) == 0 {
+		return businesshours.Parse(trimmed)
+	}
+	if err := businesshours.Validate(schedule); err != nil {
+		return nil, err
+	}
+	return schedule, nil
 }
 
 func parseSchedule(raw string) models.JSON {

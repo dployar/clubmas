@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/vue3'
 import type { ProfileProps } from '../../types/profile'
 import BeneficiaryLayout from '../../layouts/Beneficiary.vue'
 import AvatarField from '../../components/AvatarField.vue'
+import { formatDateTime } from '../../lib/format'
 
 const props = defineProps<ProfileProps>()
 
@@ -36,9 +37,7 @@ function closeSession(id: string) {
 }
 
 function formatDate(value: string): string {
-    return new Date(value).toLocaleString('es-PY', {
-        timeZone: 'America/Asuncion',
-    })
+    return formatDateTime(value)
 }
 
 defineOptions({ layout: BeneficiaryLayout })

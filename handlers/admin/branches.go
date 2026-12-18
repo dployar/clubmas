@@ -1,8 +1,6 @@
 package admin
 
 import (
-	"encoding/json"
-
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -10,6 +8,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services/businesshours"
 )
 
 type BranchForm struct {
@@ -40,7 +39,7 @@ func BranchesStore(r *web.Request) *web.Response {
 
 	schedule, err := parseSchedule(form.WeeklySchedule)
 	if err != nil {
-		return web.Invalid("weekly_schedule", "El horario debe ser un objeto JSON válido.")
+		return web.Invalid("weekly_schedule", err.Error())
 	}
 
 	branch := models.MerchantBranch{
@@ -74,7 +73,7 @@ func BranchesUpdate(r *web.Request) *web.Response {
 
 	schedule, err := parseSchedule(form.WeeklySchedule)
 	if err != nil {
-		return web.Invalid("weekly_schedule", "El horario debe ser un objeto JSON válido.")
+		return web.Invalid("weekly_schedule", err.Error())
 	}
 
 	if err := model.Update(r, &branch, db.Values{
@@ -128,14 +127,5 @@ func branchFromRoute(r *web.Request) (models.Merchant, models.MerchantBranch, er
 }
 
 func parseSchedule(value string) (models.JSON, error) {
-	if value == "" {
-		return models.JSON{}, nil
-	}
-
-	schedule := models.JSON{}
-	if err := json.Unmarshal([]byte(value), &schedule); err != nil {
-		return nil, err
-	}
-
-	return schedule, nil
+	return businesshours.Parse(value)
 }

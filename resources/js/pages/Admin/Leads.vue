@@ -2,6 +2,7 @@
 import { router } from '@inertiajs/vue3'
 import { ref } from 'vue'
 import PortalLayout from '../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../lib/labels'
 
 interface Lead {
     id: number
@@ -107,7 +108,7 @@ defineOptions({ layout: PortalLayout })
                                 statusBadges[lead.status] || 'cm-badge-neutral',
                             ]"
                         >
-                            {{ statusLabels[lead.status] || lead.status }}
+                            {{ statusLabel(lead.status) }}
                         </span>
                         <div
                             v-if="lead.rejection_reason"
