@@ -1,0 +1,8 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Hola, {{.Name}}</h1>
+<p>Recibimos la solicitud de demostración de {{.TradeName}}. Nuestro equipo comercial la revisará y se pondrá en contacto contigo.</p>
+<p>Si necesitás agregar información, respondé este correo o escribí a <a href="mailto:hola@nonify.app">hola@nonify.app</a>.</p>
+<p>Podés consultar cómo tratamos tus datos en <a href="https://nonify.app/privacidad">la política de privacidad</a>.</p>
+{{end}}

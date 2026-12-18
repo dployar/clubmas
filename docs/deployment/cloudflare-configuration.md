@@ -82,3 +82,12 @@ Pasaron `go test -count=1 ./...` con PostgreSQL 16 efímero, `go vet ./...`, `go
 - `www.nonify.app` redirige con 301 a `https://nonify.app` conservando ruta y query; HTTP en el apex redirige con 308 a HTTPS.
 - Cloudinary/CSP de 019 y el consentimiento de 017 se mantienen. Turnstile no está integrado en esta rama; corresponde a la integración comercial (Fase 4).
 - Validación local de esta integración: `go test ./...`, `go vet ./...`, `gofmt`, `nginx -t` con uno y tres hosts, y prueba HTTP/HTTPS con backend simulado para redirecciones 301/308, bloqueo 404 de rutas privadas en apex y proxy de rutas públicas. No se modificó DNS, TLS, firewall ni infraestructura real.
+
+
+## Integración comercial (2026-12-18)
+
+- El formulario de demo agrega Turnstile opcional (se activa con `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`), honeypot `company_website`, ventana antiduplicados de 10 minutos por correo normalizado y consentimiento de marketing separado y no preseleccionado.
+- Turnstile requiere que la CSP Report-Only incluya `https://challenges.cloudflare.com` en `script-src`, `frame-src` y `connect-src`; el middleware de cabeceras lo incorpora. Cloudinary (`res.cloudinary.com`) y GA4 consentido (`googletagmanager.com`/`google-analytics.com`) se preservan.
+- `/contacto` se agrega a las rutas públicas del apex en Nginx, con `noindex, follow` y fuera del sitemap. `/privacidad` y `/terminos` siguen sujetas a los gates de aprobación de 017 y no se publican.
+- **Regla de redirección pendiente de Cloudflare:** antes de servir el apex con las páginas de 017 y contacto, actualizar la regla `Non-public apex paths to app host` (hoy redirige `/privacidad`, `/terminos` y `/contacto` al host de aplicación) para permitir también `/empresas`, `/comercios`, `/colaboradores`, `/precios`, `/preguntas-frecuentes`, `/recursos`, `/recursos/*`, `/llms.txt`, `/images/*`, `/fonts/*`, `/storage/merchants/*` y los archivos de descubrimiento existentes. No se aplicó ningún cambio de DNS ni de reglas de Cloudflare en esta integración.
+- Los correos de leads se encolan después de persistir el prospecto; si el encolado falla, el lead permanece guardado y el error se registra sin datos sensibles. No se enviaron correos a prospectos reales en las validaciones.

@@ -208,7 +208,7 @@ Las pruebas de CI nunca se conectan a Neon producción; usan únicamente Postgre
 
 - ~~Autorización expresa para el cutover de producción a Neon, backup verificado previo y migración controlada~~ (ejecutado el 2026-12-16; la base local anterior se conserva).
 - Confirmar y autorizar un destino externo duradero para backups cifrados y probar una restauración completa.
-- Configurar la clave de Resend en producción y verificar envío real de correos.
+- Desplegar el candidato con Turnstile y las notificaciones del formulario. Resend quedó verificado el 2026-12-16 (dominio `nonify.app` verificado y correo de prueba entregado a `delivered@resend.dev`); falta confirmar los buzones `hola@` y `beneficios@`.
 - Validar el túnel WireGuard desde el equipo operador antes de restringir el acceso administrativo.
 - Completar aprobaciones comerciales, legales, fiscales y de privacidad del piloto.
 - MCP sigue en NO-GO (T072 y SC-010 pendientes). No integrar `feat/nonify-mcp`.

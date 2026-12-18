@@ -1,15 +1,29 @@
 package public
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"os"
 	"strings"
+	"time"
 
+	"go.laravel.com/date"
+	"go.laravel.com/mail"
 	"go.laravel.com/model"
+	"go.laravel.com/urls"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/mails"
 	"app/models"
 )
+
+const duplicateLeadWindow = 10 * time.Minute
 
 type LeadForm struct {
 	Kind                     string `json:"kind"`
@@ -17,11 +31,16 @@ type LeadForm struct {
 	LegalName                string `json:"legal_name"`
 	TaxID                    string `json:"tax_id"`
 	ContactName              string `json:"contact_name"`
+	Position                 string `json:"position"`
 	Email                    string `json:"email" transform:"lowercase"`
 	Phone                    string `json:"phone"`
 	ApproximateBeneficiaries int    `json:"approximate_beneficiaries"`
 	ProgramKind              string `json:"program_kind"`
 	Message                  string `json:"message"`
+	Source                   string `json:"source"`
+	MarketingConsent         string `json:"marketing_consent"`
+	CompanyWebsite           string `json:"company_website"`
+	TurnstileToken           string `json:"cf-turnstile-response"`
 }
 
 func (f *LeadForm) Rules() validation.Rules {
@@ -31,10 +50,12 @@ func (f *LeadForm) Rules() validation.Rules {
 		rule.Field(&f.LegalName, rule.Required, rule.Max(200)),
 		rule.Field(&f.TaxID, rule.Required, rule.Max(30)),
 		rule.Field(&f.ContactName, rule.Required, rule.Max(150)),
+		rule.Field(&f.Position, rule.Max(150)),
 		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
 		rule.Field(&f.Phone, rule.Required, rule.Max(40)),
 		rule.Field(&f.ApproximateBeneficiaries, rule.Min(0)),
 		rule.Field(&f.Message, rule.Max(2000)),
+		rule.Field(&f.Source, rule.Max(40)),
 	)
 }
 
@@ -45,15 +66,42 @@ func LeadsStore(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	// Honeypot: un humano no completa este campo oculto.
+	if strings.TrimSpace(form.CompanyWebsite) != "" {
+		return leadAccepted(r)
+	}
+
+	if err := verifyTurnstile(r, form.TurnstileToken); err != nil {
+		return web.Invalid("cf-turnstile-response", "Completá la verificación antispam e intentá de nuevo.")
+	}
+
+	email := strings.ToLower(strings.TrimSpace(form.Email))
+	duplicate, err := model.Query[models.CommercialLead]().
+		WhereEq("email", email).
+		Where("created_at", ">=", date.Now(r).Add(-duplicateLeadWindow)).
+		Exists(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if duplicate {
+		return leadAccepted(r)
+	}
+
 	lead := models.CommercialLead{
 		Kind:        form.Kind,
 		TradeName:   strings.TrimSpace(form.TradeName),
 		LegalName:   strings.TrimSpace(form.LegalName),
 		TaxID:       strings.TrimSpace(form.TaxID),
 		ContactName: strings.TrimSpace(form.ContactName),
-		Email:       strings.TrimSpace(form.Email),
+		Email:       email,
 		Phone:       strings.TrimSpace(form.Phone),
 		Status:      models.LeadNew,
+		Source:      optional(strings.TrimSpace(form.Source), "landing"),
+		MarketingConsent: strings.TrimSpace(form.MarketingConsent) == "1" ||
+			strings.EqualFold(strings.TrimSpace(form.MarketingConsent), "on"),
+	}
+	if position := strings.TrimSpace(form.Position); position != "" {
+		lead.Position = &position
 	}
 	if form.ApproximateBeneficiaries > 0 {
 		lead.ApproximateBeneficiaries = &form.ApproximateBeneficiaries
@@ -65,11 +113,85 @@ func LeadsStore(r *web.Request) *web.Response {
 		lead.Message = &message
 	}
 
+	// La solicitud se persiste antes de encolar cualquier correo.
 	if err := model.Create(r, &lead); err != nil {
 		return web.Fail(err)
 	}
 
-	r.Session().Flash("status", "Recibimos tu solicitud. Te contactaremos a la brevedad.")
-	r.Session().Flash("lead_kind", form.Kind)
+	queueLeadNotifications(r, lead)
+
+	return leadAccepted(r)
+}
+
+func leadAccepted(r *web.Request) *web.Response {
+	r.Session().Flash("status", "Recibimos tu solicitud. Nuestro equipo comercial la revisará y se pondrá en contacto contigo.")
 	return web.Redirect("/#solicitud")
+}
+
+func queueLeadNotifications(r *web.Request, lead models.CommercialLead) {
+	adminURL := fmt.Sprintf("/admin/leads#lead-%d", lead.ID)
+	if resolved, err := urls.Route(r, "admin.leads.index"); err == nil {
+		adminURL = fmt.Sprintf("%s#lead-%d", resolved, lead.ID)
+	}
+
+	if err := mail.To(mail.Address{Name: "Equipo comercial Nonify", Email: "hola@nonify.app"}).
+		Queue(r, mails.NewCommercialLead{
+			Lead:     lead,
+			AdminURL: adminURL,
+		}); err != nil {
+		slog.Error("no se pudo encolar la notificación interna del prospecto", "error", err, "lead_id", lead.ID)
+	}
+
+	if err := mail.To(mail.Address{Name: lead.ContactName, Email: lead.Email}).
+		Queue(r, mails.CommercialLeadReceived{
+			Name:      lead.ContactName,
+			TradeName: lead.TradeName,
+		}); err != nil {
+		slog.Error("no se pudo encolar la confirmación al prospecto", "error", err, "lead_id", lead.ID)
+	}
+}
+
+func optional(value, fallback string) *string {
+	if value == "" {
+		value = fallback
+	}
+	if value == "" {
+		return nil
+	}
+	return &value
+}
+
+// verifyTurnstile valida el token de Cloudflare Turnstile cuando el secreto
+// está configurado. Sin secreto, la protección queda deshabilitada.
+func verifyTurnstile(r *web.Request, token string) error {
+	secret := strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY"))
+	if secret == "" {
+		return nil
+	}
+	if strings.TrimSpace(token) == "" {
+		return errors.New("missing turnstile token")
+	}
+
+	client := http.Client{Timeout: 8 * time.Second}
+	response, err := client.PostForm("https://challenges.cloudflare.com/turnstile/v0/siteverify", url.Values{
+		"secret":   {secret},
+		"response": {token},
+		"remoteip": {r.IP()},
+	})
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+
+	var result struct {
+		Success bool `json:"success"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&result); err != nil {
+		return err
+	}
+	if !result.Success {
+		return errors.New("turnstile rejected the token")
+	}
+
+	return nil
 }

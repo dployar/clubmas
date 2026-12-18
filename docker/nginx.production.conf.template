@@ -17,7 +17,7 @@ map $host $nonify_public_site {
 
 map "$nonify_public_site:$uri" $nonify_public_block {
     default 0;
-    ~^1:/(?:$|(?:merchants|benefits)/[0-9]+$|(?:demo-request|request-demo|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|empresas|comercios|colaboradores|precios|preguntas-frecuentes|privacidad|terminos)$|recursos(?:/[a-z0-9-]+)?$|favicon\.(?:svg|ico)$|(?:build/assets|icons|images|fonts)/) 0;
+    ~^1:/(?:$|(?:merchants|benefits)/[0-9]+$|(?:demo-request|request-demo|robots\.txt|sitemap\.xml|llms\.txt|manifest\.webmanifest|empresas|comercios|colaboradores|precios|preguntas-frecuentes|privacidad|terminos|contacto)$|recursos(?:/[a-z0-9-]+)?$|favicon\.(?:svg|ico)$|(?:build/assets|icons|images|fonts)/) 0;
     ~^1: 1;
 }
 
