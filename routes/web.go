@@ -78,7 +78,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
 		Group(func(route *routing.Router) {
-			route.Get("/media/avatars/{kind}/{id}/{size}", authhandlers.AvatarMedia).Name("avatars.media")
+			route.Get("/media/avatars/{kind}/{id}/{size}", authhandlers.AvatarMedia).Name("avatars.media").
+				Middleware(middleware.ThrottlePerMinute(120).WithBucket("avatar-media"))
 		})
 
 	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).

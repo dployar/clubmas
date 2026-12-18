@@ -45,6 +45,9 @@ func TestPrivateAvatarMediaRequiresAuthorization(t *testing.T) {
 	if !strings.Contains(strings.ToLower(allowed.Header.Get("Cache-Control")), "private") {
 		t.Fatalf("el avatar privado no debe cachearse públicamente: %q", allowed.Header.Get("Cache-Control"))
 	}
+	if !strings.Contains(allowed.Header.Get("Vary"), "Cookie") {
+		t.Fatalf("la respuesta privada debe variar por Cookie: %q", allowed.Header.Get("Vary"))
+	}
 	if !bytes.HasPrefix([]byte(allowed.Body), []byte("\x89PNG\r\n\x1a\n")) {
 		t.Fatal("la respuesta debe ser la imagen PNG del almacén")
 	}

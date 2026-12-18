@@ -19,7 +19,7 @@ func TestAvatarPropsProvideFallbackWithoutImage(t *testing.T) {
 			props.Scope("avatar", func(avatar *webtest.JSON) {
 				avatar.
 					Equals("has_image", false).
-					Equals("public_id", "").
+					Missing("public_id").
 					Etc()
 			})
 			props.Etc()

@@ -25,7 +25,7 @@ type Organization struct {
 	Status                   string    `json:"status"`
 	ApproximateBeneficiaries *int      `json:"approximate_beneficiaries"`
 	EnrollmentToken          string    `json:"enrollment_token" db:",unique"`
-	AvatarPublicID           *string   `json:"avatar_public_id"`
+	AvatarPublicID           *string   `json:"-"`
 	CreatedAt                time.Time `json:"created_at"`
 	UpdatedAt                time.Time `json:"updated_at"`
 

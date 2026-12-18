@@ -125,14 +125,31 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 		return ErrOutsideEnvironment
 	}
 
-	_, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
-		PublicID:     publicID,
-		ResourceType: "image",
-		Type:         string(deliveryTypeForPublicID(publicID)),
-		Invalidate:   boolPtr(true),
-	})
-	if err != nil {
-		return err
+	for _, deliveryType := range deleteDeliveryTypes(publicID) {
+		result, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
+			PublicID:     publicID,
+			ResourceType: "image",
+			Type:         string(deliveryType),
+			Invalidate:   boolPtr(true),
+		})
+		if err != nil {
+			return err
+		}
+		if result == nil {
+			return ErrUploadFailed
+		}
+		if result.Error.Message != "" {
+			return errors.New(result.Error.Message)
+		}
+		if result.Result == "ok" {
+			return nil
+		}
+		if result.Result == "not found" {
+			// Compatibilidad con recursos previos a la entrega autenticada:
+			// si no existe como authenticated, probar upload público.
+			continue
+		}
+		return errors.New("respuesta de eliminación inesperada: " + result.Result)
 	}
 
 	return nil
@@ -150,11 +167,11 @@ func deliveryTypeFor(kind Kind) api.DeliveryType {
 	return api.Authenticated
 }
 
-func deliveryTypeForPublicID(publicID string) api.DeliveryType {
+func deleteDeliveryTypes(publicID string) []api.DeliveryType {
 	if strings.Contains(publicID, "/users/avatars/") || strings.Contains(publicID, "/organizations/avatars/") {
-		return api.Authenticated
+		return []api.DeliveryType{api.Authenticated, api.Upload}
 	}
-	return api.Upload
+	return []api.DeliveryType{api.Upload}
 }
 
 // randomPublicID genera un identificador opaco criptográficamente aleatorio.

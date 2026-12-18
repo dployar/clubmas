@@ -71,7 +71,6 @@ func kindFolder(kind Kind) string {
 
 // Avatar es el value object que se envía al frontend.
 type Avatar struct {
-	PublicID string          `json:"public_id"`
 	URLs     map[Size]string `json:"urls"`
 	Initials string          `json:"initials"`
 	HasImage bool            `json:"has_image"`

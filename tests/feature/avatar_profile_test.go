@@ -95,9 +95,10 @@ func TestProfileSharesAvatarProps(t *testing.T) {
 			props.Scope("avatar", func(avatar *webtest.JSON) {
 				avatar.
 					Equals("has_image", true).
-					Equals("public_id", publicID).
+					Missing("public_id").
 					Etc()
 			})
+			props.Missing("auth.user.avatar_public_id")
 			props.Etc()
 		})
 }

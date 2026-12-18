@@ -116,7 +116,6 @@ func (s *Service) belongsToEnvironment(publicID string) bool {
 // pública compatible.
 func (s *Service) Build(target Target, publicID string) Avatar {
 	avatar := Avatar{
-		PublicID: publicID,
 		URLs:     map[Size]string{},
 		Initials: Initials(target.Name),
 		HasImage: publicID != "",
@@ -221,6 +220,7 @@ func fetchMedia(ctx context.Context, origin string) ([]byte, string, int, error)
 	if err != nil {
 		return nil, "", 0, err
 	}
+	request.Header.Set("Accept", "image/png,image/jpeg,image/webp;q=0.9,*/*;q=0.1")
 	response, err := mediaHTTPClient.Do(request)
 	if err != nil {
 		return nil, "", 0, err
@@ -238,9 +238,11 @@ func fetchMedia(ctx context.Context, origin string) ([]byte, string, int, error)
 	if len(data) == 0 || len(data) > maxMediaBytes {
 		return nil, "", http.StatusBadGateway, ErrMediaUnavailable
 	}
-	contentType := strings.TrimSpace(strings.Split(response.Header.Get("Content-Type"), ";")[0])
-	if !strings.HasPrefix(contentType, "image/") {
-		contentType = detectImageType(data)
+	contentType := detectImageType(data)
+	switch contentType {
+	case "image/jpeg", "image/png", "image/webp":
+	default:
+		return nil, "", http.StatusBadGateway, ErrMediaUnavailable
 	}
 	return data, contentType, response.StatusCode, nil
 }
