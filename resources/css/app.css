@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@nuxt/ui';
 
 /* Tipografías oficiales alojadas localmente (subset latin, SIL OFL 1.1). */
 @font-face {
@@ -63,7 +64,7 @@
     --font-display:
         'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-    /* Superficies y textos */
+    /* Superficies y textos (sistema de diseño Nonify) */
     --color-background: #f8f7ff;
     --color-surface: #ffffff;
     --color-surface-elevated: #f3f0ff;
@@ -110,6 +111,38 @@
     --radius-card: 16px;
     --shadow-soft:
         0 1px 3px 0 rgb(57 37 92 / 0.08), 0 1px 2px -1px rgb(57 37 92 / 0.06);
+}
+
+@theme static {
+    /* Paleta primaria Nonify (violeta #7047C7) */
+    --color-nonify-50: #f5f2fc;
+    --color-nonify-100: #ede8f9;
+    --color-nonify-200: #dcd2f4;
+    --color-nonify-300: #c3b2eb;
+    --color-nonify-400: #a78bfa;
+    --color-nonify-500: #7047c7;
+    --color-nonify-600: #6238b5;
+    --color-nonify-700: #52309a;
+    --color-nonify-800: #442a7e;
+    --color-nonify-900: #392563;
+    --color-nonify-950: #24173f;
+}
+
+:root {
+    --ui-primary: #7047c7;
+    --ui-bg: #ffffff;
+    --ui-bg-muted: #f8f7ff;
+    --ui-bg-elevated: #ffffff;
+    --ui-bg-accented: #f3f0ff;
+    --ui-border: #e4def2;
+    --ui-border-muted: #e4def2;
+    --ui-border-accented: #cfc7e0;
+    --ui-text: #39255c;
+    --ui-text-toned: #4a4260;
+    --ui-text-muted: #716581;
+    --ui-text-dimmed: #8a829b;
+    --ui-text-highlighted: #39255c;
+    --ui-radius: 0.75rem;
 }
 
 @layer base {

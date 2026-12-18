@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
+import { formatGuaranies } from '../../lib/format'
 
 interface PlatformMetrics {
     affiliated_organizations: number
@@ -75,10 +76,8 @@ defineOptions({ layout: PortalLayout })
             <span
                 class="cm-stat-value"
                 style="color: var(--color-primary); font-size: 28px"
-                >Gs.
-                {{
-                    metrics.monthly_recurring_revenue.toLocaleString('es-PY')
-                }}</span
+            >
+                {{ formatGuaranies(metrics.monthly_recurring_revenue) }}</span
             >
         </article>
         <article class="cm-stat">

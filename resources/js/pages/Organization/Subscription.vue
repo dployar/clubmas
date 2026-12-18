@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
 import { Link } from '@inertiajs/vue3'
+import { formatDate, formatGuaranies } from '../../lib/format'
+import { statusLabel } from '../../lib/labels'
 
 interface Subscription {
     id: number
@@ -90,7 +92,7 @@ const paymentLabels: Record<string, string> = {
 }
 
 function formatGs(amount: number): string {
-    return `Gs. ${amount.toLocaleString('es-PY')}`
+    return formatGuaranies(amount)
 }
 
 function paid(record: BillingRecord): number {
@@ -146,7 +148,7 @@ defineOptions({ layout: PortalLayout })
                         class="mt-1 font-semibold"
                         :class="enabled ? 'text-primary' : 'text-danger'"
                     >
-                        {{ statusLabels[status] || status }}
+                        {{ statusLabel(status) }}
                     </p>
                 </div>
                 <div>
@@ -201,13 +203,9 @@ defineOptions({ layout: PortalLayout })
                     </p>
                     <p class="mt-1 font-semibold">
                         {{
-                            protectedUntil || subscription.protected_until
-                                ? new Date(
-                                      protectedUntil ||
-                                          subscription.protected_until ||
-                                          '',
-                                  ).toLocaleDateString('es-PY')
-                                : '—'
+                            formatDate(
+                                protectedUntil || subscription.protected_until,
+                            )
                         }}
                     </p>
                 </div>
@@ -218,9 +216,9 @@ defineOptions({ layout: PortalLayout })
                     <p class="mt-1 font-semibold">
                         {{
                             subscription.commercial_acceptance_at
-                                ? new Date(
+                                ? formatDate(
                                       subscription.commercial_acceptance_at,
-                                  ).toLocaleDateString('es-PY')
+                                  )
                                 : 'Pendiente'
                         }}
                     </p>
@@ -235,13 +233,7 @@ defineOptions({ layout: PortalLayout })
                 <div>
                     <p class="text-sm text-muted-foreground">Prueba hasta</p>
                     <p class="mt-1 font-semibold">
-                        {{
-                            subscription.trial_ends_at
-                                ? new Date(
-                                      subscription.trial_ends_at,
-                                  ).toLocaleDateString('es-PY')
-                                : '—'
-                        }}
+                        {{ formatDate(subscription.trial_ends_at) }}
                     </p>
                 </div>
                 <div>
@@ -249,13 +241,7 @@ defineOptions({ layout: PortalLayout })
                         Primer período pago
                     </p>
                     <p class="mt-1 font-semibold">
-                        {{
-                            subscription.billing_starts_on
-                                ? new Date(
-                                      subscription.billing_starts_on,
-                                  ).toLocaleDateString('es-PY')
-                                : '—'
-                        }}
+                        {{ formatDate(subscription.billing_starts_on) }}
                     </p>
                 </div>
                 <div>
@@ -293,7 +279,7 @@ defineOptions({ layout: PortalLayout })
                     </thead>
                     <tbody class="divide-y divide-border">
                         <tr v-for="record in records" :key="record.id">
-                            <td class="px-3 py-2">#{{ record.id }}</td>
+                            <td class="px-3 py-2">Período facturado</td>
                             <td class="px-3 py-2">
                                 <ul
                                     class="space-y-1 text-xs text-muted-foreground"
@@ -373,20 +359,14 @@ defineOptions({ layout: PortalLayout })
                     <tbody class="divide-y divide-border">
                         <tr v-for="item in periods.data" :key="item.id">
                             <td class="px-3 py-2">
-                                {{
-                                    new Date(item.starts_on).toLocaleDateString(
-                                        'es-PY',
-                                    )
-                                }}
+                                {{ formatDate(item.starts_on) }}
                             </td>
                             <td class="px-3 py-2">
-                                {{
-                                    new Date(item.ends_on).toLocaleDateString(
-                                        'es-PY',
-                                    )
-                                }}
+                                {{ formatDate(item.ends_on) }}
                             </td>
-                            <td class="px-3 py-2">{{ item.status }}</td>
+                            <td class="px-3 py-2">
+                                {{ statusLabel(item.status) }}
+                            </td>
                         </tr>
                         <tr v-if="periods.data.length === 0">
                             <td

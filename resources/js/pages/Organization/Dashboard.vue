@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
+import { formatDate, formatGuaranies } from '../../lib/format'
 import { Link } from '@inertiajs/vue3'
 import LogoutButton from '../../components/LogoutButton.vue'
 import Avatar from '../../components/Avatar.vue'
@@ -128,7 +129,7 @@ defineOptions({ layout: PortalLayout })
                         Ahorro total verificable
                     </p>
                     <p class="mt-2 text-3xl font-bold text-primary">
-                        Gs. {{ savings.toLocaleString('es-PY') }}
+                        {{ formatGuaranies(savings) }}
                     </p>
                 </article>
                 <article class="rounded-lg bg-surface p-5 shadow">
@@ -144,11 +145,7 @@ defineOptions({ layout: PortalLayout })
                         Próxima facturación
                     </p>
                     <p class="mt-2 text-xl font-bold text-foreground">
-                        {{
-                            new Date(nextBillingDate).toLocaleDateString(
-                                'es-PY',
-                            )
-                        }}
+                        {{ formatDate(nextBillingDate) }}
                     </p>
                 </article>
             </section>

@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import {
+    formatDate as formatCalendarDate,
+    formatGuaranies,
+} from '../../../lib/format'
+import { programKindLabel } from '../../../lib/labels'
 
 interface Plan {
     id: number
@@ -29,11 +34,11 @@ interface Paginator {
 defineProps<{ plans: Paginator }>()
 
 function formatGs(amount: number): string {
-    return `Gs. ${amount.toLocaleString('es-PY')}`
+    return formatGuaranies(amount)
 }
 
-function formatDate(value: string | null): string {
-    return value ? new Date(value).toLocaleDateString('es-PY') : '—'
+function formatPlanDate(value: string | null): string {
+    return formatCalendarDate(value)
 }
 
 defineOptions({ layout: PortalLayout })
@@ -58,7 +63,7 @@ defineOptions({ layout: PortalLayout })
         <table class="cm-table">
             <thead>
                 <tr>
-                    <th>Versión</th>
+                    <th>Estado</th>
                     <th>Alcance</th>
                     <th>Programa</th>
                     <th>Mínimo</th>
@@ -73,18 +78,26 @@ defineOptions({ layout: PortalLayout })
             </thead>
             <tbody>
                 <tr v-for="plan in plans.data" :key="plan.id">
-                    <td>#{{ plan.id }}</td>
-                    <td>{{ plan.organization_id ?? 'General' }}</td>
-                    <td>{{ plan.benefit_program_kind ?? 'Todos' }}</td>
+                    <td>{{ plan.ends_at ? 'Histórica' : 'Vigente' }}</td>
+                    <td>
+                        {{
+                            plan.organization_id
+                                ? 'Institución específica'
+                                : 'General'
+                        }}
+                    </td>
+                    <td>{{ programKindLabel(plan.benefit_program_kind) }}</td>
                     <td>{{ formatGs(plan.minimum_fee) }}</td>
                     <td>{{ plan.included_members }}</td>
                     <td>{{ formatGs(plan.price_per_member) }}</td>
                     <td>{{ plan.annual_discount_percent }}%</td>
                     <td>{{ plan.protection_months }} meses</td>
-                    <td>{{ formatDate(plan.starts_at) }}</td>
+                    <td>{{ formatPlanDate(plan.starts_at) }}</td>
                     <td>
                         {{
-                            plan.ends_at ? formatDate(plan.ends_at) : 'Vigente'
+                            plan.ends_at
+                                ? formatPlanDate(plan.ends_at)
+                                : 'Sin fecha de fin'
                         }}
                     </td>
                     <td>{{ plan.notes ?? '—' }}</td>

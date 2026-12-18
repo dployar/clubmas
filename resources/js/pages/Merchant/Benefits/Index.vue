@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { statusLabel } from '../../../lib/labels'
 import { Link, router } from '@inertiajs/vue3'
 import type { Merchant } from '../../types/catalog'
+import { formatDate } from '../../../lib/format'
 
 interface Benefit {
     id: number
@@ -112,8 +114,8 @@ defineOptions({ layout: PortalLayout })
                                 }}
                             </td>
                             <td class="px-4 py-3 text-muted-foreground">
-                                {{ benefit.starts_at.slice(0, 10) }} al
-                                {{ benefit.ends_at.slice(0, 10) }}
+                                {{ formatDate(benefit.starts_at) }} al
+                                {{ formatDate(benefit.ends_at) }}
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <Link

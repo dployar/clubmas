@@ -11,7 +11,8 @@
         "forceConsistentCasingInFileNames": true,
         "types": [
             "vite/client",
-            "node"
+            "node",
+            "bun"
         ],
         "paths": {
             "@/*": [
@@ -25,6 +26,7 @@
         "resources/js/**/*.vue",
         "vite.config.ts",
         "playwright.config.ts",
-        "tests/e2e/**/*.ts"
+        "tests/e2e/**/*.ts",
+        "tests/frontend/**/*.ts"
     ]
 }

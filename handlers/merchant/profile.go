@@ -1,7 +1,6 @@
 package merchant
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"go.laravel.com/auth"
@@ -16,6 +15,7 @@ import (
 	"app/policies"
 	"app/services"
 	"app/services/avatars"
+	"app/services/businesshours"
 	"app/services/merchants"
 	"app/services/tenancy"
 )
@@ -154,7 +154,7 @@ func BranchesStore(r *web.Request) *web.Response {
 
 	schedule, err := scheduleJSON(form.WeeklySchedule)
 	if err != nil {
-		return web.Invalid("weekly_schedule", "El horario debe ser un objeto JSON válido.")
+		return web.Invalid("weekly_schedule", err.Error())
 	}
 
 	branch := models.MerchantBranch{
@@ -191,7 +191,7 @@ func BranchesUpdate(r *web.Request) *web.Response {
 
 	schedule, err := scheduleJSON(form.WeeklySchedule)
 	if err != nil {
-		return web.Invalid("weekly_schedule", "El horario debe ser un objeto JSON válido.")
+		return web.Invalid("weekly_schedule", err.Error())
 	}
 
 	if err := model.Update(r, &branch, db.Values{
@@ -321,16 +321,7 @@ func branchOfMerchant(r *web.Request, merchant *models.Merchant) (models.Merchan
 }
 
 func scheduleJSON(raw string) (models.JSON, error) {
-	if raw == "" {
-		return models.JSON{}, nil
-	}
-
-	schedule := models.JSON{}
-	if err := json.Unmarshal([]byte(raw), &schedule); err != nil {
-		return nil, err
-	}
-
-	return schedule, nil
+	return businesshours.Parse(raw)
 }
 
 func optional(value string) *string {

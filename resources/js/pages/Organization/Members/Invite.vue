@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { formatDate } from '../../../lib/format'
 import { useForm } from '@inertiajs/vue3'
 
 interface BenefitProgram {
@@ -132,11 +133,7 @@ defineOptions({ layout: PortalLayout })
                         >
                             <td class="px-4 py-3">{{ invitation.email }}</td>
                             <td class="px-4 py-3 text-muted-foreground">
-                                {{
-                                    new Date(
-                                        invitation.expires_at,
-                                    ).toLocaleDateString('es-PY')
-                                }}
+                                {{ formatDate(invitation.expires_at) }}
                             </td>
                             <td class="px-4 py-3">
                                 <span

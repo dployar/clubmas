@@ -1,4 +1,6 @@
 import '../css/app.css'
+import UApp from '@nuxt/ui/components/App.vue'
+import ui from '@nuxt/ui/vue-plugin'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { createApp, h, type DefineComponent } from 'vue'
 import FlashHost from './components/FlashHost.vue'
@@ -20,9 +22,14 @@ void createInertiaApp({
     },
     setup({ el, App, props, plugin }) {
         createApp({
-            render: () => h(FlashHost, null, { default: () => h(App, props) }),
+            render: () =>
+                h(UApp, null, {
+                    default: () =>
+                        h(FlashHost, null, { default: () => h(App, props) }),
+                }),
         })
             .use(plugin)
+            .use(ui)
             .mount(el)
     },
 })

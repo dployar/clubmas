@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
+import { formatGuaranies } from '../../lib/format'
 import { Link } from '@inertiajs/vue3'
 import type { Merchant } from '../../types/catalog'
 import LogoutButton from '../../components/LogoutButton.vue'
@@ -82,7 +83,7 @@ defineOptions({ layout: PortalLayout })
                             <td class="py-2">{{ month.month }}</td>
                             <td class="py-2">{{ month.coupons }}</td>
                             <td class="py-2">
-                                Gs. {{ month.savings.toLocaleString('es-PY') }}
+                                {{ formatGuaranies(month.savings) }}
                             </td>
                         </tr>
                         <tr v-if="stats.monthly.length === 0">

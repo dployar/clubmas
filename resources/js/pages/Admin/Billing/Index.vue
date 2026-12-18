@@ -2,6 +2,8 @@
 import { router } from '@inertiajs/vue3'
 import { reactive } from 'vue'
 import PortalLayout from '../../../layouts/PortalLayout.vue'
+import { formatDate, formatGuaranies } from '../../../lib/format'
+import { paymentMethodLabel } from '../../../lib/labels'
 
 interface Payment {
     id: number
@@ -91,7 +93,7 @@ function confirmRecord(recordID: number): void {
 }
 
 function formatGs(amount: number): string {
-    return `Gs. ${amount.toLocaleString('es-PY')}`
+    return formatGuaranies(amount)
 }
 
 defineOptions({ layout: PortalLayout })
@@ -134,8 +136,8 @@ defineOptions({ layout: PortalLayout })
                 </h2>
                 <div class="cm-muted">
                     Período
-                    {{ record.billing_period?.starts_on?.slice(0, 10) }} al
-                    {{ record.billing_period?.ends_on?.slice(0, 10) }}
+                    {{ formatDate(record.billing_period?.starts_on) }} al
+                    {{ formatDate(record.billing_period?.ends_on) }}
                 </div>
             </div>
             <div style="text-align: right">
@@ -210,8 +212,9 @@ defineOptions({ layout: PortalLayout })
                 "
             >
                 <li v-for="payment in record.payments" :key="payment.id">
-                    {{ payment.paid_on.slice(0, 10) }} ·
-                    {{ formatGs(payment.amount) }} · {{ payment.method }}
+                    {{ formatDate(payment.paid_on) }} ·
+                    {{ formatGs(payment.amount) }} ·
+                    {{ paymentMethodLabel(payment.method) }}
                     <span v-if="payment.reference">
                         · {{ payment.reference }}</span
                     >

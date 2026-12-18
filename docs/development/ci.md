@@ -17,10 +17,11 @@ y `timeout-minutes` por job. No se usa `pull_request_target`.
 
 ```text
 ci.yml
-├── backend ────────────── PostgreSQL 18 · gofmt · go mod verify · go vet · go test -p 1
-├── frontend ───────────── Bun · bun install --frozen-lockfile · types:check · check · build
-└── e2e ────────────────── PostgreSQL 18 · build · migrate · Chromium + WebKit · Playwright
-                          └── artifact: test-results/ (7 días)
+├── backend ────────────── PostgreSQL 18 · gofmt · go mod verify · go vet · staticcheck · go test -race -p 1
+├── frontend ───────────── Bun · bun install --frozen-lockfile · types:check · check · test:frontend · build
+├── validation ─────────── PostgreSQL 18 · Compose config · migraciones idempotentes · build Docker local
+└── e2e ────────────────── PostgreSQL 18 · AVATARS_DRIVER=memory · build · migrate · seed demo
+                          Chromium + WebKit · Playwright · artifact: test-results/ (7 días)
 
 security.yml
 ├── go-vulnerabilities ─── go mod verify · govulncheck
@@ -33,7 +34,7 @@ lighthouse.yml (manual)
                             └── artifact: lighthouse/ (7 días)
 ```
 
-Los tres jobs de `ci.yml` son independientes y corren en paralelo. Los de `security.yml` también.
+Los cuatro jobs de `ci.yml` son independientes y corren en paralelo. Los de `security.yml` también.
 
 ## 3. Versiones de herramientas
 
@@ -76,14 +77,19 @@ No se usan credenciales de producción, Cloudinary, Neon, DigitalOcean, Cloudfla
 
 ## 6. Estrategia de pruebas
 
-- **Backend**: `gofmt`, `go mod verify`, `go vet`, `go test -p 1 -count=1 ./...` sobre PostgreSQL
-  desechable. Cubre autenticación, autorización, tenancy, beneficios, cupones, canjes, facturación,
-  leads, SEO/GEO y regresiones.
-- **Frontend**: `bun install --frozen-lockfile`, `types:check`, `check` (Prettier + lint + tipos) y
-  `build`.
-- **E2E**: Chromium en 10 viewports y WebKit en 390 px (solo CI). Incluye responsive, axe WCAG 2.2 AA,
-  formularios, calculadora de precios, navegación, consentimiento, caché, 3G y SEO.
-- **Migraciones**: `go run . migrate --force` sobre base desechable antes de E2E.
+- **Backend**: `gofmt`, `go mod verify`, `go vet`, `staticcheck` y `go test -race -p 1 -count=1 ./...`
+  sobre PostgreSQL 18 desechable. Cubre autenticación, autorización, tenancy, beneficios, cupones,
+  canjes, facturación, leads, SEO/GEO y regresiones.
+- **Frontend**: `bun install --frozen-lockfile`, `types:check`, `check` (Prettier + lint + tipos),
+  `test:frontend` (pruebas unitarias de utilidades y horarios con `bun test`) y `build`.
+- **Validación**: `docker compose -f compose.production.yml config --quiet`, doble ejecución de
+  `go run . migrate --force` sobre PostgreSQL 18 desechable y `docker build` local de la imagen de
+  producción sin publicación en registro.
+- **E2E**: Chromium en 10 viewports y WebKit en 390 px (solo CI), con `AVATARS_DRIVER=memory` y
+  datos ficticios del seed demo. Incluye responsive, axe WCAG 2.2 AA, formularios, calculadora de
+  precios, navegación, consentimiento, caché, 3G, SEO y CRUD de avatar.
+- **Migraciones**: `go run . migrate --force` dos veces sobre base PostgreSQL 18 desechable para
+  verificar aplicación e idempotencia.
 - **Seguridad**: `govulncheck`, `bun audit` y escaneo básico de secretos.
 - **Rendimiento**: Lighthouse manual, 3 ejecuciones por ruta, mediana.
 

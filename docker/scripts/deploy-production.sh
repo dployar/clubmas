@@ -1,0 +1,142 @@
+#!/bin/sh
+# Despliegue operado manualmente en el VPS, desde la raíz del repositorio y por VPN.
+# No construye imágenes: descarga un digest inmutable desde GHCR y actualiza el
+# servicio usando Compose. Las migraciones usan la conexión directa a Neon.
+set -eu
+umask 077
+
+usage() {
+    echo 'Uso: sh docker/scripts/deploy-production.sh MANIFEST [--backup ARCHIVE]' >&2
+    exit 64
+}
+
+[ "$#" -ge 1 ] || usage
+manifest=$1
+shift
+backup_archive=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --backup)
+            [ "$#" -ge 2 ] || usage
+            backup_archive=$2
+            shift 2
+            ;;
+        *)
+            usage
+            ;;
+    esac
+done
+
+[ -f "$manifest" ] || { echo "No existe el manifiesto: $manifest" >&2; exit 66; }
+: "${NONIFY_COMPOSE_ENV:?exportá NONIFY_COMPOSE_ENV con el archivo compose.env}"
+: "${NONIFY_COMPOSE_PROJECT:?exportá NONIFY_COMPOSE_PROJECT}"
+[ -f "$NONIFY_COMPOSE_ENV" ] || { echo "No existe $NONIFY_COMPOSE_ENV" >&2; exit 66; }
+
+manifest_value() {
+    sed -n "s/^$1=//p" "$manifest" | head -n 1
+}
+
+image=$(manifest_value image)
+ref=$(manifest_value ref)
+digest=$(manifest_value digest)
+version=$(manifest_value version)
+commit=$(manifest_value commit)
+
+[ "$image" = "ghcr.io/dployar/clubmas" ] || { echo 'Imagen no autorizada.' >&2; exit 65; }
+case "$ref" in
+    ghcr.io/dployar/clubmas@sha256:*) ;;
+    *) echo 'El manifiesto debe fijar la imagen por digest inmutable.' >&2; exit 65 ;;
+esac
+case "$ref" in
+    *:latest|*:latest@*) echo 'latest está prohibido como referencia de despliegue.' >&2; exit 65 ;;
+esac
+printf '%s' "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$' || { echo 'Digest inválido.' >&2; exit 65; }
+[ "$ref" = "$image@$digest" ] || { echo 'La referencia y el digest no coinciden.' >&2; exit 65; }
+
+compose() {
+    docker compose --env-file "$NONIFY_COMPOSE_ENV" -p "$NONIFY_COMPOSE_PROJECT" -f compose.production.yml "$@"
+}
+
+compose_ref() {
+    image_ref=$1
+    shift
+    NONIFY_IMAGE="$image_ref" docker compose --env-file "$NONIFY_COMPOSE_ENV" -p "$NONIFY_COMPOSE_PROJECT" -f compose.production.yml "$@"
+}
+
+compose config --quiet || { echo 'La configuración actual de Compose no es válida.' >&2; exit 78; }
+compose_ref "$ref" config --quiet || { echo 'La configuración con la nueva imagen no es válida.' >&2; exit 78; }
+
+if [ -n "${GHCR_READ_TOKEN:-}" ]; then
+    : "${GHCR_USERNAME:?definí GHCR_USERNAME junto a GHCR_READ_TOKEN}"
+    printf '%s' "$GHCR_READ_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin >/dev/null
+fi
+
+docker pull "$ref"
+if ! docker image inspect --format '{{json .RepoDigests}}' "$ref" | grep -q "@$digest"; then
+    echo 'La imagen descargada no coincide con el digest aprobado.' >&2
+    exit 1
+fi
+
+if [ -n "$backup_archive" ]; then
+    : "${NONIFY_MIGRATION_ENV_FILE:?definí NONIFY_MIGRATION_ENV_FILE para respaldar antes de migrar}"
+    [ -f "$NONIFY_MIGRATION_ENV_FILE" ] || { echo "No existe $NONIFY_MIGRATION_ENV_FILE" >&2; exit 66; }
+    direct_url=$(sed -n 's/^NONIFY_DIRECT_DATABASE_URL=//p' "$NONIFY_MIGRATION_ENV_FILE" | head -n 1)
+    direct_url=${direct_url#\"}
+    direct_url=${direct_url%\"}
+    direct_url=${direct_url#\'}
+    direct_url=${direct_url%\'}
+    [ -n "$direct_url" ] || { echo 'Falta NONIFY_DIRECT_DATABASE_URL en el entorno de migración.' >&2; exit 65; }
+    NONIFY_DIRECT_DATABASE_URL="$direct_url" sh docker/scripts/postgres.sh backup "$backup_archive"
+fi
+
+previous_config="${NONIFY_COMPOSE_ENV}.previous"
+cp -p "$NONIFY_COMPOSE_ENV" "$previous_config"
+previous_ref=$(sed -n 's/^NONIFY_IMAGE=//p' "$previous_config" | head -n 1)
+
+update_compose_env() {
+    new_ref=$1
+    temporary=$(mktemp "${NONIFY_COMPOSE_ENV}.XXXXXX")
+    awk -v ref="$new_ref" '
+        BEGIN { updated = 0 }
+        /^NONIFY_IMAGE=/ { print "NONIFY_IMAGE=" ref; updated = 1; next }
+        { print }
+        END { if (!updated) print "NONIFY_IMAGE=" ref }
+    ' "$NONIFY_COMPOSE_ENV" > "$temporary"
+    chmod 600 "$temporary"
+    mv "$temporary" "$NONIFY_COMPOSE_ENV"
+}
+
+rollback_deploy() {
+    echo 'Despliegue fallido; restaurando la configuración anterior...' >&2
+    cp -p "$previous_config" "$NONIFY_COMPOSE_ENV"
+    if [ -n "$previous_ref" ]; then
+        if ! compose_ref "$previous_ref" up -d --wait app worker scheduler nginx >/dev/null 2>&1; then
+            echo 'Atención: no se pudo volver a levantar la versión anterior automáticamente.' >&2
+        fi
+    fi
+    exit 1
+}
+
+update_compose_env "$ref"
+
+if ! compose_ref "$ref" run --rm --no-deps app migrate --force; then
+    rollback_deploy
+fi
+
+if ! compose_ref "$ref" up -d --wait app worker scheduler nginx; then
+    rollback_deploy
+fi
+
+if ! compose_ref "$ref" exec -T app wget -q -O /dev/null http://127.0.0.1:8000/up; then
+    rollback_deploy
+fi
+
+host=$(sed -n 's/^NONIFY_HOST=//p' "$NONIFY_COMPOSE_ENV" | head -n 1)
+if [ -n "$host" ] && command -v curl >/dev/null 2>&1; then
+    if ! curl -fsS --max-time 15 "https://${host}/up" >/dev/null; then
+        rollback_deploy
+    fi
+fi
+
+compose_ref "$ref" ps
+echo "Despliegue OK: ${version:-sin-versión} commit=${commit:-desconocido} digest=${digest}"

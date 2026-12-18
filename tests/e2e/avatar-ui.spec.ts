@@ -71,6 +71,7 @@ test('AvatarField permite subir, reemplazar, confirmar eliminación y operar con
     const section = page.locator('section', { hasText: scenario.label }).first();
     await expect(section).toBeVisible();
 
+    const fileInput = section.locator('input[type="file"]');
     const remove = section.getByRole('button', { name: 'Quitar imagen' });
     if (await remove.isVisible()) {
         await remove.focus();
@@ -81,18 +82,25 @@ test('AvatarField permite subir, reemplazar, confirmar eliminación y operar con
         await expect(confirmExisting).toBeFocused();
         await page.keyboard.press('Enter');
         await expect(remove).toBeHidden({ timeout: 15_000 });
+        await expect(fileInput).toBeEnabled();
     }
 
-    const fileInput = section.locator('input[type="file"]');
     await expect(fileInput).toHaveAttribute('accept', 'image/jpeg,image/png,image/webp');
+    await expect(fileInput).toBeEnabled();
     await fileInput.focus();
     await expect(fileInput).toBeFocused();
+    const firstResponse = page.waitForResponse(
+        (response) => response.url().includes(scenario.uploadPath) && response.request().method() === 'POST',
+        { timeout: 30_000 },
+    );
     await fileInput.setInputFiles({
         name: 'sintetica.png',
         mimeType: 'image/png',
         buffer: await syntheticPng(page),
     });
-
+    await firstResponse;
+    await expect(section.getByRole('status')).toHaveText('Imagen actualizada.', { timeout: 15_000 });
+    await expect(fileInput).toBeEnabled();
     await expect(section.getByRole('button', { name: 'Quitar imagen' })).toBeVisible({ timeout: 15_000 });
     await expect(section.getByText('JPEG, PNG o WebP de hasta 2 MB')).toBeVisible();
 
@@ -107,9 +115,12 @@ test('AvatarField permite subir, reemplazar, confirmar eliminación y operar con
         buffer: await syntheticPng(page),
     });
     await replaceResponse;
+    await expect(section.getByRole('status')).toHaveText('Imagen actualizada.', { timeout: 15_000 });
+    await expect(fileInput).toBeEnabled();
 
     // Eliminación con confirmación usando teclado.
     const removeButton = section.getByRole('button', { name: 'Quitar imagen' });
+    await expect(removeButton).toBeEnabled();
     await removeButton.focus();
     await expect(removeButton).toBeFocused();
     await page.keyboard.press('Enter');
