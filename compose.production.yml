@@ -25,6 +25,8 @@ x-runtime: &runtime
     # La URL directa/administrativa vive solo en el archivo de operador del
     # host. Las migraciones la pasan explícitamente como DATABASE_URL.
     DATABASE_DIRECT_URL: ""
+    NONIFY_DIRECT_DATABASE_URL: ""
+    NONIFY_RESTORE_DATABASE_URL: ""
     GOMEMLIMIT: 112MiB
   restart: unless-stopped
   security_opt: [no-new-privileges:true]

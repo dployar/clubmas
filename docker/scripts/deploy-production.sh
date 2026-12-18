@@ -79,14 +79,25 @@ fi
 
 : "${NONIFY_MIGRATION_ENV_FILE:?definí NONIFY_MIGRATION_ENV_FILE para migrar y respaldar}"
 [ -f "$NONIFY_MIGRATION_ENV_FILE" ] || { echo "No existe $NONIFY_MIGRATION_ENV_FILE" >&2; exit 66; }
-direct_url=$(sed -n 's/^DATABASE_DIRECT_URL=//p' "$NONIFY_MIGRATION_ENV_FILE" | head -n 1)
+
+env_file_value() {
+    sed -n "s/^[[:space:]]*\(export[[:space:]][[:space:]]*\)\{0,1\}$1=//p" "$NONIFY_MIGRATION_ENV_FILE" |
+        head -n 1 | tr -d '\r' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'
+}
+
+strip_quotes() {
+    value=$1
+    value=${value#\"}
+    value=${value%\"}
+    value=${value#\'}
+    value=${value%\'}
+    printf '%s' "$value"
+}
+
+direct_url=$(strip_quotes "$(env_file_value DATABASE_DIRECT_URL)")
 if [ -z "$direct_url" ]; then
-    direct_url=$(sed -n 's/^NONIFY_DIRECT_DATABASE_URL=//p' "$NONIFY_MIGRATION_ENV_FILE" | head -n 1)
+    direct_url=$(strip_quotes "$(env_file_value NONIFY_DIRECT_DATABASE_URL)")
 fi
-direct_url=${direct_url#\"}
-direct_url=${direct_url%\"}
-direct_url=${direct_url#\'}
-direct_url=${direct_url%\'}
 [ -n "$direct_url" ] || { echo 'Falta DATABASE_DIRECT_URL (o NONIFY_DIRECT_DATABASE_URL) en el entorno de migración.' >&2; exit 65; }
 case "$direct_url" in
     postgres://*|postgresql://*) ;;
@@ -133,7 +144,10 @@ rollback_deploy() {
 
 update_compose_env "$ref"
 
-if ! compose_ref "$ref" run --rm --no-deps -e DATABASE_URL="$direct_url" app migrate --force; then
+if ! (
+    export DATABASE_URL="$direct_url"
+    compose_ref "$ref" run --rm --no-deps -e DATABASE_URL app migrate --force
+); then
     rollback_deploy
 fi
 

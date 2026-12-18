@@ -31,14 +31,29 @@ esac
 
 client_image="${NONIFY_PG_CLIENT_IMAGE:-postgres:18-alpine}"
 
+database_name_from_url() {
+    rest=${1#*://}
+    case "$rest" in
+        */*) path=${rest#*/} ;;
+        *) return 1 ;;
+    esac
+    path=${path%%\?*}
+    path=${path%%/*}
+    [ -n "$path" ] || return 1
+    printf '%s' "$path"
+}
+
 case "${1:-}" in
     backup)
         [ "$#" -eq 2 ] || exit 64
         destination=$2
         temporary="${destination}.partial.$$"
         trap 'rm -f "$temporary"' EXIT HUP INT TERM
-        docker run --rm -e DATABASE_DIRECT_URL="$direct_url" "$client_image" sh -ec \
-            'exec pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_DIRECT_URL"' > "$temporary"
+        (
+            export DATABASE_DIRECT_URL="$direct_url"
+            docker run --rm -e DATABASE_DIRECT_URL "$client_image" sh -ec \
+                'exec pg_dump --format=custom --no-owner --no-privileges --dbname="$DATABASE_DIRECT_URL"'
+        ) > "$temporary"
         test -s "$temporary"
         chmod 600 "$temporary"
         ln -- "$temporary" "$destination"
@@ -64,19 +79,26 @@ case "${1:-}" in
                         echo 'La restauración debe usar una conexión directa de Neon (sin -pooler).' >&2
                         exit 64
                         ;;
-                    *"/restore_"*) ;;
+                esac
+                restore_db=$(database_name_from_url "$restore_url" || true)
+                case "$restore_db" in
+                    restore_*) ;;
                     *)
                         echo 'Usá una base nueva llamada restore_* como destino de restauración.' >&2
                         exit 64
                         ;;
                 esac
-                if [ "$restore_url" = "$direct_url" ]; then
+                direct_db=$(database_name_from_url "$direct_url" || true)
+                if [ "$restore_url" = "$direct_url" ] || { [ -n "$direct_db" ] && [ "$restore_db" = "$direct_db" ]; }; then
                     echo 'El destino de restauración no puede ser la base de producción.' >&2
                     exit 64
                 fi
                 docker run --rm -i "$client_image" sh -ec 'pg_restore --list >/dev/null' < "$archive"
-                docker run --rm -i -e NONIFY_RESTORE_DATABASE_URL="$restore_url" "$client_image" sh -ec \
-                    'exec pg_restore --exit-on-error --single-transaction --no-owner --no-privileges --dbname="$NONIFY_RESTORE_DATABASE_URL"' < "$archive"
+                (
+                    export NONIFY_RESTORE_DATABASE_URL="$restore_url"
+                    docker run --rm -i -e NONIFY_RESTORE_DATABASE_URL "$client_image" sh -ec \
+                        'exec pg_restore --exit-on-error --single-transaction --no-owner --no-privileges --dbname="$NONIFY_RESTORE_DATABASE_URL"'
+                ) < "$archive"
                 ;;
             3)
                 archive=$2
@@ -92,18 +114,22 @@ case "${1:-}" in
                 esac
                 [ "${#target}" -le 63 ] || exit 64
                 docker run --rm -i "$client_image" sh -ec 'pg_restore --list >/dev/null' < "$archive"
-                docker run --rm -e DATABASE_DIRECT_URL="$direct_url" -e TARGET_DB="$target" "$client_image" sh -ec '
-                    test "$TARGET_DB" != "$(psql "$DATABASE_DIRECT_URL" -tAc "select current_database()")"
-                    psql "$DATABASE_DIRECT_URL" -v ON_ERROR_STOP=1 -c "create database \"$TARGET_DB\""
-                '
-                docker run --rm -i -e DATABASE_DIRECT_URL="$direct_url" -e TARGET_DB="$target" "$client_image" sh -ec '
-                    case "$DATABASE_DIRECT_URL" in
-                        *\?*) base=${DATABASE_DIRECT_URL%%\?*}; query="?${DATABASE_DIRECT_URL#*\?}" ;;
-                        *) base=$DATABASE_DIRECT_URL; query= ;;
-                    esac
-                    exec pg_restore --exit-on-error --single-transaction --no-owner --no-privileges \
-                        --dbname="${base%/*}/$TARGET_DB$query"
-                ' < "$archive"
+                (
+                    export DATABASE_DIRECT_URL="$direct_url"
+                    export TARGET_DB="$target"
+                    docker run --rm -e DATABASE_DIRECT_URL -e TARGET_DB "$client_image" sh -ec '
+                        test "$TARGET_DB" != "$(psql "$DATABASE_DIRECT_URL" -tAc "select current_database()")"
+                        psql "$DATABASE_DIRECT_URL" -v ON_ERROR_STOP=1 -c "create database \"$TARGET_DB\""
+                    '
+                    docker run --rm -i -e DATABASE_DIRECT_URL -e TARGET_DB "$client_image" sh -ec '
+                        case "$DATABASE_DIRECT_URL" in
+                            *\?*) base=${DATABASE_DIRECT_URL%%\?*}; query="?${DATABASE_DIRECT_URL#*\?}" ;;
+                            *) base=$DATABASE_DIRECT_URL; query= ;;
+                        esac
+                        exec pg_restore --exit-on-error --single-transaction --no-owner --no-privileges \
+                            --dbname="${base%/*}/$TARGET_DB$query"
+                    ' < "$archive"
+                )
                 ;;
             *)
                 exit 64

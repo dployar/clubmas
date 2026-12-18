@@ -5,7 +5,7 @@
 
 ## Resumen
 
-Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200.
+Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200. El 2026-12-16 el cutover migró producción a Neon PostgreSQL 18; las secciones históricas sobre PostgreSQL local describen el estado previo.
 
 Quedan tres limitaciones que impiden incorporar clientes reales: no hay clave activa de Resend en el entorno disponible (el correo transaccional no puede enviarse), no existe un destino externo duradero autorizado para los respaldos y el túnel WireGuard del operador no pudo probarse desde el host de despliegue.
 
@@ -243,10 +243,11 @@ Esta actualización no modifica producción desplegada (`v0.1.0-rc.1`): document
 
 ### Configuración
 
-- `.env.prod` (ignorado por Git, modo 600): `DATABASE_URL` pooled, `DATABASE_DIRECT_URL` directa, `DB_MAX_CONNECTIONS=5`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`.
-- En el VPS: `app.env` usa la URL pooled; `migration.env` (modo 600) contiene solo la URL directa para migraciones y respaldos; `compose.env` ya no define `NONIFY_DB_ENV_FILE`.
+- `.env.prod` (ignorado por Git, modo 600): solo variables de runtime con `DATABASE_URL` pooled, `DB_MAX_CONNECTIONS=5`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`; la URL directa vive en `.env.migration` (modo 600), no en `.env.prod`.
+- En el VPS: `app.env` usa la URL pooled; `migration.env` (modo 600) contiene `DATABASE_DIRECT_URL` directa para migraciones y respaldos; `compose.env` ya no define `NONIFY_DB_ENV_FILE`.
 - Copias de rollback: `app.env.pre-neon` y `compose.env.pre-neon`.
-- El runtime no recibe `DATABASE_DIRECT_URL`.
+- El runtime no recibe `DATABASE_DIRECT_URL`, `NONIFY_DIRECT_DATABASE_URL` ni `NONIFY_RESTORE_DATABASE_URL` (forzados vacíos en Compose).
+- **Excepción documentada al Principio XII (PostgreSQL en red privada / backups):** producción usa PostgreSQL gestionado en Neon fuera del Droplet, con TLS (`sslmode=require`, `channel_binding=require`), autorizado para el cutover del 2026-12-16. La incorporación de clientes reales permanece bloqueada hasta contar con un respaldo externo cifrado duradero autorizado y una restauración verificada.
 
 ### Verificaciones
 

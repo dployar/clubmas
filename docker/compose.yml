@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: clubmas_dev
       POSTGRES_DB: clubmas
     volumes:
-      - clubmas_pgdata:/var/lib/postgresql/data
+      - clubmas_pgdata:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U clubmas -d clubmas"]
       interval: 5s

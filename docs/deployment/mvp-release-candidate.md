@@ -9,7 +9,7 @@ Este runbook reemplaza las instrucciones operativas de `v0.1.0-rc.1` para el can
 - CI en PR y `main`: formato Go, `go vet`, Staticcheck, govulncheck, pruebas unitarias/de integración/concurrencia contra PostgreSQL descartable, instalación con lockfile de Bun, lint/typecheck, pruebas de frontend, build de producción, auditoría de dependencias, validación de Compose/migraciones y build de prueba de la imagen Docker.
 - Publicación en GHCR mediante ejecución manual (`workflow_dispatch`) con confirmación explícita (`PUBLISH`): `linux/amd64`, etiquetas de release y commit, digest inmutable, SBOM y provenance. El disparador automático por etiqueta `v*.*.*` queda deshabilitado hasta autorización expresa. Las imágenes son privadas en `ghcr.io/dployar/clubmas`; nunca se construyen desde PR no confiables.
 - Aprobación de producción: `.github/workflows/deploy-production.yml` es manual (`workflow_dispatch`), usa el environment `production` y acepta una versión `vX.Y.Z` o un digest `sha256:...`. Valida la referencia contra GHCR y emite un artefacto `deployment-manifest-<run_id>`; no abre SSH, no ejecuta despliegues remotos ni corre runners en el VPS.
-- Producción sin PostgreSQL local: `compose.production.yml` ya no define el servicio `postgres`, el volumen `pgdata` ni `NONIFY_DB_ENV_FILE`. La aplicación, worker y scheduler usan la URL pooled de Neon mediante `DATABASE_URL` en el archivo de entorno de la app. `DATABASE_DIRECT_URL` se fuerza vacío en el runtime para que la URL directa nunca entre al contenedor de aplicación.
+- Producción sin PostgreSQL local: `compose.production.yml` ya no define el servicio `postgres`, el volumen `pgdata` ni `NONIFY_DB_ENV_FILE`. La aplicación, worker y scheduler usan la URL pooled de Neon mediante `DATABASE_URL` en el archivo de entorno de la app. `DATABASE_DIRECT_URL`, `NONIFY_DIRECT_DATABASE_URL` y `NONIFY_RESTORE_DATABASE_URL` se fuerzan vacíos en el runtime para que la URL directa nunca entre al contenedor de aplicación.
 - Migraciones y respaldos usan la conexión directa a Neon (sin `-pooler`) desde un archivo de operador separado. El cliente PostgreSQL corre en un contenedor efímero `postgres:18-alpine`; no se crea una base local ni un volumen persistente.
 - Horarios comerciales: editor visual reutilizable en Vue con días de lunes a domingo, apertura/cierre en formato 24 h (`America/Asuncion`), copia de horarios y validación en cliente y servidor. El formato almacenado continúa siendo `{"lunes":"08:00-18:00", ...}`; no requiere migración de base de datos.
 
@@ -49,19 +49,19 @@ Datos verificados del proyecto configurado:
 
 Configuración local de secretos (ignorados por Git, modo `0600`, nunca se imprimen):
 
-- `.env.prod`: solo variables que consume la aplicación (incluida `DATABASE_URL` pooled de `nonify_app`). Es el archivo `NONIFY_APP_ENV_FILE` en el VPS. Para operación local puede conservar además `DATABASE_DIRECT_URL`, pero ese archivo no se monta completo como entorno de runtime.
+- `.env.prod`: solo variables que consume la aplicación (incluida `DATABASE_URL` pooled de `nonify_app`). Es el archivo `NONIFY_APP_ENV_FILE` en el VPS y se carga como `env_file` del runtime; por eso no debe contener `DATABASE_DIRECT_URL` ni sus alias, que igualmente quedan forzados a vacío en `compose.production.yml` como defensa en profundidad.
 - `.env.migration`: solo `DATABASE_DIRECT_URL` con la conexión directa de `neondb_owner`, más el lugar para `NONIFY_RESTORE_DATABASE_URL` de una base `restore_*` de ensayo. Es el archivo `NONIFY_MIGRATION_ENV_FILE` en el VPS. Se mantiene el alias legado `NONIFY_DIRECT_DATABASE_URL` por compatibilidad.
 
 No hay archivo `db.env`: PostgreSQL es el proyecto Neon `Nonify-Prod` (organización Dployar, plan Free, región `aws-us-east-2`). No se transfirieron datos ficticios de QA locales a producción. El cutover de producción a Neon se ejecutó el 2026-12-16; el PostgreSQL local quedó detenido con su volumen y respaldos preservados.
 
-El pooler de Neon usa PgBouncer en modo transacción con `max_prepared_statements=1000`. El driver de Nonify es pgx, que usa sentencias preparadas a nivel de protocolo, por lo que es compatible. No usar el pooler para migraciones: requieren sesión estable, bloqueos de asesoría y `DB_MAX_CONNECTIONS` de al menos 2. Si aparece una incompatibilidad transaccional, usar la cadena directa con `DB_MAX_CONNECTIONS` limitado y registrarlo en la bitácora de despliegue. Compose borra `DATABASE_DIRECT_URL` del contenedor de aplicación; los comandos de operador la leen del archivo del host y la pasan solo como `DATABASE_URL` cuando corresponde migrar o respaldar.
+El pooler de Neon usa PgBouncer en modo transacción con `max_prepared_statements=1000`. El driver de Nonify es pgx, que usa sentencias preparadas a nivel de protocolo, por lo que es compatible. No usar el pooler para migraciones: requieren sesión estable, bloqueos de asesoría y `DB_MAX_CONNECTIONS` de al menos 2. Si aparece una incompatibilidad transaccional, usar la cadena directa con `DB_MAX_CONNECTIONS` limitado y registrarlo en la bitácora de despliegue. Compose borra `DATABASE_DIRECT_URL`, `NONIFY_DIRECT_DATABASE_URL` y `NONIFY_RESTORE_DATABASE_URL` del contenedor de aplicación; los comandos de operador leen la URL directa del archivo del host y la pasan solo como `DATABASE_URL` cuando corresponde migrar o respaldar.
 
 ### Procedimiento de cutover autorizado (2026-12-16)
 
 Neon comenzó vacío. El procedimiento ejecutado, conservado para recuperación y futuros entornos:
 
 1. Detener escrituras y generar un respaldo cifrado verificado del PostgreSQL local.
-2. Verificar el respaldo en una base `restore_*` de Neon y después restaurarlo en `nonify_prod` con la conexión directa; comprobar recuentos y claves foráneas.
+2. Verificar el respaldo en una base `restore_*` de Neon y después restaurarlo en `nonify_prod` con la conexión directa mediante una operación manual autorizada (`pg_restore`/`psql`; el script `postgres.sh` solo restaura en bases `restore_*` por seguridad); comprobar recuentos y claves foráneas.
 3. Ejecutar las migraciones pendientes con la conexión directa y volver a comprobar recuentos.
 4. Cambiar `DATABASE_URL` al pooler de Neon, redesplegar y verificar `/up`, login, cupones y cola.
 5. Conservar el volumen local intacto hasta cerrar la aceptación. No borrar la base anterior.
@@ -136,7 +136,7 @@ export NONIFY_COMPOSE_PROJECT=nonify-prod
 sh docker/scripts/rollback-production.sh
 ```
 
-`rollback-production.sh` restaura `compose.env.previous` (validando que no use `latest`), vuelve a levantar `app`, `worker`, `scheduler` y `nginx` y comprueba `/up`. No revierte datos ni elimina bases. Si el esquema dejó de ser compatible o hay corrupción, conservar la base actual, restaurar el último respaldo verificado en una base `restore_*` de Neon y conciliar escrituras antes de cambiar el destino de la aplicación, con autorización.
+`rollback-production.sh` restaura `compose.env.previous` (validando que no use `latest`), vuelve a levantar `app`, `worker`, `scheduler` y `nginx` y comprueba `/up`. No revierte datos ni elimina bases. El rollback automático de `deploy-production.sh` también revierte solo imagen y configuración: si `migrate --force` ya aplicó migraciones y la versión anterior no es compatible con el esquema nuevo, no alcanza con volver a la imagen previa; hay que restaurar el último respaldo verificado en una base `restore_*` de Neon, conciliar escrituras y cambiar el destino de la aplicación con autorización expresa. Conservar la base actual hasta completar esa conciliación.
 
 ## Backup y restauración con Neon
 
