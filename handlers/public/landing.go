@@ -3,7 +3,6 @@ package public
 import (
 	"fmt"
 	"net/http"
-	"os"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -82,7 +81,7 @@ func Home(r *web.Request) *web.Response {
 		Status:           status,
 		LeadKind:         leadKind,
 		Pricing:          site.CommercialPricing(),
-		TurnstileSiteKey: os.Getenv("TURNSTILE_SITE_KEY"),
+		TurnstileSiteKey: turnstileSiteKey(),
 	})
 }
 

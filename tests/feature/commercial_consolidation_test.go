@@ -54,6 +54,7 @@ func TestTurnstileSiteKeyAndCSPAreOptionalAndScoped(t *testing.T) {
 		AssertHeaderContains("Content-Security-Policy-Report-Only", "frame-src https://challenges.cloudflare.com")
 
 	t.Setenv("TURNSTILE_SITE_KEY", "site-key-publica")
+	t.Setenv("TURNSTILE_SECRET_KEY", "secret-key-publica")
 	client.Get("/").AssertOK().
 		AssertSee(`data-sitekey="site-key-publica"`).
 		AssertSee("https://challenges.cloudflare.com/turnstile/v0/api.js")
@@ -102,4 +103,37 @@ func TestCommercialLeadStatusFlowValidatesAndAudits(t *testing.T) {
 	if !audit {
 		t.Fatal("el cambio de estado debe quedar auditado")
 	}
+}
+
+func TestCommercialLeadStatusRejectsTerminalRegression(t *testing.T) {
+	client := tests.New(t)
+	admin := client.Create(factories.User.State(factories.Superadmin))
+	lead := models.CommercialLead{
+		Kind:        models.LeadOrganization,
+		TradeName:   "Empresa Terminal",
+		LegalName:   "Empresa Terminal SA",
+		TaxID:       "800-222222-2",
+		ContactName: "Responsable",
+		Email:       "terminal@empresa.test",
+		Phone:       "0981000000",
+		Status:      models.LeadApproved,
+	}
+	if err := model.Create(client.Context(), &lead); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&admin).
+		Post(fmt.Sprintf("/admin/leads/%d/status", lead.ID), url.Values{"status": {models.LeadContacted}}).
+		AssertStatus(409)
+}
+
+func TestTurnstileRequiresBothKeysAndWidgetMatches(t *testing.T) {
+	t.Setenv("TURNSTILE_SITE_KEY", "solo-site-key")
+	t.Setenv("TURNSTILE_SECRET_KEY", "")
+	client := tests.New(t)
+	client.Get("/").AssertOK().AssertDontSee("challenges.cloudflare.com/turnstile/v0/api.js")
+	client.Post("/demo-request", validLeadForm()).AssertRedirectContains("/#solicitud")
+
+	t.Setenv("TURNSTILE_SITE_KEY", "site-key")
+	t.Setenv("TURNSTILE_SECRET_KEY", "secret-key")
+	client.Get("/").AssertOK().AssertSee("challenges.cloudflare.com/turnstile/v0/api.js")
 }

@@ -23,8 +23,9 @@ func (m NewCommercialLead) Build() mail.Message {
 
 // CommercialLeadReceived confirma al solicitante que su pedido fue recibido.
 type CommercialLeadReceived struct {
-	Name      string
-	TradeName string
+	Name       string
+	TradeName  string
+	PrivacyURL string
 }
 
 func (m CommercialLeadReceived) Build() mail.Message {

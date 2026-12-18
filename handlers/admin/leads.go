@@ -247,6 +247,9 @@ func LeadsStatus(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
+		if !locked.IsPending() {
+			return web.Errorf(http.StatusConflict, "la solicitud ya fue revisada")
+		}
 		previous := locked.Status
 		if err := model.Update(ctx, &locked, db.Values{"status": form.Status}); err != nil {
 			return err

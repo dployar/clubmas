@@ -21,6 +21,7 @@ import (
 
 	"app/mails"
 	"app/models"
+	"app/services/site"
 )
 
 const duplicateLeadWindow = 10 * time.Minute
@@ -128,6 +129,13 @@ func leadAccepted(r *web.Request) *web.Response {
 	return web.Redirect("/#solicitud")
 }
 
+func turnstileSiteKey() string {
+	if strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY")) == "" {
+		return ""
+	}
+	return strings.TrimSpace(os.Getenv("TURNSTILE_SITE_KEY"))
+}
+
 func queueLeadNotifications(r *web.Request, lead models.CommercialLead) {
 	adminURL := fmt.Sprintf("/admin/leads#lead-%d", lead.ID)
 	if resolved, err := urls.Route(r, "admin.leads.index"); err == nil {
@@ -142,10 +150,17 @@ func queueLeadNotifications(r *web.Request, lead models.CommercialLead) {
 		slog.Error("no se pudo encolar la notificación interna del prospecto", "error", err, "lead_id", lead.ID)
 	}
 
+	privacyURL := ""
+	if settings, settingsErr := site.LoadLanding(r); settingsErr == nil {
+		if status, found, statusErr := site.PageStatus(settings, "/privacidad"); statusErr == nil && found && status.Linkable {
+			privacyURL = site.OfficialURL + "/privacidad"
+		}
+	}
 	if err := mail.To(mail.Address{Name: lead.ContactName, Email: lead.Email}).
 		Queue(r, mails.CommercialLeadReceived{
-			Name:      lead.ContactName,
-			TradeName: lead.TradeName,
+			Name:       lead.ContactName,
+			TradeName:  lead.TradeName,
+			PrivacyURL: privacyURL,
 		}); err != nil {
 		slog.Error("no se pudo encolar la confirmación al prospecto", "error", err, "lead_id", lead.ID)
 	}
@@ -161,13 +176,13 @@ func optional(value, fallback string) *string {
 	return &value
 }
 
-// verifyTurnstile valida el token de Cloudflare Turnstile cuando el secreto
-// está configurado. Sin secreto, la protección queda deshabilitada.
+// verifyTurnstile valida el token de Cloudflare Turnstile cuando ambas claves
+// están configuradas. Sin ambas, la protección opcional queda deshabilitada.
 func verifyTurnstile(r *web.Request, token string) error {
-	secret := strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY"))
-	if secret == "" {
+	if turnstileSiteKey() == "" {
 		return nil
 	}
+	secret := strings.TrimSpace(os.Getenv("TURNSTILE_SECRET_KEY"))
 	if strings.TrimSpace(token) == "" {
 		return errors.New("missing turnstile token")
 	}

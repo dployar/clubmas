@@ -83,6 +83,7 @@ func TestCommercialLeadHoneypotIsIgnored(t *testing.T) {
 }
 
 func TestCommercialLeadRequiresTurnstileWhenConfigured(t *testing.T) {
+	t.Setenv("TURNSTILE_SITE_KEY", "test-site-key")
 	t.Setenv("TURNSTILE_SECRET_KEY", "test-secret")
 	client := tests.New(t)
 
