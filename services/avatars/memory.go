@@ -13,7 +13,7 @@ import (
 type MemoryStore struct {
 	mu      sync.Mutex
 	root    string
-	assets  map[string]struct{}
+	assets  map[string][]byte
 	deleted []string
 	last    []byte
 	// FailUpload fuerza un error de subida, para simular fallas del proveedor.
@@ -28,7 +28,7 @@ func NewMemoryStore(roots ...string) *MemoryStore {
 	if len(roots) > 0 && strings.TrimSpace(roots[0]) != "" {
 		root = strings.Trim(strings.TrimSpace(roots[0]), "/")
 	}
-	return &MemoryStore{root: root, assets: map[string]struct{}{}}
+	return &MemoryStore{root: root, assets: map[string][]byte{}}
 }
 
 // Upload registra la imagen y devuelve un identificador opaco único.
@@ -59,7 +59,7 @@ func (m *MemoryStore) Upload(_ context.Context, target Target, file File) (strin
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.assets[publicID] = struct{}{}
+	m.assets[publicID] = append([]byte(nil), data...)
 	m.last = data
 
 	return publicID, nil
@@ -92,6 +92,18 @@ func (m *MemoryStore) Has(publicID string) bool {
 	_, ok := m.assets[publicID]
 
 	return ok
+}
+
+// Asset devuelve los bytes almacenados para la entrega autenticada en pruebas
+// y desarrollo sin credenciales (nunca se usa en producción).
+func (m *MemoryStore) Asset(publicID string) ([]byte, bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	data, ok := m.assets[publicID]
+	if !ok {
+		return nil, false
+	}
+	return append([]byte(nil), data...), true
 }
 
 // Deleted devuelve los identificadores borrados, en orden.

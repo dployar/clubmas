@@ -53,7 +53,11 @@ func newAvatarService(env *config.Env) *avatars.Service {
 		}
 	}
 
-	urls := avatars.CloudinaryURLs{CloudName: cfg.CloudName}
+	urls := avatars.CloudinaryURLs{
+		CloudName: cfg.CloudName,
+		APIKey:    cfg.APIKey,
+		APISecret: cfg.APISecret,
+	}
 	if urls.CloudName == "" {
 		urls.CloudName = cloudNameFromEnv(env)
 	}

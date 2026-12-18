@@ -23,7 +23,7 @@ func TestBenefitCardsIncludeMerchantAvatarAndName(t *testing.T) {
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			props.Scope("merchant_avatars", func(avatars *webtest.JSON) {
 				avatars.Scope(itoa(merchant.ID), func(avatar *webtest.JSON) {
-					avatar.Equals("has_image", true).Equals("public_id", publicID).Etc()
+					avatar.Equals("has_image", true).Missing("public_id").Etc()
 				})
 				avatars.Etc()
 			})
