@@ -51,6 +51,70 @@ DigitalOcean sin depender de configuración manual no documentada.
 10. **Validación:** `/up`, login, worker, scheduler, HTTPS, reinicio del
     Droplet y reconexión SSH/WireGuard.
 
+## Tailscale como VPN administrativa
+
+El plan **Personal** de Tailscale es gratuito (hasta 6 usuarios, dispositivos
+ilimitados, 50 recursos etiquetados, MagicDNS, ACL y SSH básico). El plan
+**Standard** cuesta USD 8 por usuario/mes. La cuenta debe crearse una sola vez y
+usarse para fines legítimos según sus términos; no se usa un plan personal para
+fines comerciales si sus condiciones no lo permiten.
+
+### Registro seguro
+
+```sh
+# En el servidor, con una auth key de corta duración en un archivo privado (600):
+tailscale up --hostname nonify-01 --auth-key="file:/ruta/privada/authkey"
+
+# Sin auth key (requiere autenticación interactiva):
+tailscale up --hostname nonify-01
+```
+
+La auth key se genera en la consola de Tailscale, con expiración corta, uso
+único y etiquetas limitadas. **Nunca** se versiona, imprime ni incluye en
+cloud-init. El script acepta `NONIFY_TAILSCALE_AUTHKEY_FILE` y la pasa como
+`file:` para no exponerla en `argv`.
+
+No se habilitan Funnel, Serve, exit node, subnet routing ni Tailscale SSH;
+OpenSSH sobre `tailscale0` es suficiente.
+
+### Política de acceso (ejemplo, se aplica en la consola)
+
+```
+tagOwners:
+  tag:nonify-prod: [group:operators]
+
+grants:
+  - src: [group:operators]
+    dst: [tag:nonify-prod]
+    ip: [tcp:22]
+
+tests: []
+```
+
+Reemplaza la política `allow-all` por defecto. No se exponen PostgreSQL, Docker
+API, puertos internos, worker ni scheduler. Cada operador usa identidad
+individual y MFA si el proveedor de identidad lo permite.
+
+### Migración sin perder acceso
+
+1. Mantener WireGuard y la regla SSH pública restringida.
+2. Instalar Tailscale en servidor y operador.
+3. Autenticar ambos dispositivos.
+4. Aplicar la política restrictiva.
+5. Verificar MagicDNS (`tailscale status`, `tailscale ip`, `tailscale ping`).
+6. Verificar SSH por `tailscale0` en una segunda sesión independiente.
+7. Verificar `sudo` y el funcionamiento de Nonify.
+8. Desactivar WireGuard temporalmente y reconfirmar SSH.
+9. Reiniciar el Droplet y verificar persistencia.
+10. Retirar WireGuard y cerrar UDP 51820 solo después de la validación.
+
+### Recuperación
+
+Conservar copia protegida de `wg-operator-*.conf`, la clave SSH
+`id_ed25519_nonify` y la regla SSH pública restringida a la IP autorizada hasta
+completar la validación. Si Tailscale falla: reactivar WireGuard, restaurar la
+regla anterior y volver a validar antes de retirar el mecanismo de recuperación.
+
 ## Idempotencia
 
 El script verifica cada recurso antes de crearlo (paquetes, swap, usuario,

@@ -11,6 +11,9 @@
 #   NONIFY_ADMIN_USER         Usuario administrativo (default nonify)
 #   NONIFY_SWAP_SIZE_MB       Swap en MiB (default 2048)
 #   NONIFY_TIMEZONE           Zona horaria (default America/Asuncion)
+#   NONIFY_TAILSCALE_HOSTNAME Hostname en el tailnet (default hostname corto)
+#   NONIFY_TAILSCALE_AUTHKEY_FILE  Archivo privado con una auth key de corta
+#                             duración; nunca se versiona ni se imprime
 #
 # No incluye claves privadas, tokens ni secretos. La configuración privada del
 # operador se transfiere aparte.
@@ -23,6 +26,8 @@ WG_OPERATOR_PUBKEY=${NONIFY_WG_OPERATOR_PUBKEY:-}
 ADMIN_USER=${NONIFY_ADMIN_USER:-nonify}
 SWAP_MB=${NONIFY_SWAP_SIZE_MB:-2048}
 TZ_NAME=${NONIFY_TIMEZONE:-America/Asuncion}
+TS_HOSTNAME=${NONIFY_TAILSCALE_HOSTNAME:-$(hostname -s)}
+TS_AUTHKEY_FILE=${NONIFY_TAILSCALE_AUTHKEY_FILE:-}
 
 export DEBIAN_FRONTEND=noninteractive
 export NEEDRESTART_MODE=a
@@ -101,6 +106,9 @@ ufw default deny incoming >/dev/null
 ufw default allow outgoing >/dev/null
 ufw allow from "$NONIFY_OPERATOR_SSH_IP" to any port 22 proto tcp >/dev/null
 ufw allow from "$WG_SUBNET" to any port 22 proto tcp >/dev/null
+# SSH administrativo por Tailscale (se mantiene la regla pública restringida
+# durante la migración y se retira solo tras validar Tailscale).
+ufw allow in on tailscale0 to any port 22 proto tcp >/dev/null
 ufw allow 80/tcp >/dev/null
 ufw allow 443/tcp >/dev/null
 ufw allow 51820/udp >/dev/null
@@ -131,6 +139,24 @@ WG_SERVER_IP=$(printf '%s' "$WG_SUBNET" | cut -d/ -f1 | awk -F. '{print $1"."$2"
 } > /etc/wireguard/wg0.conf
 chmod 600 /etc/wireguard/wg0.conf
 systemctl enable --now wg-quick@wg0
+
+# Tailscale (VPN administrativa)
+if ! command -v tailscale >/dev/null 2>&1; then
+    curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.noarmor.gpg \
+        | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+    curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/noble.tailscale-keyring.list \
+        | tee /etc/apt/sources.list.d/tailscale.list >/dev/null
+    apt-get update -qq
+    apt-get install -y -qq tailscale
+fi
+systemctl enable --now tailscaled
+if [ -n "$TS_AUTHKEY_FILE" ]; then
+    [ -f "$TS_AUTHKEY_FILE" ] || { echo 'No existe NONIFY_TAILSCALE_AUTHKEY_FILE.' >&2; exit 66; }
+    # file: evita exponer la clave en argv o logs.
+    tailscale up --hostname "$TS_HOSTNAME" --auth-key="file:${TS_AUTHKEY_FILE}"
+else
+    echo "Tailscale instalado. Autenticá con: tailscale up --hostname ${TS_HOSTNAME}"
+fi
 
 systemctl enable unattended-upgrades
 dpkg-reconfigure -f noninteractive unattended-upgrades || true
