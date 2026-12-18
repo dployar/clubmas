@@ -589,11 +589,7 @@ h2 {
     font-weight: 500;
 }
 .hp-field {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
+    display: none;
 }
 .consent {
     flex-direction: row;

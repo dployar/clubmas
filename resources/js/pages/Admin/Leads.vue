@@ -29,16 +29,6 @@ defineProps<{ leads: Lead[] }>()
 const rejecting = ref<number | null>(null)
 const reason = ref('')
 
-const statusLabels: Record<string, string> = {
-    new: 'Nueva',
-    contacted: 'Contactada',
-    qualified: 'Calificada',
-    demo_scheduled: 'Demo agendada',
-    approved: 'Aprobada',
-    converted: 'Convertida',
-    rejected: 'Rechazada',
-    discarded: 'Descartada',
-}
 const statusBadges: Record<string, string> = {
     new: 'cm-badge-info',
     contacted: 'cm-badge-info',
