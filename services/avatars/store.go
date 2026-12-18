@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	cloudinary "github.com/cloudinary/cloudinary-go/v2"
+	"github.com/cloudinary/cloudinary-go/v2/api"
 	"github.com/cloudinary/cloudinary-go/v2/api/uploader"
 )
 
@@ -91,6 +92,7 @@ func (s *cloudinaryStore) Upload(ctx context.Context, target Target, file File) 
 		ResourceType:   "image",
 		AllowedFormats: []string{"jpg", "jpeg", "png", "webp"},
 		Overwrite:      boolPtr(false),
+		Type:           deliveryTypeFor(target.Kind),
 	}
 	if s.folderMode == "fixed" {
 		params.PublicID = fullID
@@ -126,6 +128,7 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 	_, err := s.client.Upload.Destroy(ctx, uploader.DestroyParams{
 		PublicID:     publicID,
 		ResourceType: "image",
+		Type:         string(deliveryTypeForPublicID(publicID)),
 		Invalidate:   boolPtr(true),
 	})
 	if err != nil {
@@ -136,6 +139,23 @@ func (s *cloudinaryStore) Delete(ctx context.Context, publicID string) error {
 }
 
 func boolPtr(value bool) *bool { return &value }
+
+// deliveryTypeFor decide el tipo de entrega Cloudinary: los avatares
+// personales (usuarios y organizaciones) se almacenan como authenticated y no
+// pueden descargarse sin URL firmada; los logotipos de comercios son públicos.
+func deliveryTypeFor(kind Kind) api.DeliveryType {
+	if kind == KindMerchant {
+		return api.Upload
+	}
+	return api.Authenticated
+}
+
+func deliveryTypeForPublicID(publicID string) api.DeliveryType {
+	if strings.Contains(publicID, "/users/avatars/") || strings.Contains(publicID, "/organizations/avatars/") {
+		return api.Authenticated
+	}
+	return api.Upload
+}
 
 // randomPublicID genera un identificador opaco criptográficamente aleatorio.
 func randomPublicID() (string, error) {
