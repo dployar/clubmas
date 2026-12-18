@@ -35,9 +35,10 @@ func ResourcesIndex(r *web.Request) *web.Response {
 	applyHead(r, "/recursos", settings)
 
 	return web.View("public.resources.index", struct {
-		Articles []site.ResourceArticle
-		Settings site.Landing
-	}{articles, settings})
+		PlatformURL string
+		Articles    []site.ResourceArticle
+		Settings    site.Landing
+	}{platformBase(r), articles, settings})
 }
 
 // ResourceShow publica un artículo aprobado.
@@ -75,7 +76,8 @@ func ResourceShow(r *web.Request) *web.Response {
 	})
 
 	return web.View("public.resources.show", struct {
-		Article  site.ResourceArticle
-		Settings site.Landing
-	}{article, settings})
+		PlatformURL string
+		Article     site.ResourceArticle
+		Settings    site.Landing
+	}{platformBase(r), article, settings})
 }

@@ -2,6 +2,8 @@ package public
 
 import (
 	"fmt"
+	"net/url"
+	"os"
 	"strings"
 
 	"go.laravel.com/config"
@@ -11,6 +13,31 @@ import (
 	"app/models"
 	"app/services/site"
 )
+
+// SiteURL is the optional HTTPS origin for the public site.
+func SiteURL() string {
+	origin, err := url.Parse(os.Getenv("NONIFY_PUBLIC_URL"))
+	if err != nil || origin.Scheme != "https" || origin.Hostname() == "" ||
+		origin.Port() != "" || origin.User != nil || origin.RawQuery != "" ||
+		origin.Fragment != "" || (origin.Path != "" && origin.Path != "/") {
+		return ""
+	}
+	return "https://" + strings.ToLower(origin.Hostname())
+}
+
+func publicBase(r *web.Request) string {
+	if base := SiteURL(); base != "" {
+		return base
+	}
+	return site.OfficialURL
+}
+
+func platformBase(r *web.Request) string {
+	if SiteURL() == "" {
+		return ""
+	}
+	return strings.TrimRight(config.From(r).App.URL, "/")
+}
 
 // robotsGroups describe la política de rastreo: búsqueda y agentes por
 // consulta de usuario permitidos; rastreadores de entrenamiento bloqueados.
@@ -31,7 +58,7 @@ func robotsGroups() []struct{ Agent, Directive string } {
 // Robots publica el fichero robots.txt. No bloquea rutas HTML privadas que ya
 // llevan noindex: la autorización sigue siendo la protección real.
 func Robots(r *web.Request) *web.Response {
-	base := site.BaseURL(config.From(r).App.URL)
+	base := publicBase(r)
 
 	lines := []string{
 		"# Política de rastreo: búsqueda y consultas de usuario permitidas;",
@@ -52,7 +79,7 @@ func Robots(r *web.Request) *web.Response {
 
 // Sitemap publica las URLs públicas indexables.
 func Sitemap(r *web.Request) *web.Response {
-	base := site.BaseURL(config.From(r).App.URL)
+	base := publicBase(r)
 
 	settings, err := site.LoadLanding(r)
 	if err != nil {

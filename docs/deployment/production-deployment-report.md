@@ -5,9 +5,9 @@
 
 ## Resumen
 
-Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200.
+Se aprovisionó un único Droplet básico en DigitalOcean, se configuró el servidor con acceso SSH por clave, firewall en dos capas, WireGuard, Docker, PostgreSQL 16 persistente y se desplegó la imagen `nonify-core:v0.1.0-rc.1` del commit `ff85f4e` (tag `v0.1.0-rc.1`). El dominio `app.nonify.app` resuelve al Droplet con certificado Let's Encrypt válido y el health check responde 200. El 2026-12-16 el cutover migró producción a Neon PostgreSQL 18; las secciones históricas sobre PostgreSQL local describen el estado previo.
 
-Quedan tres limitaciones que impiden incorporar clientes reales: no hay clave activa de Resend en el entorno disponible (el correo transaccional no puede enviarse), no existe un destino externo duradero autorizado para los respaldos y el túnel WireGuard del operador no pudo probarse desde el host de despliegue.
+Quedan limitaciones que impiden incorporar clientes reales: no existe un destino externo duradero autorizado para los respaldos, falta confirmar los buzones de recepción y el túnel WireGuard del operador no pudo probarse desde el host de despliegue. El envío transaccional con Resend fue verificado el 2026-12-16.
 
 ## Región
 
@@ -86,15 +86,15 @@ La imagen se construyó fuera del VPS y se transfirió por SSH (equivalente a Wi
 | `app-staging.nonify.app` | No publicado. Staging no desplegado. |
 | `mcp.nonify.app` | No publicado. MCP en NO-GO. |
 
-- DNS gestionado en Namecheap (no en Cloudflare: la cuenta de Cloudflare accesible por MCP no tiene zonas).
+- DNS gestionado en Namecheap al momento del despliegue inicial (estado previo a la zona pendiente de Cloudflare documentada en `cloudflare-configuration.md`, 2026-12-16).
 - TLS: Let's Encrypt, `app.nonify.app`, emitido 2026-12-16, vence 2027-03-16. Renovación automática con hooks que detienen y reinician Nginx; `certbot renew --dry-run` exitoso.
 - Nginx sirve HTTPS con redirección 308 desde HTTP y `ssl_reject_handshake` para nombres desconocidos.
-- Al no estar detrás de Cloudflare no hay proxy, WAF ni modo Full (strict). Los rangos de Cloudflare están cargados en `real-ip.conf` para el día que se habilite.
+- Estado inicial sin proxy/WAF de Cloudflare; la preparación de la zona pendiente, reglas y Full (strict) se documenta en `cloudflare-configuration.md`. Los rangos de Cloudflare están cargados en `real-ip.conf` para el día que se habilite.
 
 ## Correo transaccional
 
 - Registros DNS existentes de Resend preservados (DKIM `resend._domainkey`, CNAME `send`, DMARC).
-- `RESEND_API_KEY` en el `.env` disponible está vacía. La API de Resend responde `API key is invalid`.
+- `RESEND_API_KEY` en el `.env` disponible estaba vacía al momento del despliegue. **Actualización 2026-12-16:** la clave de producción actual funciona, el dominio `nonify.app` figura verificado en Resend y un correo de prueba a `delivered@resend.dev` fue entregado.
 - Consecuencia: verificación de correo, recuperación de contraseña, invitaciones y notificaciones no pueden entregarse. El administrador de prueba se marcó verificado directamente en la base como intervención de prueba documentada.
 - No se contrataron planes adicionales.
 
@@ -211,20 +211,80 @@ Esta actualización no modifica producción desplegada (`v0.1.0-rc.1`): document
 ### Neon PostgreSQL
 
 - Proyecto `Nonify-Prod` (`silent-darkness-01943743`), región `aws-us-east-2`, PostgreSQL 18.7, rama `production` (`br-late-night-bdwgfzwt`), base `nonify_prod`.
-- La base relevada sigue vacía (0 tablas). No se migraron datos ficticios de QA ni datos productivos.
+- La base de producción se inicializó con las 39 migraciones, el seeder `roles` y el administrador inicial. No se migraron los datos ficticios de QA del PostgreSQL local.
 - Rol de ejecución `nonify_app` con URL pooled; permisos por defecto configurados para tablas y secuencias futuras creadas por `neondb_owner`.
-- Rol `neondb_owner` con URL directa (sin `-pooler`) reservado para migraciones y respaldos en un archivo de operador separado (`.env.migration`, modo `0600`, ignorado por Git). `.env.prod` (modo `0600`, ignorado por Git) contiene solo variables consumidas por la app y la URL pooled.
+- Rol `neondb_owner` con URL directa (sin `-pooler`) reservado para migraciones y respaldos en un archivo de operador separado (`.env.migration`, modo `0600`, ignorado por Git). `.env.prod` (modo `0600`, ignorado por Git) contiene solo variables consumidas por la app y la URL pooled. `DATABASE_DIRECT_URL` es la variable canónica de la conexión directa; se admite el alias legado `NONIFY_DIRECT_DATABASE_URL`.
 - TLS con `sslmode=require` y `channel_binding=require`.
 
 ### Compose y recuperación
 
 - `compose.production.yml` sin servicio `postgres`, sin volumen `pgdata` y sin `NONIFY_DB_ENV_FILE`; app, worker y scheduler conectan a Neon con `DATABASE_URL`.
-- `docker/scripts/postgres.sh` adaptado a conexión directa de Neon con cliente efímero `postgres:18-alpine`; backup con `NONIFY_DIRECT_DATABASE_URL` y restauración de ensayo solo en base `restore_*` con `NONIFY_RESTORE_DATABASE_URL`.
+- `docker/scripts/postgres.sh` adaptado a conexión directa de Neon con cliente efímero `postgres:18-alpine`; backup con `DATABASE_DIRECT_URL` (acepta alias `NONIFY_DIRECT_DATABASE_URL`) y restauración de ensayo solo en base `restore_*` (por nombre de base o `NONIFY_RESTORE_DATABASE_URL`).
 - Scripts operados por VPN en el VPS: `docker/scripts/deploy-production.sh` (config check, backup opcional, migraciones controladas, actualización y health checks con rollback automático de configuración) y `docker/scripts/rollback-production.sh`. Ninguno construye imágenes ni elimina volúmenes.
 - Runbook actualizado en `docs/deployment/mvp-release-candidate.md`.
 
 ### Estado de producción y pendientes
 
-- Producción continúa en `v0.1.0-rc.1` con su PostgreSQL local anterior. El cutover a Neon requiere autorización expresa; no se ejecutó.
-- Siguen pendientes: destino externo duradero autorizado para backups cifrados, clave de Resend válida en producción, validación del túnel WireGuard desde el equipo operador, redirección de `nonify.app`, staging y aprobaciones comerciales/legales/fiscales.
+- El cutover a Neon se ejecutó el 2026-12-16 con la imagen `nonify-core:v0.1.0-rc.1` (ver la sección de cutover más abajo). El PostgreSQL local quedó detenido, con su volumen y respaldos preservados.
+- Siguen pendientes: destino externo duradero autorizado para backups cifrados, confirmación de los buzones `hola@` y `beneficios@`, validación del túnel WireGuard desde el equipo operador, redirección de `nonify.app`, staging y aprobaciones comerciales/legales/fiscales. Resend quedó verificado el 2026-12-16.
 - MCP continúa en NO-GO (T072 y SC-010 pendientes).
+
+---
+
+## Cutover a Neon PostgreSQL 18 (2026-12-16)
+
+**Estado:** ejecutado y verificado. **Imagen:** `nonify-core:v0.1.0-rc.1` (`sha256:ef2206af96798ff3868b72c0164d7c0e705bf7162bb5fd80dd1c2b04d8deb3fd`). **Destino:** Neon `Nonify-Prod` (`silent-darkness-01943743`), branch `production`, base `nonify_prod`, PostgreSQL 18.7.
+
+### Datos e inventario
+
+- Inventario local: 1 usuario, 1 comercio ficticio de QA, 1 sucursal, 3 audit logs, 96 sesiones, 0 organizaciones, 0 beneficios, 0 cupones, 0 canjes y 39 migraciones. Tamaño: 9639 kB.
+- No se encontraron datos comerciales reales. Se autorizó inicializar Neon con migraciones, seeder `roles` y administrador inicial; no se copiaron los datos ficticios de QA.
+- Respaldo definitivo del PostgreSQL local: cifrado con `age`, modo 600, restaurado y verificado.
+
+### Configuración
+
+- `.env.prod` (ignorado por Git, modo 600): solo variables de runtime con `DATABASE_URL` pooled, `DB_MAX_CONNECTIONS=5`, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`; la URL directa vive en `.env.migration` (modo 600), no en `.env.prod`.
+- En el VPS: `app.env` usa la URL pooled; `migration.env` (modo 600) contiene `DATABASE_DIRECT_URL` directa para migraciones y respaldos; `compose.env` ya no define `NONIFY_DB_ENV_FILE`.
+- Copias de rollback: `app.env.pre-neon` y `compose.env.pre-neon`.
+- El runtime no recibe `DATABASE_DIRECT_URL`, `NONIFY_DIRECT_DATABASE_URL` ni `NONIFY_RESTORE_DATABASE_URL` (forzados vacíos en Compose).
+- **Excepción documentada al Principio XII (PostgreSQL en red privada / backups):** producción usa PostgreSQL gestionado en Neon fuera del Droplet, con TLS (`sslmode=require`, `channel_binding=require`), autorizado para el cutover del 2026-12-16. La incorporación de clientes reales permanece bloqueada hasta contar con un respaldo externo cifrado duradero autorizado y una restauración verificada.
+
+### Verificaciones
+
+| Comprobación | Resultado |
+|---|---|
+| 39 migraciones en PG18.7 | PASS |
+| Seeder `roles` (5 roles, 7 permisos, 13 relaciones) | PASS |
+| Administrador inicial y correo verificado | PASS |
+| Escritura por pooler PgBouncer | PASS |
+| `nonify_app` sin `CREATE` de esquema, con DML y secuencias | PASS |
+| Pruebas unitarias e integración sobre Neon | PASS |
+| Pruebas feature (118) sobre PostgreSQL 18 local | PASS |
+| Prueba de carga de canjes sobre PostgreSQL 18 local | PASS (1,16 s) |
+| Restauración de respaldo local en PG18 | PASS |
+| Restauración de respaldo de Neon en PG18 | PASS |
+| `https://app.nonify.app/up` | 200 |
+| Login y panel `/admin` | PASS |
+| Sesión conservada tras reiniciar el contenedor app | PASS |
+| Reconexión tras suspender el compute de Neon | PASS |
+| Worker y scheduler sin errores | PASS |
+| Latencia consulta VPS→Neon | 18,7–19,0 ms |
+
+La prueba de carga contra Neon excedió el umbral de un minuto por la latencia de red; en PostgreSQL 18 local pasó en 1,16 s. No es un fallo de compatibilidad. Los 403 intermitentes observados durante las comprobaciones provinieron de la protección anti-bot de Cloudflare (error 1010) frente al cliente Python, no de Nonify.
+
+### Retiro del PostgreSQL local
+
+- Contenedor `nonify-prod-postgres-1` detenido, no eliminado.
+- Volumen persistente anterior preservado. No se ejecutó `docker compose down -v` ni poda de volúmenes.
+- Memoria disponible: de 427 MB a 474 MB; uso de contenedores: de ~77 MiB a ~32 MiB.
+
+### Backups y recuperación
+
+- Neon Free: 6 horas de historial, 1 snapshot manual, sin snapshots programados.
+- Respaldo externo cifrado de Neon generado y restaurado con éxito en una base aislada (`users=1`, `roles=5`, `migrations=39`).
+- El destino externo duradero sigue pendiente de autorización; la incorporación de clientes reales permanece bloqueada.
+- RPO sin destino externo: hasta 6 horas. RTO: depende de un respaldo externo disponible.
+
+### Rollback
+
+Antes de nuevas escrituras: restaurar `app.env.pre-neon` y `compose.env.pre-neon`, y reiniciar PostgreSQL local. Después de escrituras en Neon: detener procesos, conciliar ambos estados y no descartar datos. Ambos estados se conservan.

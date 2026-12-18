@@ -42,16 +42,16 @@ Los cuatro jobs de `ci.yml` son independientes y corren en paralelo. Los de `sec
 |---|---|---|
 | Go | `1.27.5` | `go.mod` |
 | Bun | `1.4.0` | `packageManager` |
-| PostgreSQL (CI) | 18 | Requisito de la tarea |
-| PostgreSQL (desarrollo local) | 16 | `compose.yaml` / `docker/compose.yml` |
+| PostgreSQL (CI y desarrollo local) | 18 | `compose.yaml` / `docker/compose.yml` / workflows |
 | Playwright | 1.66 | `package.json` / `bun.lock` |
 | Lighthouse | 13.5.0 | Instalación fijada en `lighthouse.yml` |
 | govulncheck | v1.11.0 | Instalación fijada |
 | Acciones | SHA de commit | `checkout`, `setup-go`, `setup-bun`, `upload-artifact` |
 
-> **Divergencia documentada**: el entorno local usa PostgreSQL 16 y el CI 18. Se adopta 18 por la
-> instrucción del propietario; antes de integrar conviene alinear ambos entornos o justificar la
-> diferencia.
+> **Nota de volúmenes locales**: en PostgreSQL 18 la imagen oficial monta `PGDATA` dentro de
+> `/var/lib/postgresql` (no `/var/lib/postgresql/data`). El Compose local ya usa el punto de montaje
+> nuevo. Si existe un volumen `clubmas_pgdata` de PostgreSQL 16 con datos que se quieran conservar,
+> respaldarlo/restaurarlo antes de iniciar PostgreSQL 18; no borrar el volumen automáticamente.
 
 ## 4. Variables y secretos
 
@@ -95,18 +95,22 @@ No se usan credenciales de producción, Cloudinary, Neon, DigitalOcean, Cloudfla
 
 ## 7. Pruebas omitidas
 
-Las 80 omisiones de la suite local son combinaciones no aplicables por proyecto, no cobertura
-faltante de una funcionalidad:
+Las omisiones de la suite E2E son combinaciones no aplicables por proyecto, no cobertura faltante
+de una funcionalidad. En la ejecución RC.2 con 10 proyectos Chromium + 1 WebKit fueron 120
+entradas omitidas sobre 12 tests:
 
-| Archivo | Omitidas | Motivo |
-|---|---|---|
-| `captures.spec.ts` | 27 | Capturas móviles solo en `mobile-390` |
-| `network-and-cache.spec.ts` | 36 | 3G, caché y objetivos táctiles solo en `mobile-390` (CDP es Chromium) |
-| `consent.spec.ts` | 9 | Capturas solo en `mobile-390` |
-| `pricing.spec.ts` | 8 | Capturas solo en `mobile-390` y `desktop-1440` |
+| Test(s) | Omitidas | Motivo |
+|---|---:|---|
+| `avatar-ui-live.spec.ts` CRUD contra Cloudinary Dev | 11 | Requiere `AVATAR_LIVE=1`; no usa Cloudinary Prod ni corre en CI |
+| `avatar-ui.spec.ts` capturas | 11 | Requiere `AVATAR_CAPTURE=1`, solo bajo demanda local |
+| `captures.spec.ts` capturas móviles (3 tests) | 33 | Capturas solo en `mobile-390` |
+| `consent.spec.ts` capturas | 11 | Capturas solo en `mobile-390` |
+| `network-and-cache.spec.ts` 3G, caché y táctil (4 tests) | 44 | Medición/auditoría móvil solo en `mobile-390` |
+| `pricing.spec.ts` capturas | 9 | Capturas solo en `mobile-390` y `desktop-1440` |
+| `avatar-ui.spec.ts` CRUD de avatar con teclado | 10 | Flujo de escritura selectivo; en CI se cubre en `mobile-390` y WebKit |
 
-En CI se añade WebKit 390 px únicamente para validar navegador; las pruebas específicas de CDP se
-omiten allí por diseño.
+En CI se añade WebKit 390 px únicamente para validar navegador; las pruebas específicas de CDP y las
+capturas/live se omiten allí por diseño.
 
 ## 8. Estimación de minutos y costos
 

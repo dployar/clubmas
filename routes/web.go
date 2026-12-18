@@ -29,6 +29,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/colaboradores", publichandlers.Colaboradores).Name("public.colaboradores")
 	route.Get("/precios", publichandlers.Precios).Name("public.pricing")
 	route.Get("/preguntas-frecuentes", publichandlers.FAQ).Name("public.faq")
+	route.Get("/contacto", publichandlers.Contact).Name("public.contact")
 	route.Get("/privacidad", publichandlers.Privacy).Name("public.privacy")
 	route.Get("/terminos", publichandlers.Terms).Name("public.terms")
 	route.Get("/recursos", publichandlers.ResourcesIndex).Name("public.resources.index")
@@ -188,6 +189,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Get("/leads", adminhandlers.LeadsIndex).Name("leads.index")
 	admin.Post("/leads/{lead}/approve", adminhandlers.LeadsApprove).Name("leads.approve")
 	admin.Post("/leads/{lead}/reject", adminhandlers.LeadsReject).Name("leads.reject")
+	admin.Post("/leads/{lead}/status", adminhandlers.LeadsStatus).Name("leads.status")
 
 	admin.Get("/content", adminhandlers.ContentShow).Name("content")
 	admin.Put("/content", adminhandlers.ContentUpdate).Name("content.update")

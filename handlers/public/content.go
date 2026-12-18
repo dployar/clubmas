@@ -37,9 +37,10 @@ func legalPage(r *web.Request, slug string) *web.Response {
 	applyHead(r, "/"+slug, settings)
 
 	return web.View("public.page", struct {
-		Document site.LegalDocument
-		Settings site.Landing
-	}{document, settings})
+		PlatformURL string
+		Document    site.LegalDocument
+		Settings    site.Landing
+	}{platformBase(r), document, settings})
 }
 
 // FAQ publica las preguntas frecuentes y su FAQPage JSON-LD.
@@ -54,9 +55,10 @@ func FAQ(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Schemas: []head.Schema{site.FAQSchema(entries)}})
 
 	return web.View("public.faq", struct {
-		Entries  []site.FAQEntry
-		Settings site.Landing
-	}{entries, settings})
+		PlatformURL string
+		Entries     []site.FAQEntry
+		Settings    site.Landing
+	}{platformBase(r), entries, settings})
 }
 
 // Empresas publica la página comercial para organizaciones.
@@ -90,9 +92,10 @@ func commercialPage(r *web.Request, path, view string) *web.Response {
 	applyHead(r, path, settings)
 
 	return web.View(view, struct {
-		Settings site.Landing
-		Pricing  site.Pricing
-	}{settings, site.CommercialPricing()})
+		PlatformURL string
+		Settings    site.Landing
+		Pricing     site.Pricing
+	}{platformBase(r), settings, site.CommercialPricing()})
 }
 
 // Precios publica la página de precios y la calculadora comercial.
@@ -124,6 +127,7 @@ func Precios(r *web.Request) *web.Response {
 	}
 
 	return web.View("public.precios", struct {
+		PlatformURL     string
 		Settings        site.Landing
 		Pricing         site.Pricing
 		Indexable       bool
@@ -131,6 +135,7 @@ func Precios(r *web.Request) *web.Response {
 		InitialVAT      string
 		InitialTotal    string
 	}{
+		platformBase(r),
 		settings,
 		pricing,
 		indexable,

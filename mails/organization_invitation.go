@@ -16,6 +16,7 @@ type OrganizationInvitation struct {
 
 func (m OrganizationInvitation) Build() mail.Message {
 	return mail.Message{
+		ReplyTo: []mail.Address{{Email: transactionalReplyTo}},
 		Subject: "Invitación a " + m.OrganizationName,
 		View:    "mails.organization-invitation",
 		Data:    m,

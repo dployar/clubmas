@@ -11,6 +11,7 @@ type MembershipApproved struct {
 
 func (m MembershipApproved) Build() mail.Message {
 	return mail.Message{
+		ReplyTo: []mail.Address{{Email: transactionalReplyTo}},
 		Subject: "Tu membresía en " + m.OrganizationName + " fue aprobada",
 		View:    "mails.membership-approved",
 		Data:    m,
