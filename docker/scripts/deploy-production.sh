@@ -131,12 +131,35 @@ update_compose_env() {
     mv "$temporary" "$NONIFY_COMPOSE_ENV"
 }
 
+wait_for_url() {
+    url=$1
+    timeout=$2
+    start=$(date +%s)
+    while :; do
+        if curl -fsS --max-time 5 -o /dev/null "$url" 2>/dev/null; then
+            return 0
+        fi
+        now=$(date +%s)
+        [ $((now - start)) -lt "$timeout" ] || return 1
+        sleep 2
+    done
+}
+
+reload_nginx() {
+    compose_ref "$1" exec -T nginx nginx -t >/dev/null 2>&1 || return 1
+    compose_ref "$1" exec -T nginx nginx -s reload >/dev/null 2>&1 || return 1
+    # Verifica conectividad real Nginx -> app (no solo el proceso).
+    compose_ref "$1" exec -T nginx wget -q -O /dev/null http://app:8000/up 2>/dev/null
+}
+
 rollback_deploy() {
     echo 'Despliegue fallido; restaurando la configuración anterior...' >&2
     cp -p "$previous_config" "$NONIFY_COMPOSE_ENV"
     if [ -n "$previous_ref" ]; then
-        if ! compose_ref "$previous_ref" up -d --wait app worker scheduler nginx >/dev/null 2>&1; then
+        if ! compose_ref "$previous_ref" up -d --wait --wait-timeout 120 app worker scheduler nginx >/dev/null 2>&1; then
             echo 'Atención: no se pudo volver a levantar la versión anterior automáticamente.' >&2
+        elif ! reload_nginx "$previous_ref"; then
+            echo 'Atención: la versión anterior arrancó, pero Nginx no pudo validarse/recargarse.' >&2
         fi
     fi
     exit 1
@@ -151,7 +174,9 @@ if ! (
     rollback_deploy
 fi
 
-if ! compose_ref "$ref" up -d --wait app worker scheduler nginx; then
+deploy_started=$(date +%s)
+
+if ! compose_ref "$ref" up -d --wait --wait-timeout 120 app worker scheduler nginx; then
     rollback_deploy
 fi
 
@@ -159,12 +184,22 @@ if ! compose_ref "$ref" exec -T app wget -q -O /dev/null http://127.0.0.1:8000/u
     rollback_deploy
 fi
 
+# Tras recrear la app su IP interna cambia. Nginx debe validar la nueva
+# configuración, recargarse y alcanzar el upstream antes de exponer tráfico.
+if ! reload_nginx "$ref"; then
+    rollback_deploy
+fi
+
 host=$(sed -n 's/^NONIFY_HOST=//p' "$NONIFY_COMPOSE_ENV" | head -n 1)
 if [ -n "$host" ] && command -v curl >/dev/null 2>&1; then
-    if ! curl -fsS --max-time 15 "https://${host}/up" >/dev/null; then
-        rollback_deploy
-    fi
+    for path in /up / /login; do
+        if ! wait_for_url "https://${host}${path}" 60; then
+            rollback_deploy
+        fi
+    done
 fi
+
+echo "Despliegue verificado en $(( $(date +%s) - deploy_started ))s"
 
 compose_ref "$ref" ps
 echo "Despliegue OK: ${version:-sin-versión} commit=${commit:-desconocido} digest=${digest}"
