@@ -33,13 +33,20 @@ manualmente. El upstream apuntaba a la IP interna anterior del contenedor.
    `nginx:1.28-alpine`.
 
 2. **Script `deploy-production.sh`:**
-   - Espera la app con `up -d --wait --wait-timeout 120`.
+   - Espera la app con `up -d --wait --wait-timeout 120` (con detección de
+     soporte del flag y fallback).
    - Verifica `/up` dentro de la app.
-   - Ejecuta `nginx -t` antes de recargar.
-   - Recarga Nginx y comprueba conectividad real `Nginx -> app:8000`.
-   - Valida `/up`, `/` y `/login` públicos con reintentos acotados (60 s).
-   - El rollback restaura la configuración anterior, levanta la versión previa y
-     también valida/recarga Nginx.
+   - **Fuerza la recreación de Nginx**: la plantilla está bind-mounted y el
+     entrypoint solo la renderiza al arrancar; sin recrear, `nginx -t` validaría
+     la configuración vieja.
+   - Ejecuta `nginx -t` mostrando el error real si falla, y recarga.
+   - Sondea Nginx localmente con `curl --resolve <host>:443:127.0.0.1` (SNI
+     correcto y upstream de Nginx real), con reintentos acotados porque la
+     recarga es asíncrona.
+   - Usa **solo `/up`** como compuerta; `/` y `/login` se informan sin disparar
+     rollback.
+   - El rollback restaura la configuración, levanta la versión previa, recrea
+     Nginx, lo valida/recarga y comprueba `/up`.
 
 No se usan sleeps arbitrarios como solución principal: los reintentos son
 acotados y solo esperan una condición verificable.
