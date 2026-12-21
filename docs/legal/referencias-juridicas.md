@@ -14,8 +14,12 @@
   - Contenido relevante verificado: principios generales (art. 4), condiciones del tratamiento
     (art. 5), consentimiento (art. 6), menores (art. 7), derechos de acceso, rectificación,
     oposición, supresión y portabilidad (arts. 26–31), información al titular (art. 27).
-  - **Vigencia**: existe indicación de que su entrada en vigor sería diferida y depende de reglamentación.
-    No se afirma una fecha de vigencia hasta verificarla oficialmente.
+  - **Vigencia confirmada**: art. 57 — entrada en vigor a los 24 meses de la publicación
+    oficial (**27-11-2027**); art. 60 — reglamentación dentro del mismo plazo (pendiente
+    al 2026-12). El MITIC comunicó en abril de 2026 que la ley entrará en vigencia a
+    finales de 2027, con período de adecuación y creación prevista de la Agencia
+    Nacional de Protección de Datos Personales. Verificado el 2026-12-19 contra
+    texto oficial (BACN/SILPy) y comunicado del MITIC.
 - **Ley N.º 6534/2020** de protección de datos: la Ley 7593/2025 deroga algunos de sus artículos
   según la referencia legislativa consultada. La articulación completa requiere revisión jurídica.
 
@@ -50,7 +54,7 @@
 |---|---|
 | Ley 4868/2013 | Vigente |
 | Ley 1334/1998 | Vigente |
-| Ley 7593/2025 | Publicada; vigencia y reglamentación a confirmar |
+| Ley 7593/2025 | Publicada 2025-11-27; vigencia plena 2027-11-27 (art. 57); reglamentación pendiente (art. 60) |
 | Normativa tributaria | Vigente; requiere confirmación profesional |
 | Reglamentación de datos | Pendiente de verificación |
 
