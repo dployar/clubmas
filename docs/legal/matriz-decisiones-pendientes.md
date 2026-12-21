@@ -3,6 +3,9 @@
 **Fecha**: 2026-12-17 · **Estado**: propuestas, no condiciones definitivas.
 Ninguna propuesta se incorpora como obligatoria sin aprobación del propietario y revisión jurídica.
 
+> Detalle completo por decisión (documento afectado, opciones, impactos y
+> responsable): `docs/commercial-launch/legal-decisions-18.md`.
+
 | # | Decisión | Propuesta | Justificación | Impacto |
 |---|---|---|---|---|
 | 1 | Fecha de corte mensual | Primer día del mes calendario | Simple y predecible | Facturación |
