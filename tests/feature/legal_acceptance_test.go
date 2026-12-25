@@ -43,39 +43,6 @@ func createLegalFixtureVersion(t *testing.T, client *laraveltest.Client, docID, 
 	return versionRow
 }
 
-func createLegalMerchantAdmin(t *testing.T, client *laraveltest.Client) (models.User, models.Merchant) {
-	t.Helper()
-	merchant := models.Merchant{
-		Name:         "Comercio Fixture 021",
-		Slug:         "comercio-fixture-021",
-		Description:  "Comercio ficticio para pruebas de 021.",
-		Status:       models.MerchantActive,
-		ContactEmail: strPtrFixture("fixture@comercio.test"),
-	}
-	if err := model.Create(client.Context(), &merchant); err != nil {
-		t.Fatal(err)
-	}
-	role, err := model.Query[models.Role]().WhereEq("name", "merchant_admin").First(client.Context())
-	if err != nil {
-		role = models.Role{Name: "merchant_admin", Label: "Administrador de comercio"}
-		if err := model.Create(client.Context(), &role); err != nil {
-			t.Fatal(err)
-		}
-	}
-	user := client.Create(factories.User)
-	merchantID := merchant.ID
-	if err := model.Create(client.Context(), &models.UserRole{
-		UserID:     user.ID,
-		RoleID:     role.ID,
-		MerchantID: &merchantID,
-	}); err != nil {
-		t.Fatal(err)
-	}
-	return user, merchant
-}
-
-func strPtrFixture(s string) *string { return &s }
-
 func acceptPayload(version models.LegalDocumentVersion, eventType, key string) map[string]any {
 	payload := map[string]any{
 		"document_id":           version.DocumentID,
