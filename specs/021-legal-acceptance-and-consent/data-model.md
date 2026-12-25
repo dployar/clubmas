@@ -10,8 +10,11 @@ Todos los campos en UTC salvo indicación; nombres en `snake_case` según migrac
 | `LegalDocumentVersion.document_id` | varchar(32) | NOT NULL, patrón `^NONIFY-LEG-[0-9]{3}$` o `^DOC-TEST-[A-Z0-9-]+$` | Identificador estable del documento |
 | `LegalDocumentVersion.slug` | varchar(80) | NOT NULL | Slug público o ficticio (`privacidad`, `terminos`, …) |
 | `LegalDocumentVersion.version` | varchar(40) | NOT NULL | Versión textual (`0.1-borrador`, `1.0`) |
-| `sha256` | char(64) | NOT NULL, hex minúsculas | SHA-256 del contenido exacto presentado |
-| `LegalDocumentVersion.content_ref` | varchar(255) | NOT NULL | Ruta al archivo fuente o snapshot inmutable del contenido |
+| `LegalDocumentVersion.sha256` | char(64) | NOT NULL, hex minúsculas | SHA-256 calculado sobre `presented_text`; verificado al recuperar |
+| `LegalDocumentVersion.presented_text` | text | NOT NULL | Snapshot versionado e inmutable del texto exacto presentado (no referencia mutable) |
+| `LegalDocumentVersion.language` | varchar(8) | NOT NULL DEFAULT `es` | Idioma del texto presentado |
+| `LegalDocumentVersion.contractual_context` | jsonb | NULL | `representation_capacity_required`, `contract_scope`, `change_reason` |
+| `LegalDocumentVersion.source_file` | varchar(255) | NULL | Ruta informativa del archivo fuente; nunca fuente de verdad del texto |
 | `LegalDocumentVersion.published_at` | timestamptz | NULL | Fecha de publicación |
 | `LegalDocumentVersion.effective_from` | timestamptz | NOT NULL | Inicio de vigencia |
 | `LegalDocumentVersion.effective_until` | timestamptz | NULL | Fin de vigencia; NULL = vigente |
@@ -38,7 +41,9 @@ Todos los campos en UTC salvo indicación; nombres en `snake_case` según migrac
 | `LegalAcceptanceEvent.role_at_event` | varchar(40) | NULL | Rol efectivo al momento del evento |
 | `LegalAcceptanceEvent.representation_capacity` | varchar(40) | NULL | Capacidad verificada (`authorized_representative`, `none`) |
 | `LegalAcceptanceEvent.occurred_at` | timestamptz | NOT NULL DEFAULT now() | Timestamp UTC del evento |
-| `LegalAcceptanceEvent.presented_text_ref` | varchar(255) | NOT NULL | Referencia al texto exacto presentado y su hash |
+| `LegalAcceptanceEvent.presented_text_sha256` | char(64) | NOT NULL | SHA-256 del snapshot exacto presentado al usuario |
+| `LegalAcceptanceEvent.idempotency_key` | varchar(80) | NULL | Clave de idempotencia de la solicitud, distinta de la unicidad de eventos jurídicos |
+| `LegalAcceptanceEvent.consent_scope` | varchar(80) | NULL | Finalidad específica para consentimientos (`marketing`, `cookies`, `processing:<id>`) |
 | `LegalAcceptanceEvent.acceptance_method` | varchar(40) | NOT NULL | `explicit_checkbox`, `signed_document`, `documented_email`, `withdrawal_action` |
 | `LegalAcceptanceEvent.evidence_ref` | varchar(255) | NOT NULL | Referencia probatoria (ID de auditoría / documento firmado) |
 | `LegalAcceptanceEvent.supersedes_id` | bigint | NULL FK → `legal_acceptance_events.id` | Evento anterior sustituido (reaceptación/retiro) |
@@ -51,7 +56,8 @@ Todos los campos en UTC salvo indicación; nombres en `snake_case` según migrac
 **Restricciones**:
 - CHECK: al menos uno de `actor_user_id` / `anonymous_ref`.
 - CHECK: `ip_truncated` y `ua_family` no pueden contener IP completa ni cadena de usuario-agent sin truncar (validación en aplicación + longitud máxima).
-- Unique idempotente: `(event_type, document_version_id, actor_user_id, organization_id, merchant_id)` con NULLs tratados como iguales mediante índice parcial/coalescencia para eventos de aceptación/consentimiento; retiros y reaceptaciones se vinculan por `supersedes_id`.
+- **Idempotencia de solicitudes ≠ unicidad de eventos jurídicos**: `idempotency_key` UNIQUE (cuando no es NULL) garantiza que un reintento o doble clic no duplique el evento. **No existe unique global por `(event_type, versión, actor, tenant)`**: los ciclos legítimos otorgar → retirar → volver a otorgar consentimiento y las reaceptaciones quedan permitidos y se vinculan por `supersedes_id`. Índice parcial UNIQUE solo para aceptaciones contractuales activas de la misma versión y actor, para impedir aceptaciones contractuales duplicadas sin bloquear ciclos de consentimiento.
+- **Estado efectivo del consentimiento**: se reconstruye a partir del historial ordenado por `occurred_at`, `id` para cada `(consent_scope, actor, tenant)`: el último evento `*_consent` o `consent_withdrawal` define el estado vigente.
 - **Append-only desde la aplicación**: sin UPDATE ni DELETE en handlers/servicios; solo proceso auditado de retención puede anonimizar campos personales.
 - **Índices**: `(organization_id, event_type, occurred_at DESC)`, `(merchant_id, event_type, occurred_at DESC)`, `(document_version_id, occurred_at DESC)`, `(supersedes_id)`.
 
@@ -66,11 +72,12 @@ Todos los campos en UTC salvo indicación; nombres en `snake_case` según migrac
 | `EvidenceExport.organization_id` | bigint | NULL | Alcance tenant empresa |
 | `EvidenceExport.merchant_id` | bigint | NULL | Alcance tenant comercio |
 | `EvidenceExport.filters` | jsonb | NOT NULL | Filtros aplicados (tipos, fechas, documentos) |
-| `sha256` | char(64) | NOT NULL | Hash del archivo exportado |
+| `EvidenceExport.sha256` | char(64) | NOT NULL | Hash del archivo exportado |
+| `EvidenceExport.download_token` | varchar(64) | NOT NULL | Token de descarga autorizada, de un solo uso, sin URL pública |
 | `EvidenceExport.row_count` | integer | NOT NULL ≥ 0 | Cantidad de eventos |
 | `EvidenceExport.created_at` | timestamptz | NOT NULL | Fecha UTC |
 
-**Regla**: toda exportación genera además un evento de auditoría `tenancy.Write` con `actor`, `scope` y `sha256`, sin incluir datos de otros tenants.
+**Regla**: la generación es `POST /legal/acceptances/export` (efecto persistente y auditoría `tenancy.Write` con `actor`, `scope` y `sha256`); la descarga se realiza por `GET /legal/acceptances/exports/{id}/download` con autorización del mismo administrador y token de un solo uso. Ninguna URL es pública niprevisible.
 
 ## Relaciones
 

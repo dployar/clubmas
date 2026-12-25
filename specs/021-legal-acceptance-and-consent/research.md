@@ -2,13 +2,13 @@
 
 ## Decision 1 — Versionado inmutable de documentos legales
 
-- **Decision**: tabla `legal_document_versions` con `document_id` estable (NONIFY-LEG-00x), `version`, `sha256` del contenido HTML presentado, referencia al archivo fuente, `published_at`, `effective_from`, `effective_until`, `change_classification` (`material` | `editorial`) y `approved` / `approved_by` / `approved_at` espejados de `resources/content/legal/index.json`.
+- **Decision**: tabla `legal_document_versions` con `document_id` estable (NONIFY-LEG-00x), `version`, `presented_text` (snapshot exacto e inmutable en la propia fila), `language`, `contractual_context`, `sha256` calculado sobre `presented_text` y verificado al recuperar, `source_file` solo informativo, `published_at`, `effective_from`, `effective_until`, `change_classification` (`material` | `editorial`) y `approved` / `approved_by` / `approved_at` espejados de `resources/content/legal/index.json`.
 - **Rationale**: permite reconstruir exactamente qué texto se presentó sin duplicar HTML en cada evento; `approved=false` en los documentos reales se conserva y la feature no modifica el índice legal.
-- **Alternatives considered**: (a) guardar HTML completo en cada evento (duplicación y riesgo de divergencia); (b) usar solo el nombre de archivo sin hash (no verificable). Descartadas.
+- **Alternatives considered**: (a) guardar HTML completo en cada evento (duplicación); (b) una referencia a archivo mutable sin snapshot ni hash (no verificable, rechazado). Descartadas.
 
 ## Decision 2 — Eventos append-only con protección compatible con eliminación
 
-- **Decision**: `legal_acceptance_events` solo INSERT/SELECT desde la aplicación, restricción de no actualización en DB, `integrity_hash` encadenado por `(tenant, documento, evento anterior)` y exportación verificable por checksum. La eliminación/anonimización se realiza mediante un proceso administrativo controlado y auditado conforme a la política aprobada, registrando el borrado en una tabla de control sin contenido personal.
+- **Decision**: `legal_acceptance_events` solo INSERT/SELECT desde la aplicación, `integrity_hash` encadenado por `(tenant, documento, evento anterior)` y exportación verificable por checksum. La protección contra alteraciones se logra con restricciones de base de datos, hash encadenado y auditoría, **sin inmutabilidad absoluta** que impida la anonimización/eliminación legal. La eliminación/anonimización se realiza mediante un proceso administrativo controlado y auditado conforme a la política aprobada, registrando el borrado en una tabla de control sin contenido personal.
 - **Rationale**: protege contra alteración sin crear una inmutabilidad absoluta incompatible con obligaciones de supresión de la Ley 7593/2025.
 - **Alternatives considered**: (a) inmutabilidad absoluta (incompatible con D-11); (b) UPDATE libre (sin valor probatorio). Descartadas.
 

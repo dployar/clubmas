@@ -116,7 +116,7 @@ El administrador de plataforma consulte y exporte evidencia de una organización
 **Versionado y metadatos del documento**
 
 - **FR-004**: Cada versión documental MUST registrar `document_id` estable (NONIFY-LEG-00x), `version`, `sha256` del contenido exacto presentado, fecha de publicación, fecha de vigencia, `change_classification` (`material` | `editorial`), estado de aprobación (`approved`, `approved_by`, `approved_at`) y referencia al archivo fuente.
-- **FR-005**: El sistema MUST calcular y verificar el SHA-256 del contenido exacto mostrado al usuario en el momento de la aceptación, y almacenarlo o referenciarlo de forma verificable.
+- **FR-005**: El sistema MUST conservar un snapshot versionado e inmutable del contenido exacto (`presented_text`, idioma, contexto contractual, vigencia, versión) y calcular/verificar su SHA-256 al presentar y al recuperar; una referencia a contenido mutable no es suficiente.
 - **FR-006**: El sistema MUST NO exigir reaceptación automática por cualquier cambio de hash; la reaceptación MUST depender de `change_classification = material` y de las reglas aprobadas por el abogado.
 - **FR-007**: Solo se pueden presentar para aceptación documentos con `approved=true` y dentro de su ventana de vigencia.
 
@@ -130,8 +130,8 @@ El administrador de plataforma consulte y exporte evidencia de una organización
 
 - **FR-011**: El acceso a eventos y exportaciones MUST aplicar deny-by-default, autorización server-side, aislamiento multi-tenant y prevención de IDOR; todo acceso administrativo MUST quedar auditado.
 - **FR-012**: Los eventos MUST ser protegidos contra alteraciones (p. ej., append-only desde la aplicación, restricciones en base de datos y sellos o hash encadenado por lote), **sin diseñar una inmutabilidad absoluta** que impida cumplir obligaciones de eliminación o anonimización aprobadas.
-- **FR-013**: Las solicitudes de aceptación y retiro MUST ser idempotentes y prevenir duplicados para la misma combinación `(actor, documento, versión, tipo de evento)`.
-- **FR-014**: La exportación de evidencia MUST estar autorizada, limitada al tenant correspondiente y registrada en auditoría.
+- **FR-013**: Las solicitudes MUST ser idempotentes mediante `idempotency_key`; **la unicidad de solicitudes NO debe impedir** otorgar, retirar y volver a otorgar consentimiento ni registrar múltiples ciclos legítimos. El estado efectivo del consentimiento se reconstruye desde su historial.
+- **FR-014**: La generación de exportación (con efectos persistentes y auditoría) MUST usar POST; la descarga MUST requerir autorización y token de un solo uso, sin URLs públicas ni evidencia previsible.
 - **FR-015**: La conservación y eliminación/anonimización de eventos MUST seguir la política aprobada en D-11 y coordinarse con respaldos cifrados, sin borrar obligaciones fiscales o contractuales vigentes.
 
 **Experiencia de usuario**
