@@ -44,4 +44,5 @@ var All = []db.Migration{
 	{Name: "2026_12_12_000008_add_terms_snapshot_to_billing_records", Run: addTermsSnapshotToBillingRecordsTable},
 	{Name: "2026_12_16_000000_add_commercial_fields_to_commercial_leads", Run: addCommercialFieldsToCommercialLeads},
 	{Name: "2026_12_17_000000_create_avatar_cleanup_tasks_table", Run: createAvatarCleanupTasksTable},
+	{Name: "2026_12_25_000000_create_legal_acceptance_tables", Run: createLegalAcceptanceTables},
 }
