@@ -7,6 +7,15 @@
 
 > Esta especificación **no aprueba documentos legales**, **no implementa funcionalidad**, **no activa captación comercial** y es independiente del MCP nativo (`feat/nonify-mcp`) y del lanzamiento editorial. No reemplaza el dictamen de un abogado habilitado en Paraguay ni la decisión del propietario.
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: ¿Debe exigirse consentimiento de privacidad a todos los usuarios para cualquier tratamiento? → A: No; solo cuando sea la base jurídica aplicable validada por el abogado, conservando la constancia de presentación del aviso separada.
+- Q: ¿Puede la implementación anticipar obligaciones jurídicas aún no aprobadas como reglas definitivas? → A: No; se implementan mecanismos genéricos parametrizables y las reglas definitivas quedan pendientes de aprobación del propietario y del abogado.
+- Q: ¿Qué estado deben tener los documentos legales reales durante las pruebas? → A: `approved=false`; todas las pruebas usan documentos y usuarios ficticios en bases aisladas.
+- Q: ¿La feature depende del MCP nativo o del lanzamiento editorial? → A: No; es independiente de `feat/nonify-mcp` y de la publicación de páginas pendientes.
+
 ## Alcance y objetivo
 
 Registrar evidencia verificable, mínima y protegida de las aceptaciones contractuales y de los consentimientos de los usuarios de Nonify, de modo que sea posible demostrar **qué texto exacto, en qué versión, quién y cuándo** aceptó o consintió, y permitir su retiro o reaceptación conforme a derecho.
