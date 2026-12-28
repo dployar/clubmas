@@ -13,6 +13,7 @@ import (
 	adminhandlers "app/handlers/admin"
 	authhandlers "app/handlers/auth"
 	beneficiaryhandlers "app/handlers/beneficiary"
+	legalhandlers "app/handlers/legal"
 	merchanthandlers "app/handlers/merchant"
 	orghandlers "app/handlers/organization"
 	publichandlers "app/handlers/public"
@@ -82,6 +83,21 @@ func Web(route *routing.Router, cfg *config.Config) {
 			route.Get("/media/avatars/{kind}/{id}/{size}", authhandlers.AvatarMedia).Name("avatars.media").
 				Middleware(middleware.ThrottlePerMinute(120).WithBucket("avatar-media"))
 		})
+
+	legal := route.
+		Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}).
+		WithHead(head.Head{Robots: "noindex, nofollow"}).
+		Prefix("/legal").
+		Name("legal.")
+
+	legal.Get("/consents", legalhandlers.ConsentCenterPage).Name("consents.page")
+	legal.Get("/documents/{documentId}", legalhandlers.AcceptPage).Name("documents.page")
+	legal.Get("/documents/{documentId}/current", legalhandlers.DocumentCurrent).Name("documents.current")
+	legal.Get("/acceptances/history", legalhandlers.History).Name("acceptances.history")
+	legal.Post("/acceptances", legalhandlers.Accept).Name("acceptances.store")
+	legal.Post("/consents/{event}/withdraw", legalhandlers.Withdraw).Name("consents.withdraw")
+	legal.Post("/acceptances/export", legalhandlers.ExportCreate).Name("acceptances.export")
+	legal.Get("/acceptances/exports/{export}/download", legalhandlers.ExportDownload).Name("acceptances.download")
 
 	route.Middleware(goauth.Authenticate{}, goauth.RequireVerifiedEmail{}, web.MiddlewareFunc(appmiddleware.ActiveMembership)).
 		WithHead(head.Head{Robots: "noindex, nofollow"}).
