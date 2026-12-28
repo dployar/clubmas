@@ -1,6 +1,8 @@
 # Runbook de lanzamiento comercial
 
-**Fecha:** 2026-12-21 · **Versión:** preparación, sin ejecutar.
+**Fecha:** 2026-12-21 · **Actualizado:** 2026-12-27 · **Versión:** preparación, sin ejecutar.
+
+> Actualización 2026-12-27: PR #16 fusionado; feature 022 implementada en rama con PR pendiente; respaldo Linux/Droplet preparado sin instalar; R2 bloqueado por code 10042. Ver `launch-readiness-2026-12-27.md`.
 **Regla:** ninguna acción de este runbook se ejecuta sin autorización del
 propietario. No crear clientes reales ni activar captación en esta fase.
 
