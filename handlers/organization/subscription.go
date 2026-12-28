@@ -88,17 +88,41 @@ func Subscription(r *web.Request) *web.Response {
 		paymentStatuses[records[i].ID] = records[i].PaymentStatus()
 	}
 
+	capacity, err := billing.SubscriptionCapacitySummary(r, subscription, now)
+	if err != nil {
+		return web.Fail(err)
+	}
+	capacityChanges, err := model.Query[models.CapacityChange]().
+		WhereEq("organization_id", organization.ID).
+		OrderByDesc("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	lifecycleEvents, err := model.Query[models.SubscriptionLifecycleEvent]().
+		WhereEq("subscription_id", subscription.ID).
+		OrderByDesc("id").
+		Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
 	return inertia.Render("Organization/Subscription", inertia.Props{
-		"organization":    organization,
-		"subscription":    subscription,
-		"status":          subscription.EffectiveStatus(now),
-		"enabled":         subscription.IsEnabled(now),
-		"price":           price,
-		"terms":           terms,
-		"protectedUntil":  subscription.ProtectedUntil,
-		"period":          period,
-		"periods":         paginated,
-		"records":         records,
-		"paymentStatuses": paymentStatuses,
+		"organization":     organization,
+		"subscription":     subscription,
+		"status":           subscription.EffectiveStatus(now),
+		"contractualState": subscription.ContractualState(now),
+		"accessState":      subscription.AccessState(now),
+		"enabled":          subscription.IsEnabled(now),
+		"price":            price,
+		"terms":            terms,
+		"protectedUntil":   subscription.ProtectedUntil,
+		"period":           period,
+		"periods":          paginated,
+		"records":          records,
+		"paymentStatuses":  paymentStatuses,
+		"capacity":         capacity,
+		"capacityChanges":  capacityChanges,
+		"lifecycleEvents":  lifecycleEvents,
 	})
 }

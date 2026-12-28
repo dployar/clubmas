@@ -17,6 +17,7 @@ interface Subscription {
     billing_interval: string
     trial_ends_at: string | null
     commercial_acceptance_at: string | null
+    contract_ends_on: string | null
     protected_until: string | null
     annual_prepaid_at: string | null
     accepted_price_per_member: number | null
@@ -207,7 +208,18 @@ defineOptions({ layout: PortalLayout })
                                 class="cm-btn cm-btn-sm cm-btn-success"
                                 @click="act(row.organization.id, 'accept')"
                             >
-                                Aceptar comercialmente
+                                Activar contrato firmado
+                            </button>
+                            <button
+                                v-if="
+                                    row.subscription?.contract_ends_on &&
+                                    row.subscription.commercial_acceptance_at
+                                "
+                                type="button"
+                                class="cm-btn cm-btn-sm cm-btn-outline"
+                                @click="act(row.organization.id, 'renew')"
+                            >
+                                Registrar renovación firmada
                             </button>
                             <button
                                 v-if="row.enabled"
@@ -221,7 +233,7 @@ defineOptions({ layout: PortalLayout })
                                 v-if="row.status === 'suspended'"
                                 type="button"
                                 class="cm-btn cm-btn-sm cm-btn-success"
-                                @click="act(row.organization.id, 'accept')"
+                                @click="act(row.organization.id, 'reactivate')"
                             >
                                 Reactivar
                             </button>

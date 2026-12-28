@@ -66,6 +66,32 @@ fiscal de IVA/SIFEN/RUC/timbrado; ver matriz final. **Ningún documento real fue
 - **Comercial:** NO-GO hasta cerrar aprobaciones legales/fiscales, backups externos operativos, VPN y pruebas operativas de correo/Turnstile.
 
 
+## Candidato propuesto
+
+La siguiente versión propuesta es `v0.1.0-rc.6`, después del tag
+`v0.1.0-rc.5`. Incluye evidencia versionada, representación explícita,
+cotización y confirmación económica, ciclo de facturación y respaldo Linux.
+La imagen local de `81ab1c5` pasó la validación con Compose sintético,
+PostgreSQL 18, `nginx -t`, `/up` por HTTPS y arranque del worker y scheduler.
+El contenedor arranca como usuario sin privilegios y el árbol de la aplicación
+no contiene archivos de claves ni `.env`. No se verificó reproducibilidad
+binaria entre compilaciones independientes.
+
+El candidato definitivo sigue pendiente de integrar 022. Hoy la contratación
+requiere una aceptación del representante, pero la activación inicial puede
+preceder a la conciliación del primer pago. La simulación comercial valida el
+ciclo de cotización a cancelación y mantiene abierto ese orden de activación.
+
+En PostgreSQL 18.7 se validaron las migraciones desde cero y desde el esquema
+del tag `v0.1.0-rc.5`, con preservación de datos sintéticos y reejecución
+sin cambios. Antes de una migración real, verificar el commit de la imagen
+desplegada y el esquema de origen, obtener un respaldo cifrado, restaurarlo en
+una base aislada y repetir la actualización allí. Validar Compose, Nginx,
+`/up`, worker y scheduler antes de habilitar tráfico. Si se requiere recuperar
+un esquema anterior tras escrituras nuevas, restaurar una copia verificada en
+una base separada y reconciliar las operaciones posteriores al respaldo antes
+de conmutar. Las migraciones y restauraciones de producción requieren aprobación.
+
 ## Verificaciones de salida pendientes
 
 - [ ] Integrar #17 tras verificar cotización, permiso económico, aceptación jurídica, cierre mensual y complementos anuales.
@@ -78,7 +104,11 @@ fiscal de IVA/SIFEN/RUC/timbrado; ver matriz final. **Ningún documento real fue
 - [ ] Confirmar acceso administrativo y recuperación.
 - [ ] Simular el onboarding de una empresa y un comercio con datos ficticios.
 
-El respaldo existente del 26/12 fue verificado de nuevo por SHA-256 del
-archivo cifrado y del stream descifrado. La tarea de Windows registra
-`0xC000013A` como resultado del 27/12. Docker Desktop no tenía un motor activo
-al revisar la contingencia. El script Linux pasó una prueba local con PostgreSQL 18.7 y age. Se verificaron el manifiesto, ambos hashes, la restauración de una fila sintética y el rechazo de una segunda ejecución bajo el mismo bloqueo. Las unidades pasaron `systemd-analyze verify` apuntando a los ejecutables del worktree. Quedan pendientes la instalación y la prueba contra el destino externo.
+La contingencia manual del **28/12 a las 20:59:41 UTC** produjo un dump
+cifrado con manifiesto y `VERIFY_OK`. Se verificaron por separado ambos hashes,
+el catálogo de `pg_restore` y la ausencia de un dump en claro en el destino.
+La tarea de Windows sigue informando `0xC000013A`. Ese archivo acredita
+recuperabilidad de la contingencia manual y deja pendiente la continuidad
+automática. La restauración aislada del pipeline Linux se comprobó con datos
+sintéticos en PostgreSQL 18.7. Quedan pendientes la instalación del servicio,
+la subida externa y la prueba de restauración desde el destino externo.

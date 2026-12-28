@@ -73,6 +73,7 @@ func TestPilotEndToEndFlow(t *testing.T) {
 	}
 
 	// 3. Aceptación comercial.
+	recordSubscriptionContractFixture(t, client, organization, admin)
 	client.ActingAs(&admin).
 		Post(fmt.Sprintf("/admin/subscriptions/%d/accept", organization.ID), nil).
 		AssertRedirect("/admin/subscriptions")

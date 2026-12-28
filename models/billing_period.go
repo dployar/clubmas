@@ -15,6 +15,10 @@ type BillingPeriod struct {
 	EndsOn         time.Time  `json:"ends_on"`
 	Status         string     `json:"status"`
 	ClosedAt       *time.Time `json:"closed_at"`
+	PeriodKind     string     `json:"period_kind" db:",default"`
+	PeriodNumber   int        `json:"period_number" db:",default"`
+	RuleSnapshot   *JSON      `json:"rule_snapshot,omitempty"`
+	IdempotencyKey *string    `json:"idempotency_key,omitempty"`
 	CreatedAt      time.Time  `json:"created_at"`
 	UpdatedAt      time.Time  `json:"updated_at"`
 

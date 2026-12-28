@@ -76,6 +76,7 @@ func TestAcceptanceProtectsTheContractedConditions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	recordSubscriptionContractFixture(t, client, organization, admin)
 	client.ActingAs(&admin).
 		Post(fmt.Sprintf("/admin/subscriptions/%d/accept", organization.ID), nil).
 		AssertRedirect("/admin/subscriptions")

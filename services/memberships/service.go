@@ -16,6 +16,7 @@ import (
 
 	"app/mails"
 	"app/models"
+	"app/services/billing"
 	"app/services/tenancy"
 )
 
@@ -210,6 +211,11 @@ func Approve(ctx context.Context, request *models.EnrollmentRequest, reviewer *m
 		if err != nil {
 			return err
 		}
+		if membership == nil || !membership.IsActive() {
+			if err := billing.EnsureCapacityAvailableTx(ctx, locked.OrganizationID, now); err != nil {
+				return err
+			}
+		}
 		if membership == nil {
 			created := models.OrganizationMembership{
 				BenefitProgramID: locked.BenefitProgramID,
@@ -288,14 +294,33 @@ func Reject(ctx context.Context, request *models.EnrollmentRequest, reviewer *mo
 	})
 }
 
-// Activate habilita una membresía pendiente, suspendida o desactivada.
+// Activate habilita una membresía pendiente, suspendida o desactivada,
+// controlando la capacidad contratada de forma transaccional.
 func Activate(ctx context.Context, membership *models.OrganizationMembership, actor *models.User, ip string) error {
 	now := date.Now(ctx)
-	return updateStatus(ctx, membership, actor, ip, "membership.activated", db.Values{
-		"status":         models.MembershipActive,
-		"activated_at":   now,
-		"suspended_at":   nil,
-		"deactivated_at": nil,
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		locked, err := model.Query[models.OrganizationMembership]().WhereEq("id", membership.ID).LockForUpdate().First(ctx)
+		if err != nil {
+			return err
+		}
+		if !locked.IsActive() {
+			if err := billing.EnsureCapacityAvailableTx(ctx, locked.OrganizationID, now); err != nil {
+				return err
+			}
+		}
+		if err := model.Update(ctx, &locked, db.Values{
+			"status":         models.MembershipActive,
+			"activated_at":   now,
+			"suspended_at":   nil,
+			"deactivated_at": nil,
+		}); err != nil {
+			return err
+		}
+		*membership = locked
+		return tenancy.Write(ctx, actorID(actor), "membership.activated", "organization_membership", locked.ID, map[string]any{
+			"organization_id": locked.OrganizationID,
+			"status":          locked.Status,
+		}, ip)
 	})
 }
 

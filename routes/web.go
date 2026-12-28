@@ -159,6 +159,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Post("/enrollment-requests/{enrollment}/reject", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
 	organization.Get("/subscription", orghandlers.Subscription).Name("subscription")
+	organization.Post("/subscription/capacity/quote", orghandlers.SubscriptionQuoteCapacity).Name("subscription.capacity.quote")
+	organization.Post("/subscription/capacity/expand", orghandlers.SubscriptionExpandCapacity).Name("subscription.capacity.expand")
+	organization.Post("/subscription/capacity/reduce", orghandlers.SubscriptionReduceCapacity).Name("subscription.capacity.reduce")
+	organization.Post("/subscription/cancel", orghandlers.SubscriptionRequestCancel).Name("subscription.cancel")
+	organization.Post("/subscription/cancel/withdraw", orghandlers.SubscriptionWithdrawCancel).Name("subscription.cancel.withdraw")
 	organization.Get("/reports", orghandlers.Reports).Name("reports")
 
 	organization.Post("/avatar", orghandlers.AvatarStore).Name("avatar.store")
@@ -213,6 +218,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Get("/subscriptions", adminhandlers.SubscriptionsIndex).Name("subscriptions")
 	admin.Post("/subscriptions/{organization}/trial", adminhandlers.SubscriptionsEnable).Name("subscriptions.trial")
 	admin.Post("/subscriptions/{organization}/accept", adminhandlers.SubscriptionsAccept).Name("subscriptions.accept")
+	admin.Post("/subscriptions/{organization}/renew", adminhandlers.SubscriptionsRenew).Name("subscriptions.renew")
+	admin.Post("/subscriptions/{organization}/reactivate", adminhandlers.SubscriptionsReactivate).Name("subscriptions.reactivate")
 	admin.Post("/subscriptions/{organization}/suspend", adminhandlers.SubscriptionsSuspend).Name("subscriptions.suspend")
 	admin.Post("/subscriptions/{organization}/cancel", adminhandlers.SubscriptionsCancel).Name("subscriptions.cancel")
 	admin.Post("/subscriptions/{organization}/pricing", adminhandlers.PricingStore).Name("pricing.store")
@@ -226,7 +233,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Post("/representations/{representation}/revoke", adminhandlers.RepresentationsRevoke).Name("representations.revoke")
 
 	admin.Get("/billing", adminhandlers.BillingIndex).Name("billing")
+	admin.Get("/billing/rules", adminhandlers.BillingRulesIndex).Name("billing.rules")
+	admin.Post("/billing/exports", adminhandlers.BillingExportCreate).Name("billing.exports.store")
+	admin.Get("/billing/exports/{export}/download", adminhandlers.BillingExportDownload).Name("billing.exports.download")
+	admin.Post("/billing/payments/{payment}/reconcile", adminhandlers.PaymentsReconcile).Name("payments.reconcile")
+	admin.Post("/billing/payments/{payment}/reverse", adminhandlers.PaymentsReverse).Name("payments.reverse")
 	admin.Post("/billing/{record}/payments", adminhandlers.PaymentsStore).Name("payments.store")
+	admin.Post("/billing/{record}/adjustments", adminhandlers.AdjustmentsStore).Name("billing.adjustments.store")
 	admin.Post("/billing/{record}/confirm", adminhandlers.BillingConfirm).Name("billing.confirm")
 
 	admin.Get("/merchants", adminhandlers.MerchantsIndex).Name("merchants.index")

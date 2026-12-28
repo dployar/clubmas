@@ -19,6 +19,14 @@ const (
 	BillingStatusPartial = "partial"
 	// BillingStatusPaid indica que la suma de pagos cubre el total.
 	BillingStatusPaid = "paid"
+
+	BillingRecordKindRegular          = "regular"
+	BillingRecordKindAnnualComplement = "annual_complement"
+	BillingRecordKindAdjustment       = "adjustment"
+
+	FiscalNotApplicableInternal = "not_applicable_internal"
+	FiscalPendingSIFEN          = "pending_sifen"
+	FiscalIssued                = "issued"
 )
 
 // BillingLineItem es una línea de facturación de un programa.
@@ -79,29 +87,43 @@ func (l BillingLineItems) Members() int {
 }
 
 type BillingRecord struct {
-	ID              int64             `json:"id"`
-	BillingPeriodID int64             `json:"billing_period_id"`
-	BillableMembers int               `json:"billable_members"`
-	PricePerMember  int64             `json:"price_per_member"`
-	Amount          int64             `json:"amount"`
-	LineItems       *BillingLineItems `json:"line_items"`
-	TermsSnapshot   *JSON             `json:"terms_snapshot"`
-	Status          string            `json:"status"`
-	ConfirmedBy     *int64            `json:"confirmed_by"`
-	ConfirmedAt     *time.Time        `json:"confirmed_at"`
-	ReviewNote      *string           `json:"review_note"`
-	IsInternal      bool              `json:"is_internal"`
-	CreatedAt       time.Time         `json:"created_at"`
-	UpdatedAt       time.Time         `json:"updated_at"`
+	ID                   int64             `json:"id"`
+	BillingPeriodID      int64             `json:"billing_period_id"`
+	BillableMembers      int               `json:"billable_members"`
+	PricePerMember       int64             `json:"price_per_member"`
+	Amount               int64             `json:"amount"`
+	NetAmount            int64             `json:"net_amount"`
+	TaxAmount            int64             `json:"tax_amount"`
+	TotalAmount          int64             `json:"total_amount"`
+	Currency             string            `json:"currency" db:",default"`
+	DiscountAmount       int64             `json:"discount_amount"`
+	LineItems            *BillingLineItems `json:"line_items"`
+	TermsSnapshot        *JSON             `json:"terms_snapshot"`
+	RuleSnapshot         *JSON             `json:"rule_snapshot,omitempty"`
+	RecordKind           string            `json:"record_kind" db:",default"`
+	SourceRecordID       *int64            `json:"source_record_id,omitempty"`
+	FiscalDocumentStatus string            `json:"fiscal_document_status" db:",default"`
+	IdempotencyKey       *string           `json:"idempotency_key,omitempty"`
+	DueOn                *time.Time        `json:"due_on,omitempty"`
+	Status               string            `json:"status"`
+	ConfirmedBy          *int64            `json:"confirmed_by"`
+	ConfirmedAt          *time.Time        `json:"confirmed_at"`
+	ReviewNote           *string           `json:"review_note"`
+	IsInternal           bool              `json:"is_internal"`
+	CreatedAt            time.Time         `json:"created_at"`
+	UpdatedAt            time.Time         `json:"updated_at"`
 
 	BillingPeriod *BillingPeriod `json:"billing_period,omitzero" model:"belongs_to"`
 	Payments      []Payment      `json:"payments,omitzero" model:"has_many"`
 }
 
-// PaidAmount suma los pagos registrados.
+// PaidAmount suma los pagos no reversados.
 func (r *BillingRecord) PaidAmount() int64 {
 	var total int64
 	for _, payment := range r.Payments {
+		if payment.Status == PaymentStatusReversed {
+			continue
+		}
 		total += payment.Amount
 	}
 
