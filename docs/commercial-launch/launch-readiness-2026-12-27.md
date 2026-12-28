@@ -81,6 +81,4 @@ fiscal de IVA/SIFEN/RUC/timbrado; ver matriz final. **Ningún documento real fue
 El respaldo existente del 26/12 fue verificado de nuevo por SHA-256 del
 archivo cifrado y del stream descifrado. La tarea de Windows registra
 `0xC000013A` como resultado del 27/12. Docker Desktop no tenía un motor activo
-al revisar la contingencia. El streaming local con datos sintéticos se probó
-con PostgreSQL 16 y age. Queda pendiente la prueba del servicio completo con
-PostgreSQL 18, destino externo y restauración aislada.
+al revisar la contingencia. El script Linux pasó una prueba local con PostgreSQL 18.7 y age. Se verificaron el manifiesto, ambos hashes, la restauración de una fila sintética y el rechazo de una segunda ejecución bajo el mismo bloqueo. Las unidades pasaron `systemd-analyze verify` apuntando a los ejecutables del worktree. Quedan pendientes la instalación y la prueba contra el destino externo.

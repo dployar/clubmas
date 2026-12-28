@@ -168,8 +168,8 @@ if [[ -n "$EXTERNAL_REMOTE" ]]; then
     for upload_try in 1 2 3; do
         if rclone copyto "$ARCHIVE" "${EXTERNAL_REMOTE}/${NAME}" --s3-no-check-bucket >/dev/null 2>&1 \
             && rclone copyto "$MANIFEST" "${EXTERNAL_REMOTE}/${MANIFEST_NAME}" >/dev/null 2>&1; then
-            remote_sha="$(rclone cat "${EXTERNAL_REMOTE}/${NAME}" 2>/dev/null | sha256sum | awk '{print $1}')"
-            if [[ "$remote_sha" == "$ENC_SHA" ]]; then
+            if remote_sha="$(rclone cat "${EXTERNAL_REMOTE}/${NAME}" 2>/dev/null | sha256sum | awk '{print $1}')" \
+                && [[ "$remote_sha" == "$ENC_SHA" ]]; then
                 upload_ok=1
                 break
             fi
