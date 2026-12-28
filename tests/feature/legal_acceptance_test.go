@@ -58,6 +58,23 @@ func acceptPayload(version models.LegalDocumentVersion, eventType, key string) m
 	return payload
 }
 
+func grantLegalRepresentation(t *testing.T, client *laraveltest.Client, userID, orgID int64) {
+	t.Helper()
+	grantedBy := userID
+	grantedAt := time.Now().UTC().Add(-time.Hour)
+	org := orgID
+	row := models.ContractualRepresentation{
+		UserID:         userID,
+		OrganizationID: &org,
+		Scope:          "contractual",
+		GrantedBy:      grantedBy,
+		GrantedAt:      grantedAt,
+	}
+	if err := model.Create(client.Context(), &row); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func jsonBody(t *testing.T, res *webtest.Response) map[string]any {
 	t.Helper()
 	var body map[string]any
@@ -71,6 +88,7 @@ func TestLegalAcceptanceContractualIdempotencyAndRepresentation(t *testing.T) {
 	client := tests.New(t)
 	org, _ := createOrganizationBase(t, client)
 	admin := createOrganizationAdmin(t, client, org)
+	grantLegalRepresentation(t, client, admin.ID, org.ID)
 	outsider := client.Create(factories.User)
 	version := createLegalFixtureVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto contractual ficticio", models.ChangeMaterial, true)
 	unapproved := createLegalFixtureVersion(t, client, "DOC-TEST-UNAPPROVED", "0.1-fixture", "Borrador ficticio", models.ChangeMaterial, false)
@@ -159,6 +177,7 @@ func TestLegalVersioningMaterialVsEditorial(t *testing.T) {
 	client := tests.New(t)
 	org, _ := createOrganizationBase(t, client)
 	admin := createOrganizationAdmin(t, client, org)
+	grantLegalRepresentation(t, client, admin.ID, org.ID)
 	first := createLegalFixtureVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Versión inicial ficticia", models.ChangeMaterial, true)
 	client.ActingAs(&admin).PostJSON("/legal/acceptances", acceptPayload(first, models.EventContractualTerms, "key-v1")).
 		AssertStatus(http.StatusCreated)
@@ -185,6 +204,7 @@ func TestLegalExportAppliesFiltersAndHashesTokenAtRest(t *testing.T) {
 	client := tests.New(t)
 	org, _ := createOrganizationBase(t, client)
 	adminUser := createOrganizationAdmin(t, client, org)
+	grantLegalRepresentation(t, client, adminUser.ID, org.ID)
 	superadmin := client.Create(factories.User.State(factories.Superadmin))
 	version := createLegalFixtureVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto para exportación filtrada", models.ChangeMaterial, true)
 	client.ActingAs(&adminUser).PostJSON("/legal/acceptances", acceptPayload(version, models.EventContractualTerms, "filter-terms")).
@@ -224,6 +244,7 @@ func TestLegalExportUsesPostAndSingleUseDownload(t *testing.T) {
 	client := tests.New(t)
 	org, _ := createOrganizationBase(t, client)
 	admin := createOrganizationAdmin(t, client, org)
+	grantLegalRepresentation(t, client, admin.ID, org.ID)
 	superadmin := client.Create(factories.User.State(factories.Superadmin))
 	version := createLegalFixtureVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto para exportación", models.ChangeMaterial, true)
 	client.ActingAs(&admin).PostJSON("/legal/acceptances", acceptPayload(version, models.EventContractualTerms, "key-export")).
