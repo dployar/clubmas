@@ -58,24 +58,10 @@ func organizationRecords(ctx context.Context, organizationID int64) ([]models.Bi
 		return []models.BillingRecord{}, nil
 	}
 	periodIDs := make([]int64, 0, len(periods))
-	periodByID := map[int64]models.BillingPeriod{}
-	for _, p := range periods {
-		periodIDs = append(periodIDs, p.ID)
-		periodByID[p.ID] = p
+	for _, period := range periods {
+		periodIDs = append(periodIDs, period.ID)
 	}
-	records, err := model.Query[models.BillingRecord]().WhereIn("billing_period_id", periodIDs).OrderBy("id").Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]models.BillingRecord, 0, len(records))
-	for _, r := range records {
-		period := periodByID[r.BillingPeriodID]
-		if r.CreatedAt.Before(period.StartsOn) {
-			// keep record; time filtering uses period start below
-		}
-		out = append(out, r)
-	}
-	return out, nil
+	return model.Query[models.BillingRecord]().WhereIn("billing_period_id", periodIDs).OrderBy("id").Get(ctx)
 }
 
 func filterBillingRecords(ctx context.Context, records []models.BillingRecord, filter BillingExportFilter) ([]models.BillingRecord, error) {

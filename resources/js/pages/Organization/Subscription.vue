@@ -453,7 +453,7 @@ defineOptions({ layout: PortalLayout })
                     }}.
                 </div>
 
-                <div class="mt-6 grid gap-6 lg:grid-cols-2">
+                <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <form
                         class="flex flex-col gap-3 rounded-lg border border-border p-4"
                         @submit.prevent="expandCapacity"
@@ -469,7 +469,7 @@ defineOptions({ layout: PortalLayout })
                             v-model.number="capacityForm.delta"
                             type="number"
                             min="1"
-                            class="rounded border border-border px-3 py-2"
+                            class="w-full min-w-0 rounded border border-border px-3 py-2"
                         />
                         <label class="text-sm" for="expand-reason"
                             >Motivo</label
@@ -478,7 +478,7 @@ defineOptions({ layout: PortalLayout })
                             id="expand-reason"
                             v-model="capacityForm.reason"
                             type="text"
-                            class="rounded border border-border px-3 py-2"
+                            class="w-full min-w-0 rounded border border-border px-3 py-2"
                         />
                         <button
                             type="submit"
@@ -500,7 +500,7 @@ defineOptions({ layout: PortalLayout })
                             v-model.number="reductionForm.target_additional"
                             type="number"
                             min="0"
-                            class="rounded border border-border px-3 py-2"
+                            class="w-full min-w-0 rounded border border-border px-3 py-2"
                         />
                         <label class="text-sm" for="reduce-date"
                             >Fecha efectiva (opcional)</label
@@ -509,7 +509,7 @@ defineOptions({ layout: PortalLayout })
                             id="reduce-date"
                             v-model="reductionForm.effective_on"
                             type="date"
-                            class="rounded border border-border px-3 py-2"
+                            class="w-full min-w-0 rounded border border-border px-3 py-2"
                         />
                         <button
                             type="submit"
@@ -533,7 +533,7 @@ defineOptions({ layout: PortalLayout })
                     </p>
                     <div class="mt-3 flex flex-wrap gap-3">
                         <form
-                            class="flex flex-1 flex-wrap gap-2"
+                            class="flex min-w-0 flex-1 flex-wrap gap-2"
                             @submit.prevent="requestCancellation"
                         >
                             <label class="sr-only" for="cancel-reason"
@@ -544,7 +544,7 @@ defineOptions({ layout: PortalLayout })
                                 v-model="cancellationForm.reason"
                                 type="text"
                                 placeholder="Motivo (opcional)"
-                                class="min-w-48 flex-1 rounded border border-border px-3 py-2"
+                                class="min-w-0 flex-[1_1_12rem] rounded border border-border px-3 py-2"
                             />
                             <button
                                 type="submit"

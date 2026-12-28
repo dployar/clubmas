@@ -374,17 +374,6 @@ func SendTrialReminders(ctx context.Context, at time.Time) error {
 	return nil
 }
 
-// periodWindowFor conserva compatibilidad; los flujos nuevos usan
-// SubscriptionPeriodWindow.
-func periodWindowFor(interval string, cutoffDay int, at time.Time) (time.Time, time.Time) {
-	start, monthlyEnd := periodWindow(cutoffDay, at)
-	if interval != models.BillingIntervalAnnual {
-		return start, monthlyEnd
-	}
-
-	return start, start.AddDate(1, 0, 0).AddDate(0, 0, -1)
-}
-
 func periodWindow(cutoffDay int, at time.Time) (time.Time, time.Time) {
 	if cutoffDay < 1 || cutoffDay > 28 {
 		cutoffDay = 1
