@@ -7,7 +7,39 @@
 
 > Esta feature **no implementa** todavía el ciclo de facturación. Las reglas económicas actuales no se modifican sin aprobación expresa. No presenta comprobantes internos como facturas fiscales autorizadas; SIFEN y obligaciones tributarias quedan pendientes de validación del contador. `approved=false` en documentos legales se conserva.
 
+## Clarifications
+
+### Session 2026-12-27
+
+- Q: ¿Las reglas propuestas de inicio de ciclo (día 1 vs aniversario), cobro de altas (alternativa A vs B), reemplazo sin cargo, devolución anual y preaviso de cancelación quedan aprobadas con esta especificación? → A: No; siguen pendientes de aprobación expresa del propietario, abogado y contador y se modelan como parámetros configurables bloqueados hasta esa decisión.
+- Q: ¿El modelo de plazas contratadas reutilizables reemplaza el padrón de colaboradores activos como base de facturación? → A: Se evalúa como propuesta de diseño separando plaza contratada de persona asignada; la regla de facturación por plaza o por colaborador activo no se fija hasta aprobación y debe quedar parametrizada.
+- Q: ¿La conciliación de pagos puede modificar el importe de un período o comprobante ya cerrado? → A: No; los registros cerrados son inmutables. La conciliación registra pagos, diferencias y, si corresponde, un registro de ajuste nuevo y trazable; nunca reescribe el emitido.
+- Q: ¿Los comprobantes internos pueden presentarse como factura fiscal? → A: No; todo comprobante interno queda marcado `is_internal=true` y como no fiscal hasta validación de SIFEN por el contador.
+- Q: ¿Los plazos de mora, preaviso de cancelación y alícuota de IVA quedan fijados en esta feature? → A: No; dependen de D-04, D-06, D-07 y de la validación del contador. El IVA del ejemplo se conserva como ilustrativo y configurable.
+
 ## Alcance y reglas establecidas
+
+### Matriz de estado de reglas
+
+| Regla | Estado | Fuente |
+|---|---|---|
+| Gs. 150.000 + IVA mínimo mensual, hasta 15 colaboradores; Gs. 10.000 + IVA adicional | Aprobada | Matriz de condiciones comerciales 2026-12-17 |
+| Prueba gratuita de exactamente 30 días, sin conversión automática | Aprobada | Matriz 2026-12-17 y spec |
+| Altas sin prorrateo (mes completo) y protección de precio 12 meses | Aprobada | Matriz 2026-12-17 y constitución |
+| Descuento anual 10% por pago anticipado | Aprobada | Matriz 2026-12-17 y constitución |
+| Cancelación efectiva al finalizar el período contratado; sin renovación automática | Aprobada | Matriz 2026-12-17 y spec |
+| Sin devolución automática por baja voluntaria | Propuesta pendiente | Spec §Reglas propuestas 3 |
+| Separación neto/IVA/total en PYG y snapshot de condiciones | Aprobada como requisito técnico; alícuota pendiente del contador | Spec y constitución |
+| Comprobante interno diferenciado de factura fiscal (SIFEN) | Aprobada como restricción técnica; validación fiscal pendiente | Spec y D-04/D-11 |
+| Inicio de período: día 1 vs aniversario de contratación | Propuesta pendiente | Spec §Reglas propuestas 1 |
+| Altas: cobro en período de activación (A) vs desde siguiente corte (B) | Propuesta pendiente | Spec §Reglas propuestas 2 |
+| Reemplazo dentro del mismo período sin nuevo cargo | Propuesta pendiente | Spec §Reglas propuestas 2 |
+| Contrato anual con complementario por altas y mes de activación incluido | Propuesta pendiente; ejemplo aritmético validado | Spec §Reglas propuestas 3 y 4 |
+| Máquina de estados/atributos del ciclo de suscripción | Propuesta pendiente de simplificación | Spec §Reglas propuestas 5 |
+| Mora, suspensión y preaviso de cancelación | Pendiente de abogado | D-06, D-07 y spec §Reglas propuestas 5 |
+| Conciliación de pagos y ajustes | Propuesta de diseño pendiente | Spec §Reglas propuestas 6 |
+
+
 
 - Gs. 150.000 + IVA por mes por hasta 15 colaboradores.
 - Gs. 10.000 + IVA por colaborador adicional.
