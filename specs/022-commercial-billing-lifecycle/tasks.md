@@ -118,7 +118,7 @@
 ## Phase 8: Polish & Cross-Cutting Concerns
 
 - [x] T048 [P] Actualizar `docs/precios-facturacion.md` y artefactos 022 con reglas aprobadas vs diseño/pendientes de validación legal/fiscal
-- [ ] T049 [P] Agregar E2E `tests/e2e/billing-lifecycle.spec.ts` con fixture demo y verificación móvil
+- [x] T049 [P] Agregar E2E `tests/e2e/billing-lifecycle.spec.ts` con fixture demo y verificación móvil
 - [x] T050 [P] Verificar ausencia de secretos, `resources/content/legal/index.json` sin aprobaciones (`approved=false`) y precios aprobados sin cambios
 - [ ] T051 Ejecutar `gofmt`, `go vet`, `go build`, `go test -count=1 ./...`, `go test -race -p 1 ./...`, `bun run check`, `bun run types:check`, `bun run build`, migraciones desde cero y sobre versión anterior; evidencia en PR de feature 022
 
@@ -151,3 +151,8 @@
 - Chromium a 320 px pasó la vista, el descarte y el reintento sobre respuestas
   simuladas. La confirmación real se ejercitó en los escenarios de integración
   mensual y anual sobre PostgreSQL. WebKit local carece de bibliotecas del host.
+
+- El HEAD funcional `81ab1c5` pasó los siete checks de GitHub, incluidos
+  Chromium, WebKit y móvil. El cierre mensual de prueba se ejercitó por el
+  scheduler y conservó la cotización autorizada. T051 queda abierto hasta cotejar
+  la imagen desplegada y validar la integración del HEAD final en main.
