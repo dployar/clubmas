@@ -4,6 +4,7 @@ import (
 	"errors"
 	"net/http"
 
+	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -12,6 +13,7 @@ import (
 
 	"app/models"
 	"app/services/legalacceptance"
+	"app/services/representation"
 	"app/services/tenancy"
 )
 
@@ -73,7 +75,6 @@ func resolveActor(r *web.Request) (*actorContext, error) {
 		if ok {
 			role := "org_admin"
 			ctx.Role = &role
-			ctx.Capacity = models.CapacityAuthorizedRepresentative
 		}
 		ctx.TabletTenant = true
 		return ctx, nil
@@ -89,7 +90,6 @@ func resolveActor(r *web.Request) (*actorContext, error) {
 		if ok {
 			role := "merchant_admin"
 			ctx.Role = &role
-			ctx.Capacity = models.CapacityAuthorizedRepresentative
 		}
 		ctx.TabletTenant = true
 		return ctx, nil
@@ -162,7 +162,13 @@ func Accept(r *web.Request) *web.Response {
 		form.EventType == models.EventSubscriptionContract ||
 		form.EventType == models.EventContractualReacceptance ||
 		form.EventType == models.EventMerchantAgreement {
-		capacity = actor.Capacity
+		authorized, authErr := representation.HasActive(r.Context(), actor.User.ID, actor.OrgID, actor.MerchantID, form.EventType, date.Now(r))
+		if authErr != nil {
+			return web.Fail(authErr)
+		}
+		if authorized {
+			capacity = models.CapacityAuthorizedRepresentative
+		}
 	}
 
 	event, idempotent, err := legalacceptance.Record(r.Context(), legalacceptance.RecordInput{
