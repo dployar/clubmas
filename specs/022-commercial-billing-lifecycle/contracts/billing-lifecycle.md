@@ -62,3 +62,22 @@ Defaults de diseño: `billing_anchor=contract_anniversary`, `additional_charge_m
 - `404` recurso de otro tenant/inexistente.
 - `409` transición inválida, período cerrado o conflicto de idempotencia.
 - `422` datos inválidos o regla pendiente que bloquea emisión definitiva (con detalle de regla).
+
+
+## Cotización de ampliación
+
+`POST /organization/subscription/capacity/quote` recibe `delta` y un motivo opcional.
+Devuelve el resumen económico y un identificador opaco. La cotización vence a
+los diez minutos y queda registrada con actor, organización, suscripción y
+snapshot de condiciones en el historial comercial.
+
+`POST /organization/subscription/capacity/expand` recibe solo `quote_id`.
+Requiere administración de la organización y el permiso económico independiente
+`billing_capacity`. Confirma contra el snapshot bajo bloqueo de la suscripción.
+Un reintento con el mismo identificador conserva el resultado. Las cotizaciones
+vencidas o con condiciones distintas deben solicitarse nuevamente.
+
+La autorización económica permite ampliar plazas dentro del contrato vigente.
+La contratación, renovación y cambios de condiciones contractuales requieren
+una nueva manifestación del representante autorizado. Las operaciones comerciales
+reales dependen de revisión jurídica y de una configuración fiscal aprobada.

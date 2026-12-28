@@ -34,12 +34,12 @@ func TestOrganizationSubscriptionCapacityAndCancellationRoutes(t *testing.T) {
 
 	client.ActingAs(&admin).Get("/organization/subscription").AssertOK().AssertInertia("Organization/Subscription")
 
-	client.ActingAs(&admin).Post("/organization/subscription/capacity/expand", url.Values{
-		"delta": {"2"}, "reason": {"ampliación"}, "idempotency_key": {"web-expand-1"},
-	}).AssertRedirect("/organization/subscription")
+	client.ActingAs(&admin).PostJSON("/organization/subscription/capacity/expand", map[string]any{
+		"delta": 2,
+	}).AssertStatus(http.StatusUnprocessableEntity)
 	fresh, _ := model.Query[models.Subscription]().Find(client.Context(), sub.ID)
-	if fresh.AdditionalCapacity != 2 {
-		t.Fatalf("capacidad adicional = %d", fresh.AdditionalCapacity)
+	if fresh.AdditionalCapacity != 0 {
+		t.Fatalf("ampliación sin cotización: %d", fresh.AdditionalCapacity)
 	}
 	client.ActingAs(&admin).Post("/organization/subscription/cancel", url.Values{
 		"reason": {"fin"}, "idempotency_key": {"web-cancel-1"},

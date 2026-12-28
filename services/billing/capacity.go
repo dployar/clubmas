@@ -114,6 +114,10 @@ func EnsureCapacityAvailable(ctx context.Context, organizationID int64, at time.
 // ExpandCapacity amplía capacidad adicional de forma transaccional e idempotente.
 // En contrato anual emite el complemento por los meses restantes.
 func ExpandCapacity(ctx context.Context, subscription *models.Subscription, delta int, actor *models.User, reason string, idempotencyKey *string, at time.Time, ip string) (*models.CapacityChange, *models.BillingRecord, error) {
+	return expandCapacity(ctx, subscription, delta, actor, reason, idempotencyKey, at, ip, nil, nil)
+}
+
+func expandCapacity(ctx context.Context, subscription *models.Subscription, delta int, actor *models.User, reason string, idempotencyKey *string, at time.Time, ip string, validate func(context.Context, *models.Subscription) error, verifyRecord func(*models.BillingRecord) error) (*models.CapacityChange, *models.BillingRecord, error) {
 	if subscription == nil || delta <= 0 {
 		return nil, nil, ErrInvalidCapacity
 	}
@@ -125,7 +129,7 @@ func ExpandCapacity(ctx context.Context, subscription *models.Subscription, delt
 			return err
 		}
 		if idempotencyKey != nil && *idempotencyKey != "" {
-			if existing, err := model.Query[models.CapacityChange]().WhereEq("idempotency_key", *idempotencyKey).First(tx); err == nil {
+			if existing, err := model.Query[models.CapacityChange]().WhereEq("subscription_id", sub.ID).WhereEq("idempotency_key", *idempotencyKey).First(tx); err == nil {
 				change = &existing
 				if existing.BillingRecordID != nil {
 					if rec, recErr := model.Query[models.BillingRecord]().Find(tx, *existing.BillingRecordID); recErr == nil {
@@ -134,6 +138,11 @@ func ExpandCapacity(ctx context.Context, subscription *models.Subscription, delt
 				}
 				return nil
 			} else if !db.IsNotFound(err) {
+				return err
+			}
+		}
+		if validate != nil {
+			if err := validate(tx, &sub); err != nil {
 				return err
 			}
 		}
@@ -156,7 +165,7 @@ func ExpandCapacity(ctx context.Context, subscription *models.Subscription, delt
 		}
 		if err := model.Create(tx, change); err != nil {
 			if db.IsUniqueViolation(err) && idempotencyKey != nil {
-				if existing, findErr := model.Query[models.CapacityChange]().WhereEq("idempotency_key", *idempotencyKey).First(tx); findErr == nil {
+				if existing, findErr := model.Query[models.CapacityChange]().WhereEq("subscription_id", sub.ID).WhereEq("idempotency_key", *idempotencyKey).First(tx); findErr == nil {
 					change = &existing
 					return nil
 				}
@@ -179,6 +188,11 @@ func ExpandCapacity(ctx context.Context, subscription *models.Subscription, delt
 					return err
 				}
 				change.BillingRecordID = &complement.ID
+			}
+		}
+		if verifyRecord != nil {
+			if err := verifyRecord(record); err != nil {
+				return err
 			}
 		}
 		if err := recordLifecycleEvent(tx, &sub, models.LifecycleCapacityExpanded, actor, reason, at, nil, idempotencyKey, nil); err != nil {

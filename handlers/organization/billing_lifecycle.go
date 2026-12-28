@@ -17,39 +17,53 @@ import (
 	"app/services/tenancy"
 )
 
-type ExpandCapacityForm struct {
-	Delta          int    `json:"delta"`
-	Reason         string `json:"reason"`
-	IdempotencyKey string `json:"idempotency_key"`
+type QuoteCapacityForm struct {
+	Delta  int    `json:"delta"`
+	Reason string `json:"reason"`
 }
 
-func (f *ExpandCapacityForm) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Delta, rule.Required, rule.Min(1)),
-		rule.Field(&f.Reason, rule.Max(255)),
-		rule.Field(&f.IdempotencyKey, rule.Max(100)),
-	)
+func (f *QuoteCapacityForm) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Delta, rule.Required, rule.Min(1), rule.Max(10000)),
+		rule.Field(&f.Reason, rule.Max(255)))
 }
 
-func SubscriptionExpandCapacity(r *web.Request) *web.Response {
-	organization, subscription, ok := managedSubscription(r)
+func SubscriptionQuoteCapacity(r *web.Request) *web.Response {
+	_, sub, ok := managedSubscription(r)
 	if !ok {
 		return web.Abort(http.StatusForbidden)
 	}
-	_ = organization
-	form, err := r.Validate[ExpandCapacityForm]()
+	form, err := r.Validate[QuoteCapacityForm]()
 	if err != nil {
 		return web.Fail(err)
 	}
-	var key *string
-	if form.IdempotencyKey != "" {
-		key = &form.IdempotencyKey
+	quote, err := billing.QuoteCapacity(r.Context(), sub, models.CurrentUser(r.Context()), form.Delta, form.Reason, date.Now(r))
+	if err != nil {
+		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(subscriptionErrorStatus(err))
 	}
-	if _, _, err := billing.ExpandCapacity(r.Context(), subscription, form.Delta, models.CurrentUser(r.Context()), form.Reason, key, date.Now(r), r.IP()); err != nil {
-		return web.Abortf(subscriptionErrorStatus(err), "%s", err.Error())
+	return web.JSON(quote)
+}
+
+type ConfirmCapacityForm struct {
+	QuoteID string `json:"quote_id"`
+}
+
+func (f *ConfirmCapacityForm) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.QuoteID, rule.Required, rule.Max(80)))
+}
+
+func SubscriptionExpandCapacity(r *web.Request) *web.Response {
+	_, sub, ok := managedSubscription(r)
+	if !ok {
+		return web.Abort(http.StatusForbidden)
 	}
-	r.Session().Flash("status", "Capacidad ampliada.")
-	return web.RedirectRoute("organization.subscription")
+	form, err := r.Validate[ConfirmCapacityForm]()
+	if err != nil {
+		return web.Fail(err)
+	}
+	if err := billing.ConfirmCapacityQuote(r.Context(), sub, models.CurrentUser(r.Context()), form.QuoteID, date.Now(r), r.IP()); err != nil {
+		return web.JSON(map[string]string{"message": err.Error()}).WithStatus(subscriptionErrorStatus(err))
+	}
+	return web.JSON(map[string]string{"message": "Capacidad ampliada."})
 }
 
 type ReduceCapacityForm struct {
@@ -169,6 +183,10 @@ func managedSubscription(r *web.Request) (*models.Organization, *models.Subscrip
 
 func subscriptionErrorStatus(err error) int {
 	switch {
+	case errors.Is(err, billing.ErrCapacityBillingPermission):
+		return http.StatusForbidden
+	case errors.Is(err, billing.ErrCapacityQuote), errors.Is(err, billing.ErrRulePending):
+		return http.StatusConflict
 	case errors.Is(err, billing.ErrCapacityExceeded):
 		return http.StatusUnprocessableEntity
 	case errors.Is(err, billing.ErrInvalidCapacity), errors.Is(err, billing.ErrCancellationNotActive), errors.Is(err, billing.ErrInvalidTransition):

@@ -156,3 +156,14 @@ Historial de ampliaciones, reducciones programadas, reemplazos y asignaciones de
 | `BillingExport.created_at` | timestamptz | NOT NULL | Auditoría |
 
 **Reglas**: token de un solo uso, hash en base, descarga por mismo administrador, aislamiento por tenant, comprobante interno no fiscal marcado.
+
+
+### Cotización de capacidad
+
+`subscription_lifecycle_events` registra `capacity_quoted` con un identificador
+opaco único, el actor, organización, suscripción, instante y vencimiento.
+`metadata.terms` conserva los importes enteros PYG, plan, capacidad, período y
+evidencia contractual usada en el cálculo. La confirmación utiliza una clave
+distinta derivada del identificador y vinculada a `capacity_changes`. Una
+cotización sola no reserva plazas ni genera un cargo. Un cierre mensual que
+difiere de las condiciones confirmadas queda pendiente de revisión.

@@ -136,6 +136,16 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 		}
 		months := AnnualMonths(&subscription)
 		amount := CalculatePeriod(terms, lines, annualPaid(&subscription, at), months, taxRate)
+		if subscription.BillingInterval != models.BillingIntervalAnnual {
+			matches, err := monthlyQuotesMatch(ctx, period, amount, terms, taxRate)
+			if err != nil {
+				return err
+			}
+			if !matches {
+				record, err = openPendingReview(ctx, period, "El cierre difiere de la ampliación autorizada; requiere revisión comercial.")
+				return err
+			}
+		}
 		items := amount.BillingLineItems()
 		termsSnapshot := terms.Snapshot()
 		rulesSnapshot := RulesSnapshot(ctx, at)

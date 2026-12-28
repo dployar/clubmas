@@ -36,22 +36,13 @@ func remainingContractMonths(subscription *models.Subscription, period *models.B
 	} else if period != nil {
 		start = period.StartsOn.In(loc)
 	}
-	localAt := at.In(loc)
-	elapsed := (localAt.Year()-start.Year())*12 + int(localAt.Month()-start.Month())
-	if elapsed < 0 {
-		elapsed = 0
+	start = time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, loc)
+	for elapsed := 1; elapsed < AnnualContractMonths; elapsed++ {
+		if at.Before(AddMonthsAnchored(start, elapsed)) {
+			return AnnualContractMonths - elapsed + 1
+		}
 	}
-	if elapsed >= AnnualContractMonths {
-		elapsed = AnnualContractMonths - 1
-	}
-	remaining := AnnualContractMonths - elapsed
-	if remaining < 1 {
-		remaining = 1
-	}
-	if remaining > AnnualContractMonths {
-		remaining = AnnualContractMonths
-	}
-	return remaining
+	return 1
 }
 
 // CreateAnnualComplementRecord emite el comprobante interno complementario por

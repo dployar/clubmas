@@ -16,7 +16,8 @@ test('suscripción muestra capacidad contratada reutilizable y acciones explíci
     await expect(page.getByRole('heading', { name: 'Capacidad contratada' })).toBeVisible();
     await expect(page.getByText('Incluida en el plan')).toBeVisible();
     await expect(page.getByText('Plazas disponibles')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Confirmar ampliación' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Solicitar cotización' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Confirmar ampliación' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Solicitar cancelación' })).toBeVisible();
 
     const diagnostics = await page.evaluate(() => {

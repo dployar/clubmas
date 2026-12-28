@@ -134,9 +134,9 @@
 
 - **FR-001**: La prueba gratuita MUST durar exactamente 30 días y no extenderse automáticamente hasta el siguiente corte.
 - **FR-002**: Al vencer la prueba sin contratación expresa, el sistema MUST suspender el acceso; no cobrar sin contratación expresa.
-- **FR-003**: El primer período pago MUST iniciar en un período mensual completo según la regla aprobada (día 1 o aniversario de contratación), sin cobro retroactivo.
-- **FR-004**: Altas posteriores al corte MUST seguir la alternativa aprobada (A cobro en período de activación sin prorrateo; B desde el siguiente corte), con registro verificable de colaboradores facturables.
-- **FR-005**: Bajas posteriores al corte MUST reflejarse en el período siguiente; definir el tratamiento de reemplazo dentro del mismo período.
+- **FR-003**: El primer período pago MUST iniciar en un período mensual completo por aniversario de contratación para contratos nuevos, sin cobro retroactivo.
+- **FR-004**: Las altas MUST reutilizar capacidad disponible. Una ampliación requiere cotización del servidor y confirmación explícita por un actor con autorización económica. Se cobra el período de activación sin prorrateo.
+- **FR-005**: Las reducciones de capacidad solicitadas MUST reflejarse en el siguiente período aplicable. Una baja libera la plaza para reemplazo sin cargo y no reduce la capacidad contratada.
 - **FR-006**: Reactivaciones MUST no generar doble cobro del mismo período.
 - **FR-007**: Contratos anuales MUST pagarse anticipadamente por 12 meses, con descuento del 10% sobre mínimo y adicionales, precio unitario protegido 12 meses y factura complementaria por nuevos colaboradores durante los meses restantes incluyendo el mes de activación.
 - **FR-008**: El complemento anual MUST calcularse como en el ejemplo corregido (15 base + 5 altas en mes 3 → 5 × 10.000 × 10 = 500.000; descuento 10% = 50.000; neto 450.000; IVA ilustrativo 45.000; total 495.000).

@@ -159,6 +159,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Post("/enrollment-requests/{enrollment}/reject", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
 	organization.Get("/subscription", orghandlers.Subscription).Name("subscription")
+	organization.Post("/subscription/capacity/quote", orghandlers.SubscriptionQuoteCapacity).Name("subscription.capacity.quote")
 	organization.Post("/subscription/capacity/expand", orghandlers.SubscriptionExpandCapacity).Name("subscription.capacity.expand")
 	organization.Post("/subscription/capacity/reduce", orghandlers.SubscriptionReduceCapacity).Name("subscription.capacity.reduce")
 	organization.Post("/subscription/cancel", orghandlers.SubscriptionRequestCancel).Name("subscription.cancel")

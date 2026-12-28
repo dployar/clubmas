@@ -273,7 +273,7 @@ func TestBillingAnnualContractExampleAndComplement(t *testing.T) {
 	}
 
 	expKey := "annual-expand-5"
-	_, comp, err := billing.ExpandCapacity(ctx, &sub, 5, nil, "5 plazas mes 3", &expKey, time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC), "127.0.0.1")
+	_, comp, err := billing.ExpandCapacity(ctx, &sub, 5, nil, "5 plazas mes 3", &expKey, time.Date(2026, time.March, 15, 12, 0, 0, 0, time.UTC), "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -284,7 +284,7 @@ func TestBillingAnnualContractExampleAndComplement(t *testing.T) {
 		t.Fatal("complemento debe vincularse al registro anual regular")
 	}
 	// Reintento idempotente de la ampliación no duplica complemento.
-	_, comp2, err := billing.ExpandCapacity(ctx, &sub, 5, nil, "retry", &expKey, time.Date(2026, time.March, 15, 0, 0, 0, 0, time.UTC), "127.0.0.1")
+	_, comp2, err := billing.ExpandCapacity(ctx, &sub, 5, nil, "retry", &expKey, time.Date(2026, time.March, 15, 12, 0, 0, 0, time.UTC), "127.0.0.1")
 	if err != nil || comp2 == nil || comp2.ID != comp.ID {
 		t.Fatalf("ampliación idempotente falló: %v %v", comp2, err)
 	}
@@ -294,7 +294,7 @@ func TestBillingAnnualContractExampleAndComplement(t *testing.T) {
 	}
 	// Segunda ampliación sucesiva: mes 4 => 9 meses restantes.
 	key2 := "annual-expand-2"
-	_, comp3, err := billing.ExpandCapacity(ctx, &sub, 2, nil, "2 plazas mes 4", &key2, time.Date(2026, time.April, 15, 0, 0, 0, 0, time.UTC), "127.0.0.1")
+	_, comp3, err := billing.ExpandCapacity(ctx, &sub, 2, nil, "2 plazas mes 4", &key2, time.Date(2026, time.April, 15, 12, 0, 0, 0, time.UTC), "127.0.0.1")
 	if err != nil {
 		t.Fatal(err)
 	}

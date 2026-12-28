@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PortalLayout from '../../layouts/PortalLayout.vue'
-import { Link, router } from '@inertiajs/vue3'
-import { reactive } from 'vue'
+import { Link, router, useHttp } from '@inertiajs/vue3'
+import { reactive, ref } from 'vue'
 import { formatDate, formatGuaranies } from '../../lib/format'
 import { statusLabel } from '../../lib/labels'
 
@@ -129,11 +129,52 @@ defineProps<{
     lifecycleEvents: LifecycleEvent[]
 }>()
 
-const capacityForm = reactive({
+interface CapacityQuote {
+    id: string
+    current: number
+    available: number
+    delta: number
+    new_capacity: number
+    terms: { price_per_member: number }
+    period_start: string
+    period_end: string
+    effective_on: string
+    expires_at: string
+    months: number
+    subtotal: number
+    discount: number
+    net: number
+    tax: number
+    total: number
+    monthly_net: number
+    annual: boolean
+}
+
+const capacityForm = useHttp<{ delta: number; reason: string }, CapacityQuote>({
     delta: 1,
     reason: '',
-    idempotency_key: '',
 })
+const confirmation = useHttp<{ quote_id: string }, { message: string }>({
+    quote_id: '',
+})
+const quote = ref<CapacityQuote | null>(null)
+const quoteError = ref('')
+const quoteStatus = ref('')
+
+async function requestQuote(): Promise<void> {
+    quote.value = null
+    quoteError.value = ''
+    quoteStatus.value = ''
+    try {
+        quote.value = await capacityForm.post(
+            '/organization/subscription/capacity/quote',
+        )
+    } catch {
+        quoteError.value =
+            'No se pudo cotizar. Verificá que el contrato y la configuración fiscal estén vigentes.'
+    }
+}
+
 const reductionForm = reactive({
     target_additional: 0,
     effective_on: '',
@@ -142,11 +183,21 @@ const reductionForm = reactive({
 })
 const cancellationForm = reactive({ reason: '', idempotency_key: '' })
 
-function expandCapacity(): void {
-    router.post('/organization/subscription/capacity/expand', {
-        ...capacityForm,
-        idempotency_key: capacityForm.idempotency_key || undefined,
-    })
+async function expandCapacity(): Promise<void> {
+    if (!quote.value || confirmation.processing) return
+    confirmation.quote_id = quote.value.id
+    quoteError.value = ''
+    try {
+        const result = await confirmation.post(
+            '/organization/subscription/capacity/expand',
+        )
+        quote.value = null
+        quoteStatus.value = result.message
+        router.reload()
+    } catch {
+        quoteError.value =
+            'No se pudo confirmar. Si se interrumpió la conexión, reintentá esta cotización. Si venció o cambió, solicitá otra.'
+    }
 }
 
 function scheduleReduction(): void {
@@ -456,7 +507,7 @@ defineOptions({ layout: PortalLayout })
                 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                     <form
                         class="flex flex-col gap-3 rounded-lg border border-border p-4"
-                        @submit.prevent="expandCapacity"
+                        @submit.prevent="requestQuote"
                     >
                         <h3 class="font-semibold">
                             Solicitar ampliación de capacidad
@@ -467,6 +518,11 @@ defineOptions({ layout: PortalLayout })
                         <input
                             id="expand-delta"
                             v-model.number="capacityForm.delta"
+                            @input="quote = null"
+                            :disabled="
+                                capacityForm.processing ||
+                                confirmation.processing
+                            "
                             type="number"
                             min="1"
                             class="w-full min-w-0 rounded border border-border px-3 py-2"
@@ -477,15 +533,156 @@ defineOptions({ layout: PortalLayout })
                         <input
                             id="expand-reason"
                             v-model="capacityForm.reason"
+                            @input="quote = null"
+                            :disabled="
+                                capacityForm.processing ||
+                                confirmation.processing
+                            "
                             type="text"
                             class="w-full min-w-0 rounded border border-border px-3 py-2"
                         />
                         <button
                             type="submit"
+                            :disabled="
+                                capacityForm.processing ||
+                                confirmation.processing
+                            "
                             class="rounded-lg bg-primary px-4 py-2 text-primary-foreground"
                         >
-                            Confirmar ampliación
+                            {{
+                                capacityForm.processing
+                                    ? 'Cotizando…'
+                                    : 'Solicitar cotización'
+                            }}
                         </button>
+                        <p v-if="quoteError" role="alert" class="text-sm">
+                            {{ quoteError }}
+                        </p>
+                        <p v-if="quoteStatus" role="status" class="text-sm">
+                            {{ quoteStatus }}
+                        </p>
+                        <section
+                            v-if="quote"
+                            aria-label="Cotización de ampliación"
+                            class="space-y-3 text-sm"
+                        >
+                            <dl class="space-y-1">
+                                <div>
+                                    <dt class="font-semibold">
+                                        Capacidad actual y disponible
+                                    </dt>
+                                    <dd>
+                                        {{ quote.current }} contratadas ·
+                                        {{ quote.available }} disponibles
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Ampliación y nueva capacidad
+                                    </dt>
+                                    <dd>
+                                        {{ quote.delta }} adicionales ·
+                                        {{ quote.new_capacity }} en total
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Precio unitario mensual
+                                    </dt>
+                                    <dd>
+                                        {{
+                                            formatGuaranies(
+                                                quote.terms.price_per_member,
+                                            )
+                                        }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Período contractual
+                                    </dt>
+                                    <dd>
+                                        {{ formatDate(quote.period_start) }}
+                                        hasta el inicio del
+                                        {{ formatDate(quote.period_end) }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Fecha efectiva
+                                    </dt>
+                                    <dd>
+                                        {{ formatDate(quote.effective_on) }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Condiciones de cobro
+                                    </dt>
+                                    <dd>
+                                        {{
+                                            quote.annual
+                                                ? `Complemento por ${quote.months} meses restantes, incluido el de activación`
+                                                : 'Cargo por el período completo, sin prorrateo'
+                                        }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">Subtotal</dt>
+                                    <dd>
+                                        {{ formatGuaranies(quote.subtotal) }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">Descuento</dt>
+                                    <dd>
+                                        {{ formatGuaranies(quote.discount) }}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">Neto</dt>
+                                    <dd>{{ formatGuaranies(quote.net) }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">Impuestos</dt>
+                                    <dd>{{ formatGuaranies(quote.tax) }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="font-semibold">
+                                        Total a autorizar
+                                    </dt>
+                                    <dd>{{ formatGuaranies(quote.total) }}</dd>
+                                </div>
+                                <div v-if="!quote.annual">
+                                    <dt class="font-semibold">
+                                        Nueva mensualidad neta
+                                    </dt>
+                                    <dd>
+                                        {{ formatGuaranies(quote.monthly_net) }}
+                                    </dd>
+                                </div>
+                            </dl>
+                            <button
+                                type="button"
+                                class="rounded-lg bg-primary px-4 py-2 text-primary-foreground"
+                                :disabled="confirmation.processing"
+                                @click="expandCapacity"
+                            >
+                                {{
+                                    confirmation.processing
+                                        ? 'Confirmando…'
+                                        : 'Confirmar ampliación'
+                                }}
+                            </button>
+                            <button
+                                type="button"
+                                class="block rounded-lg border border-border px-4 py-2"
+                                :disabled="confirmation.processing"
+                                @click="quote = null"
+                            >
+                                Descartar cotización
+                            </button>
+                        </section>
                     </form>
                     <form
                         class="flex flex-col gap-3 rounded-lg border border-border p-4"
