@@ -221,6 +221,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Post("/pricing/{plan}/end", adminhandlers.PricingEnd).Name("pricing.end")
 	admin.Get("/pricing/history", adminhandlers.PricingHistory).Name("pricing.history")
 
+	admin.Get("/representations", adminhandlers.RepresentationsIndex).Name("representations.index")
+	admin.Post("/representations", adminhandlers.RepresentationsStore).Name("representations.store")
+	admin.Post("/representations/{representation}/revoke", adminhandlers.RepresentationsRevoke).Name("representations.revoke")
+
 	admin.Get("/billing", adminhandlers.BillingIndex).Name("billing")
 	admin.Post("/billing/{record}/payments", adminhandlers.PaymentsStore).Name("payments.store")
 	admin.Post("/billing/{record}/confirm", adminhandlers.BillingConfirm).Name("billing.confirm")

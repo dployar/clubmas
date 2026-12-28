@@ -79,6 +79,19 @@ func legalAcceptanceVersion(t *testing.T, client *laraveltest.Client, docID, ver
 	return row
 }
 
+func grantLegalRepresentation(t *testing.T, client *laraveltest.Client, userID, orgID int64) {
+	t.Helper()
+	grantedAt := time.Now().UTC().Add(-time.Hour)
+	org := orgID
+	row := models.ContractualRepresentation{
+		UserID: userID, OrganizationID: &org, Scope: "contractual",
+		GrantedBy: userID, GrantedAt: grantedAt,
+	}
+	if err := model.Create(client.Context(), &row); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func legalPayload(version models.LegalDocumentVersion, eventType, key string) map[string]any {
 	return map[string]any{
 		"document_id":           version.DocumentID,
@@ -95,6 +108,8 @@ func TestLegalAcceptanceIsolationBetweenOrganizations(t *testing.T) {
 	orgA, adminA := legalAcceptanceOrgAdmin(t, client, "organizacion-a")
 	orgB, adminB := legalAcceptanceOrgAdmin(t, client, "organizacion-b")
 	version := legalAcceptanceVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto contractual ficticio")
+	grantLegalRepresentation(t, client, adminA.ID, orgA.ID)
+	grantLegalRepresentation(t, client, adminB.ID, orgB.ID)
 
 	client.ActingAs(&adminA).PostJSON("/legal/acceptances", legalPayload(version, models.EventContractualTerms, "a-1")).AssertStatus(http.StatusCreated)
 	client.ActingAs(&adminB).PostJSON("/legal/acceptances", legalPayload(version, models.EventContractualTerms, "b-1")).AssertStatus(http.StatusCreated)
@@ -270,6 +285,7 @@ func TestLegalAcceptanceConcurrentIdempotencyAndUniqueness(t *testing.T) {
 	client := tests.New(t)
 	org, admin := legalAcceptanceOrgAdmin(t, client, "organizacion-concurrente")
 	version := legalAcceptanceVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto contractual ficticio")
+	grantLegalRepresentation(t, client, admin.ID, org.ID)
 	orgID := org.ID
 	actorID := admin.ID
 	role := "org_admin"
