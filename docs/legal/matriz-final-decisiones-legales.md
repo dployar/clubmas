@@ -21,7 +21,7 @@ Ninguna decisión técnica se considera aprobación jurídica o fiscal. Los nuev
 | D-14 | Responsabilidad contractual | Tope 12 meses salvo dolo/ley imperativa | Propuesta | LEG-002, LEG-004 | Sin cambio técnica | Abogado | Sí | No | Sí |
 | D-15 | Transferencias internacionales | Documentar mecanismo por proveedor; Cloudinary/EE.UU. pendiente | Pendiente abogado | LEG-001, LEG-006, LEG-008 | Sin cambio técnica | Abogado | Sí | No | Sí |
 | D-16 | Incidentes de seguridad | Aviso 48/72 h y runbook; responsable pendiente | Propuesta | LEG-001, LEG-006, LEG-009 | Sin runbook formal aún | Abogado + propietario | Sí | No | Sí para DPA |
-| D-17 | Aceptación por versión | Implementado registro de evidencia, idempotencia, exportación y retención (feature 021); representación explícita en corrección separada | Implementado; capacidad jurídica efectiva pendiente revisión | LEG-002, LEG-004, LEG-001 | Feature 021 + PR de representación | Propietario + abogado | Sí | No | Sí |
+| D-17 | Aceptación por versión | Implementado registro de evidencia, idempotencia, exportación y retención (feature 021); representación explícita fusionada en PR #18 | Implementado; capacidad jurídica efectiva pendiente revisión | LEG-002, LEG-004, LEG-001 | Feature 021 + PR #18 | Propietario + abogado | Sí | No | Sí |
 | D-18 | DPO / contacto privacidad | Contacto `hola@nonify.app`; evaluar DPO según reglamento | Propuesta | LEG-001, LEG-006 | Contacto público | Abogado | Sí | No | No con contacto |
 
 ## Reglas de uso
@@ -31,3 +31,5 @@ Ninguna decisión técnica se considera aprobación jurídica o fiscal. Los nuev
 - Las reglas fiscales (IVA discriminado, RUC, timbrado, SIFEN, conservación) requieren
   validación del contador antes de emitir documentos reales.
 - La política definitiva de cancelación, devoluciones y mora requiere revisión jurídica.
+
+El PR #18 integra el control técnico. La aprobación del propietario y las revisiones profesional y fiscal pendientes se registran por decisión antes de habilitar contratación real.

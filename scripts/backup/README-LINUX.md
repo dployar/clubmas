@@ -49,7 +49,7 @@ como único mecanismo de respaldo.
 - `flock` evita ejecuciones simultáneas; `systemd` agrega `Persistent=true` y
   límites `CPUQuota`, `MemoryMax`, `TasksMax`.
 - `PGPASSFILE` con permisos 600/400; URL rechaza contraseña embebida y
-  `sslmode=disable` salvo bandera explícita de prueba local aislada.
+  `sslmode=disable` únicamente para la excepción de prueba en loopback; la operación requiere `sslmode=verify-full`.
 - La clave privada age no se copia al Droplet; `restore-verify.sh` exige el
   archivo de identidad en el equipo operador y borra el dump temporal con
   `shred`.

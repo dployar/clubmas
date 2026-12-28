@@ -8,8 +8,8 @@ La matriz de seguimiento de las 18 decisiones está en `docs/legal/matriz-final-
 | Ítem | Estado | Evidencia / nota |
 |---|---|---|
 | Feature 021 — aceptación legal y consentimientos | **VERIFICADO / FUSIONADO** | PR #16 fusionado en `main` (`ce35947`); 7/7 checks verdes; 22 casos E2E; documentos reales `approved=false` |
-| Representación contractual explícita | **PREPARADO (rama separada)** | `fix/legal-representation-authorization`: autorización explícita, historial, revocación no retroactiva; no fusionado |
-| Feature 022 — ciclo comercial y facturación | **IMPLEMENTADO en rama / PR pendiente** | Capacidad contratada reutilizable, aniversario, prueba 30 días, anual/complemento, cancelación programada, mora parametrizada, pagos/conciliación/ajustes, exportación; reglas fiscales/jurídicas siguen pendientes |
+| Representación contractual explícita | **FUSIONADO** | PR #18 integrado en `7c9b8c4`; autorización explícita, historial y revocación no retroactiva. Validación jurídica pendiente. |
+| Feature 022 — ciclo comercial y facturación | **EN VERIFICACIÓN / PR #17** | Capacidad contratada reutilizable, aniversario, prueba 30 días, anual/complemento, cancelación programada, mora parametrizada, pagos/conciliación/ajustes, exportación; reglas fiscales/jurídicas siguen pendientes |
 | Feature 020 / lanzamiento comercial | **FUSIONADO** | PR #14 en `main` (`00295b5`); textos legales/publicaciones siguen bloqueados |
 | MCP nativo | **NO INTEGRADO** | Fuera de alcance; sin cambios |
 
@@ -64,3 +64,23 @@ fiscal de IVA/SIFEN/RUC/timbrado; ver matriz final. **Ningún documento real fue
 
 - **Técnico:** GO para revisar y fusionar las correcciones/PR pendientes bajo autorización; implementación 022 y respaldo Linux listos para revisión, no desplegados.
 - **Comercial:** NO-GO hasta cerrar aprobaciones legales/fiscales, backups externos operativos, VPN y pruebas operativas de correo/Turnstile.
+
+
+## Verificaciones de salida pendientes
+
+- [ ] Integrar #17 tras verificar cotización, permiso económico, aceptación jurídica, cierre mensual y complementos anuales.
+- [ ] Revisar los nueve borradores con el propietario y el abogado. Validar IVA, RUC, timbrado, SIFEN y vencimientos con el contador.
+- [ ] Aprobar el paquete editorial.
+- [ ] Verificar prueba externa de Resend y recepción y respuesta en los buzones de soporte autorizados.
+- [ ] Probar Turnstile con un token real en un entorno autorizado.
+- [ ] Confirmar la decisión de custodia de activos Cloudinary.
+- [ ] Autorizar destino privado para backups, verificar subida, restauración y monitoreo independiente.
+- [ ] Confirmar acceso administrativo y recuperación.
+- [ ] Simular el onboarding de una empresa y un comercio con datos ficticios.
+
+El respaldo existente del 26/12 fue verificado de nuevo por SHA-256 del
+archivo cifrado y del stream descifrado. La tarea de Windows registra
+`0xC000013A` como resultado del 27/12. Docker Desktop no tenía un motor activo
+al revisar la contingencia. El streaming local con datos sintéticos se probó
+con PostgreSQL 16 y age. Queda pendiente la prueba del servicio completo con
+PostgreSQL 18, destino externo y restauración aislada.

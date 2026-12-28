@@ -75,14 +75,12 @@ need mktemp
 if [[ "$DATABASE_DIRECT_URL" =~ ^postgres(ql)?://[^/:]+:[^@]+@ ]]; then
     fail "la URL no debe incluir contraseña; use PGPASSFILE 0600"
 fi
-if [[ "$DATABASE_DIRECT_URL" == *sslmode=disable* ]]; then
-    [[ "${ALLOW_INSECURE_TLS_FOR_TEST:-0}" == "1" ]] || fail "sslmode=disable prohibido en operación; use verify-full o require"
-elif [[ "$DATABASE_DIRECT_URL" != *sslmode=require* && "$DATABASE_DIRECT_URL" != *sslmode=verify-full* && "$DATABASE_DIRECT_URL" != *sslmode=verify-ca* ]]; then
-    # Agregamos sslmode=require si no viene explícito; Neon exige TLS.
-    if [[ "$DATABASE_DIRECT_URL" == *\?* ]]; then
-        DATABASE_DIRECT_URL="${DATABASE_DIRECT_URL}&sslmode=require"
-    else
-        DATABASE_DIRECT_URL="${DATABASE_DIRECT_URL}?sslmode=require"
+# Restringe la URL a host, usuario y base sin parámetros de autenticación.
+# PGPASSFILE contiene la contraseña; verify-full valida certificado y host.
+if [[ ! "$DATABASE_DIRECT_URL" =~ ^postgres(ql)?://[a-zA-Z0-9_.-]+@[a-zA-Z0-9.-]+(:[0-9]+)?/[a-zA-Z0-9_.-]+[?]sslmode=verify-full$ ]]; then
+    if [[ "${ALLOW_INSECURE_TLS_FOR_TEST:-0}" != "1" ||
+        ! "$DATABASE_DIRECT_URL" =~ ^postgres(ql)?://[a-zA-Z0-9_.-]+@127[.]0[.]0[.]1(:[0-9]+)?/[a-zA-Z0-9_.-]+[?]sslmode=disable$ ]]; then
+        fail "use una URL directa sin contraseña con sslmode=verify-full"
     fi
 fi
 export PGPASSFILE
@@ -138,11 +136,11 @@ while (( attempt < max_attempts )); do
     wait "$age_pid"
     age_status=$?
     set -e
-    if [[ "${pipe_status[0]}" == "0" && "$age_status" == "0" && -s "$PARTIAL" && -s "$PLAIN_SHA_FILE" ]]; then
+    if [[ "${pipe_status[*]}" == "0 0 0 0" && "$age_status" == "0" && -s "$PARTIAL" && -s "$PLAIN_SHA_FILE" ]]; then
         created=1
         break
     fi
-    log "RETRY attempt=${attempt} pg_dump_rc=${pipe_status[0]:-?} age_rc=${age_status}"
+    log "RETRY attempt=${attempt} pipeline_rc=${pipe_status[*]} age_rc=${age_status}"
     rm -f "$PARTIAL"
     sleep $(( attempt * 5 ))
 done
