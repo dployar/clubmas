@@ -204,23 +204,29 @@ func RenewSubscription(ctx context.Context, subscription *models.Subscription, n
 		if err != nil {
 			return err
 		}
-		if sub.ContractEndsOn != nil && !newEnd.After(*sub.ContractEndsOn) {
-			return ErrInvalidTransition
-		}
 		if idempotencyKey != nil && *idempotencyKey != "" {
-			if _, err := model.Query[models.SubscriptionLifecycleEvent]().WhereEq("idempotency_key", *idempotencyKey).First(tx); err == nil {
+			if _, err := model.Query[models.SubscriptionLifecycleEvent]().WhereEq("subscription_id", sub.ID).WhereEq("event_type", models.LifecycleRenewed).WhereEq("idempotency_key", *idempotencyKey).First(tx); err == nil {
 				*subscription = sub
 				return nil
 			} else if !db.IsNotFound(err) {
 				return err
 			}
 		}
-		newStart := at
-		if sub.ContractEndsOn != nil {
-			newStart = *sub.ContractEndsOn
+		if sub.ContractEndsOn == nil || sub.CommercialAcceptanceAt == nil {
+			return ErrInvalidTransition
+		}
+		newStart := *sub.ContractEndsOn
+		if !newEnd.Equal(AddMonthsAnchored(newStart, AnnualMonths(&sub))) {
+			return ErrInvalidTransition
+		}
+		acceptance, err := requireSubscriptionAcceptance(tx, &sub, sub.CommercialAcceptanceAt, at)
+		if err != nil {
+			return err
 		}
 		if err := model.Update(tx, &sub, db.Values{
 			"status":                    models.SubscriptionActive,
+			"commercial_acceptance_at":  at,
+			"accepted_by":               *acceptance.ActorUserID,
 			"contract_started_on":       newStart,
 			"contract_ends_on":          newEnd,
 			"cancellation_requested_at": nil,
@@ -229,7 +235,7 @@ func RenewSubscription(ctx context.Context, subscription *models.Subscription, n
 		}); err != nil {
 			return err
 		}
-		if err := recordLifecycleEvent(tx, &sub, models.LifecycleRenewed, actor, reason, at, &newStart, idempotencyKey, map[string]any{"contract_ends_on": newEnd}); err != nil {
+		if err := recordLifecycleEvent(tx, &sub, models.LifecycleRenewed, actor, reason, at, &newStart, idempotencyKey, map[string]any{"contract_ends_on": newEnd, "legal_acceptance_id": acceptance.ID}); err != nil {
 			return err
 		}
 		*subscription = sub

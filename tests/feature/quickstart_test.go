@@ -99,7 +99,8 @@ func TestQuickstartScenarios(t *testing.T) {
 	if err := model.Create(client.Context(), &protectedSubscription); err != nil {
 		t.Fatal(err)
 	}
-	acting.Post(fmt.Sprintf("/admin/subscriptions/%d/accept", protectedOrganization.ID), nil).AssertRedirect("/admin/subscriptions")
+	recordSubscriptionContractFixture(t, client, protectedOrganization, superadmin)
+	acting.ActingAs(&superadmin).Post(fmt.Sprintf("/admin/subscriptions/%d/accept", protectedOrganization.ID), nil).AssertRedirect("/admin/subscriptions")
 
 	freshProtected, err := model.Query[models.Subscription]().Find(client.Context(), protectedSubscription.ID)
 	if err != nil {

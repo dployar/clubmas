@@ -73,11 +73,32 @@ func EnableTrial(ctx context.Context, subscription *models.Subscription, actor *
 // AcceptCommercial registra la aceptación comercial, la tarifa acordada y el
 // inicio del primer período pago.
 func AcceptCommercial(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
-	if !subscription.CanTransitionTo(models.SubscriptionActive) {
+	if subscription == nil || actor == nil {
+		return ErrInvalidTransition
+	}
+	return db.Transaction(ctx, func(tx context.Context) error {
+		locked, err := model.Query[models.Subscription]().WhereEq("id", subscription.ID).LockForUpdate().First(tx)
+		if err != nil {
+			return err
+		}
+		if err := acceptCommercial(tx, &locked, actor, ip); err != nil {
+			return err
+		}
+		*subscription = locked
+		return nil
+	})
+}
+
+func acceptCommercial(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
+	if subscription.CommercialAcceptanceAt != nil || !subscription.CanTransitionTo(models.SubscriptionActive) {
 		return ErrInvalidTransition
 	}
 
 	now := date.Now(ctx)
+	acceptance, err := requireSubscriptionAcceptance(ctx, subscription, nil, now)
+	if err != nil {
+		return err
+	}
 
 	kind := ""
 	program, err := model.Query[models.BenefitProgram]().
@@ -123,7 +144,7 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 	if err := model.Update(ctx, subscription, db.Values{
 		"status":                    models.SubscriptionActive,
 		"commercial_acceptance_at":  now,
-		"accepted_by":               actor.ID,
+		"accepted_by":               *acceptance.ActorUserID,
 		"accepted_price_per_member": price,
 		"billing_starts_on":         billingStart,
 		"billing_anchor":            anchor,
@@ -142,7 +163,10 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 	subscription.ContractEndsOn = &contractEnd
 	subscription.TermsSnapshot = &snapshot
 	subscription.ProtectedUntil = &protectedUntil
-	_ = recordLifecycleEvent(ctx, subscription, models.LifecycleAccepted, actor, "aceptación comercial", now, &billingStart, nil, nil)
+	if err := recordLifecycleEvent(ctx, subscription, models.LifecycleAccepted, actor, "aceptación comercial", now, &billingStart, nil,
+		map[string]any{"legal_acceptance_id": acceptance.ID}); err != nil {
+		return err
+	}
 
 	return audit(ctx, actor, "subscription.commercial_accepted", subscription.ID, ip)
 }

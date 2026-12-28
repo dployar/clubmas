@@ -28,6 +28,7 @@ func TestConversionRecordsWhoAcceptedAndWithWhichConditions(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	representative := recordSubscriptionContractFixture(t, client, organization, admin)
 	client.ActingAs(&admin).
 		Post(fmt.Sprintf("/admin/subscriptions/%d/accept", organization.ID), nil).
 		AssertRedirect("/admin/subscriptions")
@@ -39,7 +40,7 @@ func TestConversionRecordsWhoAcceptedAndWithWhichConditions(t *testing.T) {
 	if fresh.Status != models.SubscriptionActive {
 		t.Fatalf("estado = %q, se esperaba active", fresh.Status)
 	}
-	if fresh.AcceptedBy == nil || *fresh.AcceptedBy != admin.ID {
+	if fresh.AcceptedBy == nil || *fresh.AcceptedBy != representative.ID {
 		t.Fatal("la conversión debe registrar al autor de la aceptación")
 	}
 	if fresh.CommercialAcceptanceAt == nil {

@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
 	"go.laravel.com/webtest"
@@ -15,6 +16,7 @@ import (
 	"app/database/factories"
 	"app/models"
 	"app/services/legalacceptance"
+	"app/services/representation"
 	"app/tests"
 )
 
@@ -42,6 +44,51 @@ func createLegalFixtureVersion(t *testing.T, client *laraveltest.Client, docID, 
 		t.Fatal(err)
 	}
 	return versionRow
+}
+
+func recordSubscriptionContractFixture(t *testing.T, client *laraveltest.Client, org models.Organization, platform models.User) models.User {
+	t.Helper()
+	representative := createOrganizationAdmin(t, client, org)
+	version := createLegalFixtureVersion(t, client, "fixture-subscription-contract", "1", "Contrato SaaS ficticio", models.ChangeMaterial, true)
+	if err := model.Update(client.Context(), &version, db.Values{"slug": "contrato-suscripcion"}); err != nil {
+		t.Fatal(err)
+	}
+	_, err := representation.Grant(client.Context(), representation.GrantInput{
+		UserID: representative.ID, OrganizationID: &org.ID, Scope: models.EventSubscriptionContract,
+	}, &platform, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&representative).PostJSON("/legal/acceptances",
+		acceptPayload(version, models.EventSubscriptionContract, "subscription-fixture")).AssertStatus(http.StatusCreated)
+	return representative
+}
+
+func TestSubscriptionActivationRejectsRevokedRepresentativeWithoutErasingEvidence(t *testing.T) {
+	client := tests.New(t)
+	platform := client.Create(factories.User.State(factories.Superadmin))
+	org, _ := createOrganizationBase(t, client)
+	sub := models.Subscription{OrganizationID: org.ID, Status: models.SubscriptionTrialing, CutoffDay: 1}
+	if err := model.Create(client.Context(), &sub); err != nil {
+		t.Fatal(err)
+	}
+	activate := fmt.Sprintf("/admin/subscriptions/%d/accept", org.ID)
+	client.ActingAs(&platform).Post(activate, nil).AssertStatus(http.StatusConflict)
+	representative := recordSubscriptionContractFixture(t, client, org, platform)
+	grant, err := model.Query[models.ContractualRepresentation]().WhereEq("organization_id", org.ID).
+		WhereEq("user_id", representative.ID).First(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := representation.Revoke(client.Context(), grant.ID, &platform, "fixture", time.Now(), ""); err != nil {
+		t.Fatal(err)
+	}
+	client.ActingAs(&platform).Post(activate, nil).AssertStatus(http.StatusConflict)
+	count, err := model.Query[models.LegalAcceptanceEvent]().WhereEq("organization_id", org.ID).
+		WhereEq("event_type", models.EventSubscriptionContract).Count(client.Context())
+	if err != nil || count != 1 {
+		t.Fatalf("la revocación alteró la evidencia: %d %v", count, err)
+	}
 }
 
 func acceptPayload(version models.LegalDocumentVersion, eventType, key string) map[string]any {

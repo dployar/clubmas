@@ -134,6 +134,6 @@
   `TestBillingCapacityQuoteConfirmation` ejecutó los ejemplos mensual y anual y casos
   de cotización vencida o alterada, actor distinto, cambio de capacidad e impuesto,
   reintento y reglas de aceptación y autorización financiera.
-- Analyze conserva 16 requisitos y 7 criterios. Sigue abierto el vínculo entre la
-  activación o renovación operativa y una nueva aceptación jurídica del representante.
-  Faltan pruebas de navegador sobre confirmación real y una simulación comercial completa.
+- Analyze conserva 16 requisitos y 7 criterios. La activación y el servicio de renovación exigen evidencia contractual de un
+  representante vigente. Falta verificar la renovación desde su entrada comercial,
+  la confirmación en navegador y una simulación comercial completa.

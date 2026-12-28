@@ -34,6 +34,7 @@ func TestAcceptCommercialStoresPriceAndFirstBillingPeriod(t *testing.T) {
 	}
 	pilotMembership(t, client, organization.ID, program.ID, user.Email, models.MembershipActive, &user.ID)
 
+	representative := recordSubscriptionContractFixture(t, client, organization, admin)
 	client.ActingAs(&admin).
 		Post(fmt.Sprintf("/admin/subscriptions/%d/accept", organization.ID), nil).
 		AssertRedirect("/admin/subscriptions")
@@ -46,7 +47,7 @@ func TestAcceptCommercialStoresPriceAndFirstBillingPeriod(t *testing.T) {
 	if fresh.Status != models.SubscriptionActive {
 		t.Fatalf("estado = %q, se esperaba active", fresh.Status)
 	}
-	if fresh.AcceptedBy == nil || *fresh.AcceptedBy != admin.ID {
+	if fresh.AcceptedBy == nil || *fresh.AcceptedBy != representative.ID {
 		t.Fatal("la aceptación debe conservar quién la registró")
 	}
 	if fresh.CommercialAcceptanceAt == nil {
@@ -88,6 +89,7 @@ func TestLateAcceptanceStartsNextCutoffWithoutRetroactiveBilling(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	recordSubscriptionContractFixture(t, client, organization, admin)
 	client.ActingAs(&admin).
 		Post(fmt.Sprintf("/admin/subscriptions/%d/accept", organization.ID), nil).
 		AssertRedirect("/admin/subscriptions")

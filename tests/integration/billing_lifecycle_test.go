@@ -17,6 +17,8 @@ import (
 	"app/database/factories"
 	"app/models"
 	"app/services/billing"
+	"app/services/legalacceptance"
+	"app/services/representation"
 	"app/tests"
 )
 
@@ -310,7 +312,7 @@ func TestBillingCancellationWithdrawalAndExpressRenewal(t *testing.T) {
 	_, _, sub := lifecycleFixture(t, client, "Cancel SA", 5)
 	actor := client.Create(factories.User)
 	end := time.Date(2026, time.February, 15, 12, 0, 0, 0, time.UTC)
-	if err := model.Update(ctx, &sub, db.Values{"contract_ends_on": end}); err != nil {
+	if err := model.Update(ctx, &sub, db.Values{"contract_ends_on": end, "commercial_acceptance_at": *sub.ContractStartedOn}); err != nil {
 		t.Fatal(err)
 	}
 	key := "cancel-1"
@@ -343,6 +345,35 @@ func TestBillingCancellationWithdrawalAndExpressRenewal(t *testing.T) {
 	// Renovación exclusivamente expresa.
 	newEnd := billing.AddMonthsAnchored(end, 1)
 	renewKey := "renew-1"
+	if _, err := billing.RenewSubscription(ctx, &fresh, newEnd, &actor, "", &renewKey, end, ""); !errors.Is(err, billing.ErrInvalidTransition) {
+		t.Fatalf("renovación sin aceptación nueva: %v", err)
+	}
+	platform := client.Create(factories.User.State(factories.Superadmin))
+	if _, err := representation.Grant(ctx, representation.GrantInput{
+		UserID: actor.ID, OrganizationID: &sub.OrganizationID, Scope: models.EventSubscriptionContract, GrantedAt: at,
+	}, &platform, ""); err != nil {
+		t.Fatal(err)
+	}
+	approvedBy := "fixture"
+	contract := models.LegalDocumentVersion{
+		DocumentID: "fixture-renewal", Slug: "contrato-suscripcion", Version: "1", Language: "es",
+		PresentedText: "Renovación expresa ficticia", EffectiveFrom: at, ChangeClassification: models.ChangeMaterial,
+		Approved: true, ApprovedBy: &approvedBy, ApprovedAt: &at,
+	}
+	contract.SHA256 = legalacceptance.SHA256Text(contract.PresentedText)
+	if err := model.Create(ctx, &contract); err != nil {
+		t.Fatal(err)
+	}
+	capacity := models.CapacityAuthorizedRepresentative
+	event := models.LegalAcceptanceEvent{
+		EventType: models.EventSubscriptionContract, DocumentVersionID: contract.ID, ActorUserID: &actor.ID,
+		OrganizationID: &sub.OrganizationID, RepresentationCapacity: &capacity, OccurredAt: at,
+		PresentedTextSHA256: contract.SHA256, AcceptanceMethod: models.MethodExplicitCheckbox,
+		EvidenceRef: "fixture-renewal", IntegrityHash: contract.SHA256,
+	}
+	if err := model.Create(ctx, &event); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := billing.RenewSubscription(ctx, &fresh, newEnd, &actor, "renovación expresa", &renewKey, end, "127.0.0.1"); err != nil {
 		t.Fatal(err)
 	}
