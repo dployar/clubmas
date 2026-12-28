@@ -261,12 +261,15 @@ func TestBillingCapacityQuoteConfirmation(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				record, err := billing.ClosePeriod(ctx, period.ID, *fresh.ContractEndsOn)
-				if err != nil || record == nil || record.Status != models.BillingRecordIssued ||
+				if err := billing.CloseDuePeriods(ctx, *fresh.ContractEndsOn); err != nil {
+					t.Fatal(err)
+				}
+				record, err := model.Query[models.BillingRecord]().WhereEq("billing_period_id", period.ID).First(ctx)
+				if err != nil || record.Status != models.BillingRecordIssued ||
 					record.NetAmount != 200000 || record.TaxAmount != 20000 || record.TotalAmount != 220000 {
 					t.Fatalf("el cierre mensual no conserva el importe autorizado: %+v %v", record, err)
 				}
-				billed = *record
+				billed = record
 			}
 
 			payment, err := billing.RecordPayment(ctx, billed.ID, billing.PaymentInput{

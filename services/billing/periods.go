@@ -103,6 +103,11 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 			return nil
 		}
 
+		if subscription.ContractEndsOn != nil &&
+			!civilBillingDate(period.StartsOn).Before(civilBillingDate(subscription.ContractEndsOn.In(asuncionLocation))) {
+			return nil
+		}
+
 		// Una aceptación previa sin primero período pago no se puede reconstruir.
 		if subscription.BillingStartsOn == nil && subscription.CommercialAcceptanceAt != nil {
 			created, err := openPendingReview(ctx, period, "La aceptación no registra el inicio del primer período pago.")
@@ -322,23 +327,31 @@ func CloseDuePeriods(ctx context.Context, at time.Time) error {
 		return err
 	}
 
+	today := civilBillingDate(at.In(asuncionLocation))
 	for i := range subscriptions {
 		subscription := &subscriptions[i]
-		if err := ApplyScheduledCapacityChanges(ctx, subscription, at); err != nil {
-			return err
-		}
-		if !subscription.IsEnabled(at) {
+		if subscription.CommercialAcceptanceAt == nil || subscription.BillingStartsOn == nil {
 			continue
 		}
-
-		period, err := OpenPeriod(ctx, subscription, at)
+		firstPaidDate := civilBillingDate(subscription.BillingStartsOn.In(asuncionLocation))
+		due, err := model.Query[models.BillingPeriod]().
+			WhereEq("subscription_id", subscription.ID).WhereEq("status", models.BillingPeriodOpen).
+			WhereGe("starts_on", firstPaidDate).WhereLt("ends_on", today).
+			OrderBy("starts_on").Get(ctx)
 		if err != nil {
 			return err
 		}
-
-		endOfPeriod := endOfDay(period.EndsOn)
-		if period.Status == models.BillingPeriodOpen && at.After(endOfPeriod) {
+		for _, period := range due {
 			if _, err := ClosePeriod(ctx, period.ID, at); err != nil {
+				return err
+			}
+		}
+		if err := ApplyScheduledCapacityChanges(ctx, subscription, at); err != nil {
+			return err
+		}
+		contractInForce := subscription.ContractEndsOn == nil || at.Before(*subscription.ContractEndsOn)
+		if contractInForce && !at.Before(*subscription.BillingStartsOn) && subscription.IsEnabled(at) {
+			if _, err := OpenPeriod(ctx, subscription, at); err != nil {
 				return err
 			}
 		}
