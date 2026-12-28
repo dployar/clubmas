@@ -37,7 +37,7 @@
 ### Tests for US1
 
 - [x] T015 [P] [US1] `tests/integration/billing_lifecycle_test.go::TestBillingTrialExactly30DaysAndNoAutomaticCharge`: 30 días exactos, vencimiento sin conversión, sin cargo, no repetir prueba
-- [ ] T016 [P] [US1] `tests/integration/billing_lifecycle_test.go` + `tests/feature/pilot_subscription_test.go`: contratación expresa, `commercial_acceptance_at`, `contract_started_on`, `contract_ends_on`, anclaje de aniversario y sin retroactivo
+- [x] T016 [P] [US1] `tests/integration/billing_lifecycle_test.go` + `tests/feature/pilot_subscription_test.go`: contratación expresa, `commercial_acceptance_at`, `contract_started_on`, `contract_ends_on`, anclaje de aniversario y sin retroactivo
 
 ### Implementation for US1
 
@@ -53,15 +53,15 @@
 ### Tests for US2
 
 - [x] T021 [P] [US2] `tests/integration/billing_lifecycle_test.go::TestBillingCapacityReusableExpansionAndReplacement`: capacidad incluida del plan, adicional, plazas disponibles, bloqueo por sobreasignación, ampliación 15+5+1=21 y reemplazo sin nuevo cargo
-- [ ] T022 [P] [US2] `tests/integration/billing_lifecycle_test.go` + `tests/feature/billing_lifecycle_test.go`: ejemplo neto Gs. 210.000 con 21 activos, expansión explícita idempotente y reducción programada
-- [ ] T023 [P] [US2] `tests/integration/billing_lifecycle_test.go::TestBillingConcurrentExpandIdempotent`: ampliación concurrente con misma clave aplica capacidad una sola vez
+- [x] T022 [P] [US2] `tests/integration/billing_lifecycle_test.go` + `tests/feature/billing_lifecycle_test.go`: ejemplo neto Gs. 210.000 con 21 activos, expansión explícita idempotente y reducción programada
+- [x] T023 [P] [US2] `tests/integration/billing_lifecycle_test.go::TestBillingConcurrentExpandIdempotent`: ampliación concurrente con misma clave aplica capacidad una sola vez
 
 ### Implementation for US2
 
 - [x] T024 [US2] Implementar `services/billing/capacity.go`: `SubscriptionCapacitySummary`, `ExpandCapacity`, `ScheduleCapacityReduction`, `ApplyScheduledCapacityChanges`, `EnsureCapacityAvailableTx` con bloqueo y `CapacityChange`
 - [x] T025 [US2] Adaptar `services/billing/periods.go` y `calculator.go` para facturar capacidad contratada, reutilizable y sin prorrateo; agrupar miembros/huecos de capacidad con mínimo único
 - [x] T026 [US2] Implementar control transaccional de altas en `services/memberships/service.go` y `import_commit.go`; reemplazo/reactivación sin doble cobro
-- [ ] T027 [US2] Cotizar en el servidor, mostrar importes, confirmar con identificador ligado al actor y validar bajo bloqueo de suscripción; probar errores de red, precio y período, y la correspondencia del importe autorizado con el cierre mensual.
+- [x] T027 [US2] Cotizar en el servidor, mostrar importes, confirmar con identificador ligado al actor y validar bajo bloqueo de suscripción; probar errores de red, precio y período, y la correspondencia del importe autorizado con el cierre mensual.
 
 ---
 
@@ -75,7 +75,7 @@
 ### Implementation for US3
 
 - [x] T030 [US3] Implementar `services/billing/annual.go` y `calculator.go::CalculatePeriod` con meses contractuales, descuento anual entero PYG y alícuota configurable
-- [ ] T031 [US3] Implementar `CreateAnnualComplementRecord` en `services/billing/annual.go`: meses restantes incluyendo activación, `RecordKind=annual_complement`, `SourceRecordID`, sin doble facturación
+- [x] T031 [US3] Implementar `CreateAnnualComplementRecord` en `services/billing/annual.go`: meses restantes incluyendo activación, `RecordKind=annual_complement`, `SourceRecordID`, sin doble facturación
 - [x] T032 [US3] Integrar en `services/billing/periods.go`/`capacity.go` snapshots `TermsSnapshot`, `RuleSnapshot`, `DiscountAmount`, `NetAmount`, `TaxAmount`, `TotalAmount`, `Currency=PYG`
 - [x] T033 [US3] Actualizar `handlers/admin/billing.go` y `resources/js/pages/Admin/Billing/Index.vue` para mostrar neto/IVA/total/descuento/comprobante interno no fiscal
 
@@ -101,14 +101,14 @@
 ### Tests for US5
 
 - [x] T039 [P] [US5] `tests/integration/billing_lifecycle_test.go::TestBillingRuleValidationAndTypedDefaults` y `tests/unit/billing_*`: aritmética exacta PYG, mínimo, descuento truncado, IVA configurable/ilustrativo
-- [ ] T040 [P] [US5] `tests/integration/billing_lifecycle_test.go::TestBillingConcurrentExpandIdempotent` y cierres idempotentes: concurrencia/idempotencia sin duplicar cargos
+- [x] T040 [P] [US5] `tests/integration/billing_lifecycle_test.go::TestBillingConcurrentExpandIdempotent` y cierres idempotentes: concurrencia/idempotencia sin duplicar cargos
 - [x] T041 [P] [US5] `tests/integration/billing_lifecycle_test.go::TestBillingPaymentsReconciliationReversalAndAdjustments`: pagos duplicados, parciales, conciliación, reversión, ajuste idempotente e inmutabilidad
 - [x] T042 [P] [US5] `tests/integration/billing_lifecycle_test.go::TestBillingExportAuthorizationIsolationAndSingleUseToken` + `tests/feature/billing_lifecycle_test.go`: autorización, aislamiento por tenant, token hash de un solo uso, checksum y marca no fiscal
 
 ### Implementation for US5
 
-- [ ] T043 [US5] Extender `services/billing/calculator.go`/`terms.go`/`periods.go` con neto/IVA/total/PYG, snapshots inmutables y compatibilidad con `amount`
-- [ ] T044 [US5] Implementar cierre idempotente con `LockForUpdate`, `BillingPeriod.idempotency_key`, `BillingRecord.idempotency_key` y `pending_review` ante padrón ambiguo/aceptación sin inicio
+- [x] T043 [US5] Extender `services/billing/calculator.go`/`terms.go`/`periods.go` con neto/IVA/total/PYG, snapshots inmutables y compatibilidad con `amount`
+- [x] T044 [US5] Implementar cierre idempotente con `LockForUpdate`, `BillingPeriod.idempotency_key`, `BillingRecord.idempotency_key` y `pending_review` ante padrón ambiguo/aceptación sin inicio
 - [x] T045 [US5] Implementar `services/billing/reconciliation.go`: `RecordPayment`, `ReconcilePayment`, `ReversePayment`, `CreateAdjustment` con auditoría e idempotencia
 - [x] T046 [US5] Implementar `services/billing/export.go` y endpoints `handlers/admin/billing_lifecycle.go` + `routes/web.go`: POST auditado, token hash de un solo uso, checksum, comprobante interno no fiscal
 - [x] T047 [US5] Actualizar `resources/js/pages/Admin/Billing/Index.vue` y `Subscription.vue` con estados de pagos, conciliación, reversión, ajustes y capacidad; accesibilidad y móvil
@@ -127,13 +127,27 @@
 - FR-001…FR-016 y SC-001…SC-007 cubiertos por T015–T051; pruebas nuevas en `tests/integration/billing_lifecycle_test.go`, `tests/feature/billing_lifecycle_test.go`, `tests/e2e/billing-lifecycle.spec.ts` y tests existentes adaptados a contrato anual/capacidad.
 
 
-### Evidencia de integración
+### Evidencia de integración y Analyze
 
-- El worktree incorpora el PR #18 y conserva las migraciones de 021, 022 y representación.
-- La suite local `go test -count=1 -p 1 ./...` sobre PostgreSQL 16 descartable pasó.
-  `TestBillingCapacityQuoteConfirmation` ejecutó los ejemplos mensual y anual y casos
-  de cotización vencida o alterada, actor distinto, cambio de capacidad e impuesto,
-  reintento y reglas de aceptación y autorización financiera.
-- Analyze conserva 16 requisitos y 7 criterios. La activación y el servicio de renovación exigen evidencia contractual de un
-  representante vigente. Falta verificar la renovación desde su entrada comercial,
-  la confirmación en navegador y una simulación comercial completa.
+- FR-001–003 y SC-001: prueba exacta, aceptación del representante vigente y fecha
+  de inicio verificadas por `TestBillingTrialExactly30DaysAndNoAutomaticCharge`,
+  `TestAcceptCommercialStoresPriceAndFirstBillingPeriod` y el escenario comercial.
+  La activación inicial por conciliación de pago sigue pendiente en T018.
+- FR-004–006 y SC-002/006: `TestBillingCapacityQuoteConfirmation` y
+  `TestBillingCapacityReusableExpansionAndReplacement` verifican precio, período,
+  revocación económica por condiciones distintas, concurrencia y reemplazos.
+- FR-007–009 y SC-003: escenarios de contrato anual y complementos. La ausencia de
+  devolución automática sigue sujeta a aprobación de la política.
+- FR-010–011/015–016 y SC-004: cancelación, retiro, mora, reactivación y renovación expresa
+  con nueva evidencia. `TestBillingCancellationWithdrawalAndExpressRenewal` y
+  `TestBillingOverdueRulesPendingVsApproved` cubren los cambios de estado.
+- FR-012–014 y SC-005/007: cierre con snapshot, aritmética PYG, pagos, exportaciones
+  y distinción no fiscal. El cierre mensual bloquea la emisión si difiere de la
+  cotización confirmada.
+- El worktree incluye las migraciones de aceptación, facturación y representación.
+  Validado PostgreSQL 18.7 desde cero, actualización desde `v0.1.0-rc.5` y reejecución
+  sin pendientes. El tag es la referencia utilizada para la prueba, pendiente de
+  cotejar con la imagen productiva.
+- Chromium a 320 px pasó la vista, el descarte y el reintento sobre respuestas
+  simuladas. La confirmación real se ejercitó en los escenarios de integración
+  mensual y anual sobre PostgreSQL. WebKit local carece de bibliotecas del host.

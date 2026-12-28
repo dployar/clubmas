@@ -66,6 +66,24 @@ fiscal de IVA/SIFEN/RUC/timbrado; ver matriz final. **Ningún documento real fue
 - **Comercial:** NO-GO hasta cerrar aprobaciones legales/fiscales, backups externos operativos, VPN y pruebas operativas de correo/Turnstile.
 
 
+## Candidato propuesto
+
+La siguiente versión propuesta es `v0.1.0-rc.6`, después del tag
+`v0.1.0-rc.5`. Incluye evidencia versionada, representación explícita,
+cotización y confirmación económica, ciclo de facturación y respaldo Linux.
+La integración de 022, la imagen reproducible y el ensayo operativo del
+candidato se cierran antes de asignar el commit definitivo.
+
+En PostgreSQL 18.7 se validaron las migraciones desde cero y desde el esquema
+del tag `v0.1.0-rc.5`, con preservación de datos sintéticos y reejecución
+sin cambios. Antes de una migración real, verificar el commit de la imagen
+desplegada y el esquema de origen, obtener un respaldo cifrado, restaurarlo en
+una base aislada y repetir la actualización allí. Validar Compose, Nginx,
+`/up`, worker y scheduler antes de habilitar tráfico. Si se requiere recuperar
+un esquema anterior tras escrituras nuevas, restaurar una copia verificada en
+una base separada y reconciliar las operaciones posteriores al respaldo antes
+de conmutar. Las migraciones y restauraciones de producción requieren aprobación.
+
 ## Verificaciones de salida pendientes
 
 - [ ] Integrar #17 tras verificar cotización, permiso económico, aceptación jurídica, cierre mensual y complementos anuales.

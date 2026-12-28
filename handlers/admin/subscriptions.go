@@ -93,6 +93,14 @@ func SubscriptionsAccept(r *web.Request) *web.Response {
 	return subscriptionAction(r, "accept")
 }
 
+func SubscriptionsRenew(r *web.Request) *web.Response {
+	return subscriptionAction(r, "renew")
+}
+
+func SubscriptionsReactivate(r *web.Request) *web.Response {
+	return subscriptionAction(r, "reactivate")
+}
+
 // SubscriptionsSuspend suspende la suscripción.
 func SubscriptionsSuspend(r *web.Request) *web.Response {
 	return subscriptionAction(r, "suspend")
@@ -145,6 +153,14 @@ func subscriptionAction(r *web.Request, action string) *web.Response {
 		err = billing.EnableTrial(r, subscription, actor, r.IP())
 	case "accept":
 		err = billing.AcceptCommercial(r, subscription, actor, r.IP())
+	case "renew":
+		if subscription.ContractEndsOn == nil {
+			return web.Abort(http.StatusConflict)
+		}
+		end := billing.AddMonthsAnchored(*subscription.ContractEndsOn, billing.AnnualMonths(subscription))
+		_, err = billing.RenewSubscription(r, subscription, end, actor, "renovación firmada", nil, date.Now(r), r.IP())
+	case "reactivate":
+		err = billing.Reactivate(r, subscription, actor, r.IP())
 	case "suspend":
 		err = billing.Suspend(r, subscription, actor, r.IP())
 	case "cancel":

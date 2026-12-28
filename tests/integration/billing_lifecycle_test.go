@@ -430,6 +430,32 @@ func TestBillingOverdueRulesPendingVsApproved(t *testing.T) {
 	if adjCount != 0 {
 		t.Fatal("no deben aplicarse intereses ni cargos no aprobados")
 	}
+	admin := client.Create(factories.User.State(factories.Superadmin))
+	client.TravelTo(now)
+	if err := model.Update(ctx, &fresh, db.Values{
+		"commercial_acceptance_at": due, "contract_ends_on": now.AddDate(0, 1, 0),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := billing.Reactivate(ctx, &fresh, &admin, ""); !errors.Is(err, billing.ErrInvalidTransition) {
+		t.Fatalf("reactivación sin pago: %v", err)
+	}
+	payment, err := billing.RecordPayment(ctx, record.ID, billing.PaymentInput{
+		Amount: record.TotalAmount, PaidOn: now, Method: models.PaymentTransfer,
+	}, &admin, now, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := billing.Reactivate(ctx, &fresh, &admin, ""); !errors.Is(err, billing.ErrInvalidTransition) {
+		t.Fatalf("reactivación con pago sin conciliar: %v", err)
+	}
+	if _, err := billing.ReconcilePayment(ctx, payment.ID, &admin, now, ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := billing.Reactivate(ctx, &fresh, &admin, ""); err != nil || fresh.Status != models.SubscriptionActive {
+		t.Fatalf("reactivación después de conciliar: %v", err)
+	}
+
 }
 
 func TestBillingPaymentsReconciliationReversalAndAdjustments(t *testing.T) {

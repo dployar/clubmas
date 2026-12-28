@@ -218,6 +218,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Get("/subscriptions", adminhandlers.SubscriptionsIndex).Name("subscriptions")
 	admin.Post("/subscriptions/{organization}/trial", adminhandlers.SubscriptionsEnable).Name("subscriptions.trial")
 	admin.Post("/subscriptions/{organization}/accept", adminhandlers.SubscriptionsAccept).Name("subscriptions.accept")
+	admin.Post("/subscriptions/{organization}/renew", adminhandlers.SubscriptionsRenew).Name("subscriptions.renew")
+	admin.Post("/subscriptions/{organization}/reactivate", adminhandlers.SubscriptionsReactivate).Name("subscriptions.reactivate")
 	admin.Post("/subscriptions/{organization}/suspend", adminhandlers.SubscriptionsSuspend).Name("subscriptions.suspend")
 	admin.Post("/subscriptions/{organization}/cancel", adminhandlers.SubscriptionsCancel).Name("subscriptions.cancel")
 	admin.Post("/subscriptions/{organization}/pricing", adminhandlers.PricingStore).Name("pricing.store")

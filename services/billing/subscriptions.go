@@ -53,7 +53,7 @@ func EnableTrial(ctx context.Context, subscription *models.Subscription, actor *
 	}
 
 	now := date.Now(ctx)
-	ends := now.AddDate(0, 0, trialDays)
+	ends := now.Add(trialDays * 24 * time.Hour)
 	if err := model.Update(ctx, subscription, db.Values{
 		"status":           models.SubscriptionTrialing,
 		"trial_started_at": now,
@@ -211,15 +211,54 @@ func Suspend(ctx context.Context, subscription *models.Subscription, actor *mode
 
 // Reactivate vuelve a activar una suscripción suspendida.
 func Reactivate(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
-	if !subscription.CanTransitionTo(models.SubscriptionActive) {
-		return ErrInvalidTransition
-	}
-
-	if err := model.Update(ctx, subscription, db.Values{"status": models.SubscriptionActive}); err != nil {
-		return err
-	}
-
-	return audit(ctx, actor, "subscription.reactivated", subscription.ID, ip)
+	return db.Transaction(ctx, func(tx context.Context) error {
+		sub, err := model.Query[models.Subscription]().WhereEq("id", subscription.ID).LockForUpdate().First(tx)
+		if err != nil {
+			return err
+		}
+		now := date.Now(tx)
+		if sub.Status != models.SubscriptionSuspended || sub.CommercialAcceptanceAt == nil ||
+			sub.ContractEndsOn == nil || !now.Before(*sub.ContractEndsOn) ||
+			(sub.CancellationEffectiveOn != nil && !now.Before(*sub.CancellationEffectiveOn)) {
+			return ErrInvalidTransition
+		}
+		days, enforced, err := EffectiveInt(tx, models.RuleOverdueSuspendDays, now)
+		if err != nil {
+			return err
+		}
+		if enforced {
+			periods, err := model.Query[models.BillingPeriod]().WhereEq("subscription_id", sub.ID).Get(tx)
+			if err != nil {
+				return err
+			}
+			for _, period := range periods {
+				records, err := model.Query[models.BillingRecord]().WhereEq("billing_period_id", period.ID).
+					WhereEq("status", models.BillingRecordIssued).With("payments").Get(tx)
+				if err != nil {
+					return err
+				}
+				for _, record := range records {
+					var reconciled int64
+					for _, payment := range record.Payments {
+						if payment.Status == models.PaymentStatusReconciled {
+							reconciled += payment.Amount
+						}
+					}
+					if reconciled < record.Amount && !now.Before(billingRecordDueAt(period, record).Add(time.Duration(days)*24*time.Hour)) {
+						return ErrInvalidTransition
+					}
+				}
+			}
+		}
+		if err := model.Update(tx, &sub, db.Values{"status": models.SubscriptionActive}); err != nil {
+			return err
+		}
+		if err := recordLifecycleEvent(tx, &sub, models.LifecycleReactivated, actor, "", now, nil, nil, nil); err != nil {
+			return err
+		}
+		*subscription = sub
+		return audit(tx, actor, "subscription.reactivated", sub.ID, ip)
+	})
 }
 
 // Cancel cierra definitivamente una suscripción.

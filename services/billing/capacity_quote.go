@@ -237,12 +237,17 @@ func ConfirmCapacityQuote(ctx context.Context, sub *models.Subscription, actor *
 	return err
 }
 
+func civilBillingDate(value time.Time) time.Time {
+	year, month, day := value.Date()
+	return time.Date(year, month, day, 0, 0, 0, 0, asuncionLocation)
+}
+
 // monthlyQuotesMatch prevents issuing a regular record with a different price
 // or tax from the expansions authorized for the same period.
 func monthlyQuotesMatch(ctx context.Context, period models.BillingPeriod, amount Amount, terms Terms, taxRate int64) (bool, error) {
 	changes, err := model.Query[models.CapacityChange]().WhereEq("subscription_id", period.SubscriptionID).
 		WhereEq("event_type", models.CapacityEventExpansion).
-		WhereGe("effective_on", period.StartsOn).WhereLt("effective_on", period.EndsOn.AddDate(0, 0, 1)).
+		WhereGe("effective_on", civilBillingDate(period.StartsOn)).WhereLt("effective_on", civilBillingDate(period.EndsOn).AddDate(0, 0, 1)).
 		OrderByDesc("id").Get(ctx)
 	if err != nil {
 		return false, err
@@ -266,7 +271,7 @@ func monthlyQuotesMatch(ctx context.Context, period models.BillingPeriod, amount
 		if err := json.Unmarshal([]byte(snapshot), &quote); err != nil {
 			return false, err
 		}
-		if quote.Annual || !quote.PeriodStart.Equal(period.StartsOn) ||
+		if quote.Annual || !civilBillingDate(quote.PeriodStart).Equal(civilBillingDate(period.StartsOn)) ||
 			!quote.Terms.Equal(terms) || quote.TaxRate != taxRate {
 			return false, nil
 		}

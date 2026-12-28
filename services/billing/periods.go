@@ -99,7 +99,7 @@ func ClosePeriod(ctx context.Context, periodID int64, at time.Time) (*models.Bil
 		}
 
 		// Los períodos anteriores al primer período pago no se cobran.
-		if subscription.BillingStartsOn != nil && period.StartsOn.Before(*subscription.BillingStartsOn) {
+		if subscription.BillingStartsOn != nil && civilBillingDate(period.StartsOn).Before(civilBillingDate(subscription.BillingStartsOn.In(asuncionLocation))) {
 			return nil
 		}
 

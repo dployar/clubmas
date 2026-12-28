@@ -292,22 +292,18 @@ func EvaluateOverdue(ctx context.Context, at time.Time) error {
 			if rec.PaymentStatus() == models.BillingStatusPaid {
 				continue
 			}
-			due := rec.DueOn
-			if due == nil {
-				var period models.BillingPeriod
-				for _, p := range periods {
-					if p.ID == rec.BillingPeriodID {
-						period = p
-						break
-					}
+			var period models.BillingPeriod
+			for _, candidate := range periods {
+				if candidate.ID == rec.BillingPeriodID {
+					period = candidate
+					break
 				}
-				day := endOfDay(period.EndsOn).AddDate(0, 0, 1)
-				due = &day
 			}
-			if at.Before(*due) {
+			due := billingRecordDueAt(period, *rec)
+			if at.Before(due) {
 				continue
 			}
-			days := int64(at.Sub(*due).Hours() / 24)
+			days := int64(at.Sub(due).Hours() / 24)
 			overdueKey := fmt.Sprintf("overdue:%d", rec.ID)
 			if noticeOK && days >= noticeDays {
 				_ = recordLifecycleEvent(ctx, sub, models.LifecycleOverdue, nil, "aviso de mora", at, nil, &overdueKey, map[string]any{"record_id": rec.ID, "days": days})
@@ -333,4 +329,11 @@ func EvaluateOverdue(ctx context.Context, at time.Time) error {
 		}
 	}
 	return nil
+}
+
+func billingRecordDueAt(period models.BillingPeriod, record models.BillingRecord) time.Time {
+	if record.DueOn != nil {
+		return *record.DueOn
+	}
+	return endOfDay(period.EndsOn).AddDate(0, 0, 1)
 }
