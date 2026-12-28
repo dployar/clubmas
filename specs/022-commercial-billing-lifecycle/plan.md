@@ -59,21 +59,20 @@ specs/022-commercial-billing-lifecycle/
 
 ```text
 models/
-├── subscription.go              # ampliar atributos de ciclo/contrato
+├── subscription.go              # capacidad adicional, anclaje, cancelación
 ├── billing_period.go            # tipo de período y regla aplicada
 ├── billing_record.go            # neto/IVA/total, snapshot y vínculo de complemento/ajuste
 ├── payment.go                   # estado de conciliación e idempotencia
-├── billing_rule_setting.go      # configuración versionada approved|pending
-├── contracted_slot.go           # plaza contratada reutilizable
-├── slot_assignment.go           # asignación efectiva de colaborador a plaza
+├── billing_rule_setting.go      # reglas tipadas approved|pending
+├── capacity_change.go           # historial de ampliaciones/reducciones/reemplazos
 ├── subscription_lifecycle_event.go
 ├── billing_adjustment.go
 └── billing_export.go
 services/
 └── billing/
-    ├── rules.go                 # resolución de reglas aprobadas vs pendientes
-    ├── slots.go                 # plazas, asignaciones, altas/bajas/reemplazos
-    ├── calendar.go              # corte día 1 / aniversario (parametrizado)
+    ├── rules.go                 # resolución tipada de reglas aprobadas vs pending
+    ├── capacity.go              # capacidad incluida/adicional reutilizable y control de altas
+    ├── calendar.go              # aniversario de contratación, febrero/bisiestos
     ├── calculator.go            # extender cálculo existente con neto/IVA/total
     ├── annual.go                # contracto anual y complementario
     ├── lifecycle.go             # prueba, cancelación, mora y suspensión parametrizadas

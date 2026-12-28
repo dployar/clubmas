@@ -13,9 +13,9 @@ Contratos de dominio y HTTP propuestos; **ninguno implementado todavía**. Las o
 
 ## Reglas configurables
 
-`GET /admin/billing/rules` devuelve reglas con `status` (`approved|pending`) y su valor no operativo si están pendientes.
+`GET /admin/billing/rules` devuelve reglas tipadas (`integer_value`, `text_value`, `boolean_value`) con `status` (`approved|pending`). No se usa JSONB arbitrario. `ValidateRuleSetting` rechaza claves/valores inválidos y una regla `approved` sin `approved_by`/`approved_at`.
 
-`POST /admin/billing/rules` (propietario/admin autorizado) crea nueva versión solo con aprobación explícita; una regla `pending` no puede pasar a `approved` sin `approved_by`, `approved_at` y `source_ref`.
+Defaults de diseño: `billing_anchor=contract_anniversary`, `additional_charge_mode=activation_period`, `replacement_charge_mode=reuse_paid_capacity`, `annual_additional_charge_mode=remaining_months_including_activation`. Defaults `pending` (sin efecto real): `tax_rate_percent=10`, `overdue_notice_days=10`, `overdue_suspend_days=30`.
 
 ## Suscripción y prueba
 
@@ -24,12 +24,12 @@ Contratos de dominio y HTTP propuestos; **ninguno implementado todavía**. Las o
 - `POST /admin/subscriptions/{organization}/accept`: exige aceptación expresa, registra `commercial_acceptance_at`, snapshot de condiciones, `contract_started_on`/`contract_ends_on` y primer período pago completo según anclaje aprobado. Sin cobro retroactivo ni prorrateo.
 - `POST /organization/subscription/cancel`: registra `cancellation_requested_at` y `cancellation_effective_on` al final del período contratado; mantiene acceso hasta esa fecha; no crea cargos futuros.
 
-## Plazas y colaboradores
+## Capacidad contratada y colaboradores
 
-- `POST /organization/slots` y `POST /organization/slots/{slot}/assign`: crean plaza/asignación con fecha efectiva y motivo (`new|replacement|reactivation|transfer|migration`).
-- `POST /organization/slots/{slot}/release` y `POST /organization/slots/{slot}/unassign`: cierran asignación/plaza sin borrar historial.
-- Reemplazo dentro del mismo período: misma plaza, nueva asignación vinculada con `replaced_assignment_id`; el cargo o no cargo depende de `replacement_charge_mode` aprobado.
-- Si la regla de altas (`additional_charge_mode`) está `pending`, el cierre del período queda `pending_review` y no emite cargo definitivo.
+- La capacidad incluida (15) es capacidad del plan; no se crean 15 registros individuales. `Subscription.additional_capacity` guarda la capacidad adicional contratada y es reutilizable.
+- `POST /organization/subscription/capacity/expand`: ampliación expresa con importe mostrado antes de confirmar; registra `CapacityChange` y actor; en contrato anual genera complemento.
+- `POST /organization/subscription/capacity/reduce`: programa reducción con efecto en el siguiente período (`scheduled_additional_capacity`, `scheduled_capacity_effective_on`).
+- La asignación de colaboradores usa las membresías existentes; activar una membresía controla `EnsureCapacityAvailableTx` y bloquea sobreasignación bajo concurrencia. Reemplazo dentro del período reutiliza la misma capacidad sin nuevo cargo. Una baja no reduce automáticamente la capacidad contratada.
 
 ## Períodos y cierre
 
@@ -45,10 +45,10 @@ Contratos de dominio y HTTP propuestos; **ninguno implementado todavía**. Las o
 
 ## Pagos, conciliación y ajustes
 
-- `POST /admin/billing/{record}/payments`: registra pago con `idempotency_key`; no modifica el registro. Estados derivados: pendiente/parcial/pagado según suma conciliada.
-- `POST /admin/billing/payments/{payment}/reconcile` y `.../reverse`: concilian o revierten con auditoría, sin borrar historial.
-- Diferencias: crear `BillingAdjustment` (`credit|debit|correction`) con importes neto/IVA/total y aprobación; nunca editar el registro cerrado.
-- Reactivación tras pago: no duplica cargo de período ya pagado; registra evento de ciclo.
+- `POST /admin/billing/{record}/payments`: registra pago manual con `idempotency_key`; rechaza referencia duplicada no reversada (`409`); no modifica el registro. Estados derivados: pendiente/parcial/pagado según suma no reversada.
+- `POST /admin/billing/payments/{payment}/reconcile` y `POST /admin/billing/payments/{payment}/reverse`: concilian o revierten con auditoría, sin borrar historial (trigger bloquea DELETE).
+- `POST /admin/billing/{record}/adjustments`: crea `BillingAdjustment` inmutable (`credit|debit|correction`) con neto/IVA/total y aprobación; nunca editar el registro cerrado.
+- Reactivación tras pago: no duplica cargo de período ya pagado; registra evento de ciclo. Mora solo con reglas aprobadas (avisos/suspensión configurables).
 
 ## Exportación contable
 

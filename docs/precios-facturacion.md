@@ -90,7 +90,20 @@ Cada creación o finalización de tarifa queda en `audit_logs` con autor, fecha,
 valores anteriores y nuevos, y el motivo. Los períodos y registros cerrados
 conservan su snapshot.
 
-## Fuera de alcance
+## Ciclo comercial implementado (feature 022)
 
-IVA, comprobantes fiscales, reintegros, cancelación anticipada, prorrateo y
-pasarela de cobro automático no están implementados y requieren aprobación.
+- **Capacidad contratada reutilizable**: 15 colaboradores incluidos como capacidad del plan; `additional_capacity` se contrata explícitamente y puede reutilizarse al reemplazar personas. No se crean 15 plazas individuales.
+- **Ciclo por aniversario** (`contract_anniversary`): período mensual desde la fecha efectiva de inicio del contrato, con ajuste de fin de mes/febrero/bisiestos y recuperación del día original; `day_1` queda como alternativa configurable.
+- **Altas**: período completo en el período de activación, sin prorrateo; exigen autorización expresa si falta capacidad y control transaccional contra sobreasignación. Bajas y reducciones se reflejan en el período siguiente; reemplazos no generan nuevo cargo.
+- **Prueba**: 30 días exactos, sin conversión ni cobro automático; datos conservados.
+- **Anual**: 12 meses anticipados con 10% de descuento sobre mínimo y adicionales; complemento por meses restantes incluyendo el mes de activación; sin prorrateo.
+- **Cancelación**: solicitud programada al fin del período, retiro posible, acceso conservado; renovación solo expresa.
+- **Mora**: parámetros `pending` por defecto (10/30 días); no se aplica suspensión ni intereses hasta reglas aprobadas.
+- **Pagos/conciliación**: registro manual idempotente, referencia única no revertida, conciliación, reversión y ajustes inmutables.
+- **Comprobantes internos**: `is_internal=true`, `fiscal_document_status=not_applicable_internal`; IVA 10% solo como parámetro ilustrativo `pending` hasta validación contable.
+
+## Fuera de alcance / pendiente de aprobación
+
+SIFEN, RUC, timbrado, alícuota definitiva de IVA, pasarelas de pago automáticas,
+retención/eliminación D-11 y cláusulas definitivas de mora, cancelación y
+devoluciones requieren aprobación del propietario, abogado y contador.

@@ -9,7 +9,15 @@
 
 ## Clarifications
 
-### Session 2026-12-27
+### Session 2026-12-27 — decision design adopted for implementation
+
+- Q: ¿Cómo se representa la capacidad incluida de 15 colaboradores? → A: como capacidad incluida del plan, no como 15 registros individuales de plaza; la capacidad adicional contratada se modela aparte y es reutilizable.
+- Q: ¿Qué modos de cobro se adoptan como diseño de implementación? → A: altas en período de activación sin prorrateo (`activation_period`), reemplazo sin cargo reutilizando capacidad (`reuse_paid_capacity`), ciclo por aniversario de contratación (`contract_anniversary`) y complementario anual por meses restantes incluyendo el de activación (`remaining_months_including_activation`). Las reglas que requieran aprobación jurídica o fiscal permanecen `pending` para uso real.
+- Q: ¿Cómo se valida `BillingRuleSetting`? → A: con columnas tipadas por regla (`integer_value`, `text_value`, `boolean_value`) y validación por `rule_key`; se elimina el JSONB arbitrario.
+- Q: ¿Cómo se evitan solapamientos y sobreasignación? → A: unicidad/índices en base, trigger de no solapamiento de períodos, bloqueo transaccional de la suscripción para ampliaciones y asignaciones, e idempotencia única.
+- Q: ¿La renovación puede ser automática? → A: no existe renovación automática silenciosa; toda renovación exige nueva manifestación expresa de voluntad.
+
+### Session 2026-12-27 — planificación inicial
 
 - Q: ¿Las reglas propuestas de inicio de ciclo (día 1 vs aniversario), cobro de altas (alternativa A vs B), reemplazo sin cargo, devolución anual y preaviso de cancelación quedan aprobadas con esta especificación? → A: No; siguen pendientes de aprobación expresa del propietario, abogado y contador y se modelan como parámetros configurables bloqueados hasta esa decisión.
 - Q: ¿El modelo de plazas contratadas reutilizables reemplaza el padrón de colaboradores activos como base de facturación? → A: Se evalúa como propuesta de diseño separando plaza contratada de persona asignada; la regla de facturación por plaza o por colaborador activo no se fija hasta aprobación y debe quedar parametrizada.
@@ -28,16 +36,16 @@
 | Altas sin prorrateo (mes completo) y protección de precio 12 meses | Aprobada | Matriz 2026-12-17 y constitución |
 | Descuento anual 10% por pago anticipado | Aprobada | Matriz 2026-12-17 y constitución |
 | Cancelación efectiva al finalizar el período contratado; sin renovación automática | Aprobada | Matriz 2026-12-17 y spec |
-| Sin devolución automática por baja voluntaria | Propuesta pendiente | Spec §Reglas propuestas 3 |
+| Sin devolución automática por baja voluntaria | Adoptada como diseño; sujeta a revisión jurídica para activación real | Spec §Reglas propuestas 3 |
 | Separación neto/IVA/total en PYG y snapshot de condiciones | Aprobada como requisito técnico; alícuota pendiente del contador | Spec y constitución |
 | Comprobante interno diferenciado de factura fiscal (SIFEN) | Aprobada como restricción técnica; validación fiscal pendiente | Spec y D-04/D-11 |
-| Inicio de período: día 1 vs aniversario de contratación | Propuesta pendiente | Spec §Reglas propuestas 1 |
-| Altas: cobro en período de activación (A) vs desde siguiente corte (B) | Propuesta pendiente | Spec §Reglas propuestas 2 |
-| Reemplazo dentro del mismo período sin nuevo cargo | Propuesta pendiente | Spec §Reglas propuestas 2 |
-| Contrato anual con complementario por altas y mes de activación incluido | Propuesta pendiente; ejemplo aritmético validado | Spec §Reglas propuestas 3 y 4 |
-| Máquina de estados/atributos del ciclo de suscripción | Propuesta pendiente de simplificación | Spec §Reglas propuestas 5 |
-| Mora, suspensión y preaviso de cancelación | Pendiente de abogado | D-06, D-07 y spec §Reglas propuestas 5 |
-| Conciliación de pagos y ajustes | Propuesta de diseño pendiente | Spec §Reglas propuestas 6 |
+| Inicio de período por aniversario de contratación (con `day_1` configurable) | Adoptada como diseño de implementación | Decisiones 2026-12-27 |
+| Altas: cobro en período de activación sin prorrateo (alternativa A) | Adoptada como diseño de implementación | Decisiones 2026-12-27 |
+| Reemplazo dentro del mismo período reutilizando capacidad pagada sin nuevo cargo | Adoptada como diseño de implementación | Decisiones 2026-12-27 |
+| Contrato anual con complementario por altas y mes de activación incluido | Adoptada como diseño; ejemplo verificado; devolución pendiente jurídica | Decisiones 2026-12-27 |
+| Estado contractual, financiero y de acceso separados, con eventos/atributos | Adoptada como diseño de implementación | Decisiones 2026-12-27 |
+| Mora (10/30 días) y preaviso de cancelación | Parámetros configurables; pendientes de abogado (D-06/D-07), no activados como cláusula definitiva | D-06, D-07 |
+| Conciliación de pagos y ajustes inmutables | Adoptada como diseño de implementación | Decisiones 2026-12-27 |
 
 
 
