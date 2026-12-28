@@ -114,6 +114,11 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 			return nil, false, err
 		}
 		if exists {
+			if in.IdempotencyKey != nil && strings.TrimSpace(*in.IdempotencyKey) != "" {
+				if existing, findErr := findByIdempotencyKey(ctx, *in.IdempotencyKey); findErr == nil && existing != nil {
+					return replayRecord(ctx, existing, in)
+				}
+			}
 			return nil, false, ErrContractualDuplicate
 		}
 	}

@@ -2,6 +2,7 @@ package admin
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"time"
 
@@ -14,14 +15,16 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/services/billing"
 )
 
 type PaymentForm struct {
-	Amount      int64  `json:"amount"`
-	PaidOn      string `json:"paid_on"`
-	Method      string `json:"method"`
-	Reference   string `json:"reference"`
-	ReceiptPath string `json:"receipt_path"`
+	Amount         int64  `json:"amount"`
+	PaidOn         string `json:"paid_on"`
+	Method         string `json:"method"`
+	Reference      string `json:"reference"`
+	ReceiptPath    string `json:"receipt_path"`
+	IdempotencyKey string `json:"idempotency_key"`
 }
 
 func (f *PaymentForm) Rules() validation.Rules {
@@ -65,21 +68,24 @@ func PaymentsStore(r *web.Request) *web.Response {
 	}
 
 	user := models.CurrentUser(r.Context())
-	payment := models.Payment{
-		BillingRecordID: record.ID,
-		Amount:          form.Amount,
-		PaidOn:          paidOn,
-		Method:          form.Method,
-		RegisteredBy:    user.ID,
+	input := billing.PaymentInput{
+		Amount:      form.Amount,
+		PaidOn:      paidOn,
+		Method:      form.Method,
+		Reference:   &form.Reference,
+		ReceiptPath: &form.ReceiptPath,
 	}
-	if form.ReceiptPath != "" {
-		payment.ReceiptPath = &form.ReceiptPath
+	if form.IdempotencyKey != "" {
+		key := form.IdempotencyKey
+		input.IdempotencyKey = &key
 	}
-	if form.Reference != "" {
-		payment.Reference = &form.Reference
-	}
-
-	if err := model.Create(r, &payment); err != nil {
+	if _, err := billing.RecordPayment(r.Context(), record.ID, input, user, date.Now(r), r.IP()); err != nil {
+		if errors.Is(err, billing.ErrDuplicatePayment) {
+			return web.Abortf(http.StatusConflict, "%s", err.Error())
+		}
+		if errors.Is(err, billing.ErrPaymentState) {
+			return web.Abort(http.StatusConflict)
+		}
 		return web.Fail(err)
 	}
 
@@ -139,6 +145,10 @@ func BillingConfirm(r *web.Request) *web.Response {
 	if err := db.Transaction(r.Context(), func(ctx context.Context) error {
 		if err := model.Update(ctx, &record, db.Values{
 			"amount":       form.Amount,
+			"net_amount":   form.Amount,
+			"tax_amount":   0,
+			"total_amount": form.Amount,
+			"currency":     models.PlanCurrencyPYG,
 			"status":       models.BillingRecordIssued,
 			"confirmed_by": user.ID,
 			"confirmed_at": now,

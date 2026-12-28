@@ -15,6 +15,7 @@ import (
 
 	"app/mails"
 	"app/models"
+	"app/services/billing"
 	"app/services/tenancy"
 )
 
@@ -76,6 +77,9 @@ func ConfirmImport(ctx context.Context, organization *models.Organization, token
 		}
 
 		if user != nil && user.EmailVerifiedAt != nil {
+			if err := billing.EnsureCapacityAvailable(ctx, organization.ID, now); err != nil {
+				return nil, err
+			}
 			membership := models.OrganizationMembership{
 				BenefitProgramID: program.ID,
 				OrganizationID:   organization.ID,

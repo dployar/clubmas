@@ -58,14 +58,17 @@ func TestAcceptCommercialStoresPriceAndFirstBillingPeriod(t *testing.T) {
 	if fresh.BillingStartsOn == nil {
 		t.Fatal("la aceptación debe fijar el primer período pago")
 	}
-	if fresh.BillingStartsOn.Before(future) {
-		t.Fatalf("el primer período pago %v no puede ser anterior al fin de la prueba %v", fresh.BillingStartsOn, future)
+	if fresh.ContractStartedOn == nil || fresh.ContractStartedOn.Before(future.Add(-time.Minute)) {
+		t.Fatalf("el contrato no puede iniciar antes del fin de la prueba: %v / %v", fresh.ContractStartedOn, future)
 	}
-	if fresh.BillingStartsOn.Day() != 1 {
-		t.Fatalf("el primer período pago debe caer en el día de corte, fue %v", fresh.BillingStartsOn)
+	if fresh.ContractStartedOn == nil || fresh.ContractStartedOn.Format("2006-01-02") != fresh.BillingStartsOn.Format("2006-01-02") {
+		t.Fatalf("el contrato debe iniciar en el primer período pago: %v / %v", fresh.ContractStartedOn, fresh.BillingStartsOn)
 	}
-	if fresh.BillingStartsOn.After(future.AddDate(0, 1, 1)) {
-		t.Fatalf("el primer período pago %v quedó demasiado lejos de la prueba %v", fresh.BillingStartsOn, future)
+	if fresh.ContractEndsOn == nil || !fresh.ContractEndsOn.After(*fresh.BillingStartsOn) {
+		t.Fatalf("el contrato debe tener fin posterior al inicio: %v", fresh.ContractEndsOn)
+	}
+	if fresh.BillingAnchor != models.AnchorContractAnniv {
+		t.Fatalf("el anclaje debe ser aniversario de contratación, fue %q", fresh.BillingAnchor)
 	}
 }
 
@@ -94,8 +97,8 @@ func TestLateAcceptanceStartsNextCutoffWithoutRetroactiveBilling(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if fresh.BillingStartsOn == nil || !fresh.BillingStartsOn.After(time.Now().Add(-time.Minute)) {
-		t.Fatalf("la aceptación tardía debe iniciar el cobro en el siguiente corte, fue %v", fresh.BillingStartsOn)
+	if fresh.BillingStartsOn == nil || !fresh.BillingStartsOn.After(time.Now().AddDate(0, 0, -1)) {
+		t.Fatalf("la aceptación tardía debe iniciar el cobro en la fecha efectiva, fue %v", fresh.BillingStartsOn)
 	}
 }
 

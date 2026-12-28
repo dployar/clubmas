@@ -183,9 +183,9 @@ func TestQuickstartScenarios(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Mínimo 150.000 + 5 × 10.000 = 200.000, con 10 % de descuento = 180.000.
-	if annualRecord.Amount != 180000 {
-		t.Fatalf("importe anual = %d, se esperaba 180000", annualRecord.Amount)
+	// Contrato anual: 12 meses × 200.000 = 2.400.000; descuento 10 % = 2.160.000.
+	if annualRecord.Amount != 2160000 {
+		t.Fatalf("importe anual = %d, se esperaba 2160000", annualRecord.Amount)
 	}
 
 	// 8. Permisos y aislamiento.

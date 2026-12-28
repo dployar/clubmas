@@ -32,6 +32,11 @@ type Amount struct {
 	Subtotal   int64
 	Discount   int64
 	Total      int64
+	Net        int64
+	Tax        int64
+	Payable    int64
+	Months     int
+	TaxRate    int64
 	AnnualPaid bool
 }
 
@@ -43,6 +48,15 @@ type Amount struct {
 // y solo el excedente se cobra por programa. El descuento anual usa aritmética
 // entera y trunca hacia abajo.
 func Calculate(terms Terms, programs []ProgramCount, annualPaid bool) Amount {
+	return CalculatePeriod(terms, programs, annualPaid, 1, 0)
+}
+
+// CalculatePeriod calcula meses contractuales completos (1 mensual, 12 anual)
+// y separa neto, IVA y total. La aritmética es entera y trunca hacia abajo.
+func CalculatePeriod(terms Terms, programs []ProgramCount, annualPaid bool, months int, taxRate int64) Amount {
+	if months < 1 {
+		months = 1
+	}
 	ordered := make([]ProgramCount, len(programs))
 	copy(ordered, programs)
 	sort.SliceStable(ordered, func(i, j int) bool {
@@ -65,7 +79,7 @@ func Calculate(terms Terms, programs []ProgramCount, annualPaid bool) Amount {
 		Kind:            LineKindMinimum,
 		BillableMembers: covered,
 		PricePerMember:  terms.MinimumFee,
-		Subtotal:        terms.MinimumFee,
+		Subtotal:        terms.MinimumFee * int64(months),
 	}}
 
 	extra := int64(0)
@@ -85,7 +99,7 @@ func Calculate(terms Terms, programs []ProgramCount, annualPaid bool) Amount {
 			price = terms.PricePerMember
 		}
 		programID := program.ProgramID
-		subtotal := int64(excess) * price
+		subtotal := int64(excess) * price * int64(months)
 		extra += subtotal
 		lines = append(lines, Line{
 			Kind:            LineKindForProgram(program.Kind),
@@ -96,23 +110,33 @@ func Calculate(terms Terms, programs []ProgramCount, annualPaid bool) Amount {
 		})
 	}
 
-	subtotal := terms.MinimumFee + extra
+	subtotal := terms.MinimumFee*int64(months) + extra
 	discount := int64(0)
 	if annualPaid {
 		discount = subtotal * int64(terms.AnnualDiscountPercent) / 100
 	}
 
-	total := subtotal - discount
-	if total < 0 {
-		total = 0
+	net := subtotal - discount
+	if net < 0 {
+		net = 0
 	}
+	if taxRate < 0 {
+		taxRate = 0
+	}
+	tax := net * taxRate / 100
+	payable := net + tax
 
 	return Amount{
 		Lines:      lines,
 		Members:    members,
 		Subtotal:   subtotal,
 		Discount:   discount,
-		Total:      total,
+		Total:      net,
+		Net:        net,
+		Tax:        tax,
+		Payable:    payable,
+		Months:     months,
+		TaxRate:    taxRate,
 		AnnualPaid: annualPaid,
 	}
 }

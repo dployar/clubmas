@@ -31,6 +31,8 @@ func Ensure(ctx context.Context, organizationID int64) (*models.Subscription, er
 			OrganizationID: organizationID,
 			Status:         models.SubscriptionPending,
 			CutoffDay:      1,
+			BillingAnchor:  models.AnchorContractAnniv,
+			RenewalMode:    models.RenewalExpressOnly,
 		}
 		if err := model.Create(ctx, &created); err != nil {
 			return nil, err
@@ -44,9 +46,9 @@ func Ensure(ctx context.Context, organizationID int64) (*models.Subscription, er
 	return &subscription, nil
 }
 
-// EnableTrial habilita el servicio y comienza la prueba de 30 días.
+// EnableTrial habilita el servicio y comienza la prueba de 30 días exactos.
 func EnableTrial(ctx context.Context, subscription *models.Subscription, actor *models.User, ip string) error {
-	if !subscription.CanTransitionTo(models.SubscriptionTrialing) {
+	if !subscription.CanTransitionTo(models.SubscriptionTrialing) || subscription.TrialConsumed {
 		return ErrInvalidTransition
 	}
 
@@ -56,9 +58,14 @@ func EnableTrial(ctx context.Context, subscription *models.Subscription, actor *
 		"status":           models.SubscriptionTrialing,
 		"trial_started_at": now,
 		"trial_ends_at":    ends,
+		"trial_consumed":   true,
 	}); err != nil {
 		return err
 	}
+	subscription.TrialConsumed = true
+	subscription.TrialStartedAt = &now
+	subscription.TrialEndsAt = &ends
+	_ = recordLifecycleEvent(ctx, subscription, models.LifecycleTrialStarted, actor, "prueba de 30 días", now, &ends, nil, nil)
 
 	return audit(ctx, actor, "subscription.trial_started", subscription.ID, ip)
 }
@@ -93,9 +100,25 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 		return err
 	}
 
-	billingStart := FirstBillingStart(subscription.CutoffDay, subscription.TrialEndsAt, now)
+	// Contratación expresa: si existe prueba vigente, el período pago inicia al
+	// vencer la prueba (sin superposición); si ya venció o no hay prueba, inicia
+	// en la fecha efectiva de aceptación.
+	billingStart := now
+	if subscription.TrialEndsAt != nil && !now.After(*subscription.TrialEndsAt) && subscription.CommercialAcceptanceAt == nil {
+		billingStart = *subscription.TrialEndsAt
+	}
+	months := AnnualMonths(subscription)
+	contractEnd := AddMonthsAnchored(billingStart, months)
 	protectedUntil := terms.ProtectsUntil(now)
 	snapshot := terms.Snapshot()
+	anchor := subscription.BillingAnchor
+	if anchor == "" {
+		anchor = models.AnchorContractAnniv
+	}
+	renewal := subscription.RenewalMode
+	if renewal == "" {
+		renewal = models.RenewalExpressOnly
+	}
 
 	if err := model.Update(ctx, subscription, db.Values{
 		"status":                    models.SubscriptionActive,
@@ -103,11 +126,23 @@ func AcceptCommercial(ctx context.Context, subscription *models.Subscription, ac
 		"accepted_by":               actor.ID,
 		"accepted_price_per_member": price,
 		"billing_starts_on":         billingStart,
+		"billing_anchor":            anchor,
+		"contract_started_on":       billingStart,
+		"contract_ends_on":          contractEnd,
 		"terms_snapshot":            snapshot,
 		"protected_until":           protectedUntil,
+		"renewal_mode":              renewal,
 	}); err != nil {
 		return err
 	}
+	subscription.Status = models.SubscriptionActive
+	subscription.CommercialAcceptanceAt = &now
+	subscription.BillingStartsOn = &billingStart
+	subscription.ContractStartedOn = &billingStart
+	subscription.ContractEndsOn = &contractEnd
+	subscription.TermsSnapshot = &snapshot
+	subscription.ProtectedUntil = &protectedUntil
+	_ = recordLifecycleEvent(ctx, subscription, models.LifecycleAccepted, actor, "aceptación comercial", now, &billingStart, nil, nil)
 
 	return audit(ctx, actor, "subscription.commercial_accepted", subscription.ID, ip)
 }
@@ -207,11 +242,21 @@ func RecordAnnualPayment(ctx context.Context, subscription *models.Subscription,
 	}
 
 	now := date.Now(ctx)
+	start := now
+	if subscription.ContractStartedOn != nil {
+		start = *subscription.ContractStartedOn
+	}
+	end := AddMonthsAnchored(start, AnnualContractMonths)
 	if err := model.Update(ctx, subscription, db.Values{
-		"annual_prepaid_at": now,
+		"annual_prepaid_at":   now,
+		"contract_started_on": start,
+		"contract_ends_on":    end,
 	}); err != nil {
 		return err
 	}
+	subscription.AnnualPrepaidAt = &now
+	subscription.ContractStartedOn = &start
+	subscription.ContractEndsOn = &end
 
 	return audit(ctx, actor, "subscription.annual_prepaid", subscription.ID, ip)
 }

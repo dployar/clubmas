@@ -12,6 +12,8 @@ interface Payment {
     method: string
     reference: string | null
     receipt_path: string | null
+    status: string
+    reversed_at?: string | null
 }
 
 interface LineItem {
@@ -27,6 +29,14 @@ interface BillingRecord {
     billable_members: number
     price_per_member: number
     amount: number
+    net_amount: number
+    tax_amount: number
+    total_amount: number
+    discount_amount: number
+    currency: string
+    record_kind: string
+    fiscal_document_status: string
+    due_on: string | null
     line_items: LineItem[] | null
     status: string
     review_note: string | null
@@ -51,6 +61,9 @@ const references = reactive<Record<number, string>>({})
 const receipts = reactive<Record<number, string>>({})
 const confirmAmounts = reactive<Record<number, number>>({})
 const confirmNotes = reactive<Record<number, string>>({})
+const adjustmentAmounts = reactive<Record<number, number>>({})
+const adjustmentReasons = reactive<Record<number, string>>({})
+const reversalReasons = reactive<Record<number, string>>({})
 
 const paymentLabels: Record<string, string> = {
     pending: 'Pendiente',
@@ -64,7 +77,30 @@ const kindLabels: Record<string, string> = {
 }
 
 function paid(record: BillingRecord): number {
-    return record.payments.reduce((total, payment) => total + payment.amount, 0)
+    return record.payments
+        .filter((payment) => payment.status !== 'reversed')
+        .reduce((total, payment) => total + payment.amount, 0)
+}
+
+function reconcilePayment(paymentID: number): void {
+    router.post(`/admin/billing/payments/${paymentID}/reconcile`, {})
+}
+
+function reversePayment(paymentID: number): void {
+    router.post(`/admin/billing/payments/${paymentID}/reverse`, {
+        reason: reversalReasons[paymentID] || '',
+    })
+}
+
+function createAdjustment(recordID: number): void {
+    const amount = adjustmentAmounts[recordID] || 0
+    router.post(`/admin/billing/${recordID}/adjustments`, {
+        kind: 'credit',
+        net_amount: amount,
+        tax_amount: 0,
+        total_amount: amount,
+        reason: adjustmentReasons[recordID] || 'Ajuste administrativo',
+    })
 }
 
 function paymentStatus(record: BillingRecord): string {
@@ -145,9 +181,23 @@ defineOptions({ layout: PortalLayout })
                     {{
                         record.status === 'pending_review'
                             ? 'Pendiente de revisión'
-                            : formatGs(record.amount)
+                            : formatGs(record.total_amount || record.amount)
                     }}
                 </h2>
+                <div class="cm-muted">
+                    Neto {{ formatGs(record.net_amount) }} · IVA
+                    {{ formatGs(record.tax_amount) }}
+                    <span v-if="record.discount_amount">
+                        · Descuento {{ formatGs(record.discount_amount) }}</span
+                    >
+                    ·
+                    {{
+                        record.fiscal_document_status ===
+                        'not_applicable_internal'
+                            ? 'Comprobante interno no fiscal'
+                            : record.fiscal_document_status
+                    }}
+                </div>
                 <div style="margin-top: 6px">
                     <span
                         :class="[
@@ -211,7 +261,11 @@ defineOptions({ layout: PortalLayout })
                     color: var(--color-muted-foreground);
                 "
             >
-                <li v-for="payment in record.payments" :key="payment.id">
+                <li
+                    v-for="payment in record.payments"
+                    :key="payment.id"
+                    class="flex flex-wrap items-center gap-2"
+                >
                     {{ formatDate(payment.paid_on) }} ·
                     {{ formatGs(payment.amount) }} ·
                     {{ paymentMethodLabel(payment.method) }}
@@ -221,6 +275,32 @@ defineOptions({ layout: PortalLayout })
                     <span v-if="payment.receipt_path">
                         · {{ payment.receipt_path }}</span
                     >
+                    <span>· {{ payment.status || 'registered' }}</span>
+                    <button
+                        v-if="payment.status === 'registered'"
+                        type="button"
+                        class="cm-btn cm-btn-outline"
+                        @click="reconcilePayment(payment.id)"
+                    >
+                        Conciliar
+                    </button>
+                    <template v-if="payment.status !== 'reversed'">
+                        <input
+                            v-model="reversalReasons[payment.id]"
+                            type="text"
+                            placeholder="Motivo reversión"
+                            class="cm-input"
+                            style="max-width: 160px"
+                            :aria-label="`Motivo de reversión del pago ${payment.id}`"
+                        />
+                        <button
+                            type="button"
+                            class="cm-btn cm-btn-outline"
+                            @click="reversePayment(payment.id)"
+                        >
+                            Revertir
+                        </button>
+                    </template>
                 </li>
             </ul>
         </div>
@@ -304,6 +384,34 @@ defineOptions({ layout: PortalLayout })
             />
             <button type="submit" class="cm-btn cm-btn-success">
                 Registrar pago
+            </button>
+        </form>
+
+        <form
+            v-if="record.status === 'issued'"
+            class="cm-toolbar"
+            style="border-top: 1px solid var(--color-border); padding-top: 18px"
+            @submit.prevent="createAdjustment(record.id)"
+        >
+            <input
+                v-model.number="adjustmentAmounts[record.id]"
+                type="number"
+                min="0"
+                placeholder="Importe ajuste"
+                class="cm-input"
+                style="max-width: 160px"
+                :aria-label="`Importe de ajuste del registro ${record.id}`"
+            />
+            <input
+                v-model="adjustmentReasons[record.id]"
+                type="text"
+                placeholder="Motivo del ajuste"
+                class="cm-input"
+                style="max-width: 240px"
+                :aria-label="`Motivo de ajuste del registro ${record.id}`"
+            />
+            <button type="submit" class="cm-btn cm-btn-outline">
+                Registrar ajuste
             </button>
         </form>
     </article>

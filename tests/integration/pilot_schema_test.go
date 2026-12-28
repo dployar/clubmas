@@ -54,7 +54,16 @@ func TestPilotSchemaHasBillingConstraints(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if unique != 1 {
-		t.Fatalf("índices únicos por período = %d, se esperaba 1", unique)
+	if unique < 1 {
+		t.Fatalf("índices únicos por período = %d, se esperaba al menos 1", unique)
+	}
+	regularUnique, err := db.SelectOne[int64](ctx, `
+		select count(*) from pg_indexes
+		where tablename = 'billing_records' and indexname = 'billing_records_regular_period_unique'`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if regularUnique != 1 {
+		t.Fatalf("falta índice único parcial de registro regular por período")
 	}
 }

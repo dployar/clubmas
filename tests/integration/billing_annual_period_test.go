@@ -41,8 +41,8 @@ func TestAnnualSubscriptionOpensASingleTwelveMonthPeriod(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if unpaid.Amount != 200000 {
-		t.Fatalf("importe sin pago = %d, se esperaba 200000", unpaid.Amount)
+	if unpaid.Amount != 2400000 || unpaid.NetAmount != 2400000 {
+		t.Fatalf("importe anual sin pago = %d (neto %d), se esperaba 2400000", unpaid.Amount, unpaid.NetAmount)
 	}
 }
 
@@ -77,7 +77,7 @@ func TestAnnualDiscountAppliesOnlyWithTheFullPaymentRegistered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if record.Amount != 135000 {
-		t.Fatalf("importe con pago anual = %d, se esperaba 135000", record.Amount)
+	if record.Amount != 1620000 || record.DiscountAmount != 180000 || record.NetAmount != 1620000 {
+		t.Fatalf("importe anual con pago = %d (descuento %d, neto %d), se esperaba 1620000", record.Amount, record.DiscountAmount, record.NetAmount)
 	}
 }

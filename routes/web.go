@@ -159,6 +159,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	organization.Post("/enrollment-requests/{enrollment}/reject", orghandlers.EnrollmentReject).Name("enrollment.reject")
 
 	organization.Get("/subscription", orghandlers.Subscription).Name("subscription")
+	organization.Post("/subscription/capacity/expand", orghandlers.SubscriptionExpandCapacity).Name("subscription.capacity.expand")
+	organization.Post("/subscription/capacity/reduce", orghandlers.SubscriptionReduceCapacity).Name("subscription.capacity.reduce")
+	organization.Post("/subscription/cancel", orghandlers.SubscriptionRequestCancel).Name("subscription.cancel")
+	organization.Post("/subscription/cancel/withdraw", orghandlers.SubscriptionWithdrawCancel).Name("subscription.cancel.withdraw")
 	organization.Get("/reports", orghandlers.Reports).Name("reports")
 
 	organization.Post("/avatar", orghandlers.AvatarStore).Name("avatar.store")
@@ -222,7 +226,13 @@ func Web(route *routing.Router, cfg *config.Config) {
 	admin.Get("/pricing/history", adminhandlers.PricingHistory).Name("pricing.history")
 
 	admin.Get("/billing", adminhandlers.BillingIndex).Name("billing")
+	admin.Get("/billing/rules", adminhandlers.BillingRulesIndex).Name("billing.rules")
+	admin.Post("/billing/exports", adminhandlers.BillingExportCreate).Name("billing.exports.store")
+	admin.Get("/billing/exports/{export}/download", adminhandlers.BillingExportDownload).Name("billing.exports.download")
+	admin.Post("/billing/payments/{payment}/reconcile", adminhandlers.PaymentsReconcile).Name("payments.reconcile")
+	admin.Post("/billing/payments/{payment}/reverse", adminhandlers.PaymentsReverse).Name("payments.reverse")
 	admin.Post("/billing/{record}/payments", adminhandlers.PaymentsStore).Name("payments.store")
+	admin.Post("/billing/{record}/adjustments", adminhandlers.AdjustmentsStore).Name("billing.adjustments.store")
 	admin.Post("/billing/{record}/confirm", adminhandlers.BillingConfirm).Name("billing.confirm")
 
 	admin.Get("/merchants", adminhandlers.MerchantsIndex).Name("merchants.index")
