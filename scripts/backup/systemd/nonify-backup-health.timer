@@ -1,0 +1,12 @@
+[Unit]
+Description=Independent Nonify backup health timer
+
+[Timer]
+OnCalendar=*-*-* 08:00:00 America/Asuncion
+Persistent=true
+RandomizedDelaySec=2m
+AccuracySec=1m
+Unit=nonify-backup-health.service
+
+[Install]
+WantedBy=timers.target

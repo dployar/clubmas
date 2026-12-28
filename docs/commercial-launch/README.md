@@ -1,6 +1,8 @@
 # Commercial Launch Decision Package
 
-**Fecha:** 2026-12-21 · **Estado:** preparación, sin activaciones.
+**Fecha:** 2026-12-21 · **Actualizado:** 2026-12-27 · **Estado:** preparación, sin activaciones.
+
+> Actualización operativa 2026-12-27: `launch-readiness-2026-12-27.md` y matriz final `docs/legal/matriz-final-decisiones-legales.md`. La feature 021 fue fusionada; feature 022 y respaldo Linux están preparados en ramas separadas, sin desplegar.
 **Regla:** ningún documento legal se aprueba ni se publica automáticamente;
 `approved=false` se mantiene hasta aprobación expresa.
 

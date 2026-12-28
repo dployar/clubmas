@@ -14,11 +14,11 @@
         {
             "slug": "terminos",
             "title": "Términos y condiciones de uso",
-            "version": "0.1-borrador",
+            "version": "0.2-borrador",
             "approved": false,
             "approved_at": "",
             "approved_by": "",
-            "updated_at": "2026-12-17",
+            "updated_at": "2026-12-27",
             "file": "terminos.html",
             "corporate_info": true
         },
@@ -36,11 +36,11 @@
         {
             "slug": "contrato-suscripcion",
             "title": "Contrato de suscripción empresarial SaaS",
-            "version": "0.1-borrador",
+            "version": "0.2-borrador",
             "approved": false,
             "approved_at": "",
             "approved_by": "",
-            "updated_at": "2026-12-17",
+            "updated_at": "2026-12-27",
             "file": "contrato-suscripcion.html",
             "corporate_info": true
         },
