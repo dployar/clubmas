@@ -3,6 +3,7 @@ package legalacceptance
 import (
 	"context"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -24,58 +25,68 @@ var (
 
 // ExportFilter acota la generación a un único tenant.
 type ExportFilter struct {
-	OrganizationID *int64
-	MerchantID     *int64
-	From           *time.Time
-	To             *time.Time
-	DocumentID     *string
-	EventType      *string
+	OrganizationID *int64     `json:"organization_id,omitempty"`
+	MerchantID     *int64     `json:"merchant_id,omitempty"`
+	From           *time.Time `json:"from,omitempty"`
+	To             *time.Time `json:"to,omitempty"`
+	DocumentID     *string    `json:"document_id,omitempty"`
+	EventType      *string    `json:"event_type,omitempty"`
 }
 
 // GenerateExport crea un registro persistente y auditable, y devuelve el token
-// de descarga de un solo uso. No expone URLs públicas ni evidencia de otros tenants.
-func GenerateExport(ctx context.Context, adminID int64, filter ExportFilter, ip string) (*models.EvidenceExport, error) {
+// de descarga de un solo uso en claro solo en esta respuesta. En base se guarda
+// únicamente su SHA-256. No expone URLs públicas ni evidencia de otros tenants.
+func GenerateExport(ctx context.Context, adminID int64, filter ExportFilter, ip string) (*models.EvidenceExport, string, error) {
 	if adminID <= 0 {
-		return nil, ErrExportUnauthorized
+		return nil, "", ErrExportUnauthorized
 	}
 	orgID := int64Value(filter.OrganizationID)
 	merchantID := int64Value(filter.MerchantID)
 	if orgID == 0 && merchantID == 0 {
-		return nil, ErrExportUnauthorized
+		return nil, "", ErrExportUnauthorized
 	}
 	if orgID > 0 && merchantID > 0 {
-		return nil, ErrExportUnauthorized
+		return nil, "", ErrExportUnauthorized
 	}
 
-	events, err := queryEvents(ctx, filter)
-	if err != nil {
-		return nil, err
-	}
-	if err := VerifyChain(ctx, events); err != nil {
-		return nil, err
+	// Fijar un límite superior estable para que la descarga posterior coincida
+	// exactamente con el contenido exportado aunque entren eventos nuevos.
+	now := date.Now(ctx).UTC()
+	if filter.To == nil || filter.To.After(now) {
+		limit := now
+		filter.To = &limit
 	}
 
-	payload, err := json.Marshal(struct {
-		OrganizationID *int64                        `json:"organization_id,omitempty"`
-		MerchantID     *int64                        `json:"merchant_id,omitempty"`
-		Events         []models.LegalAcceptanceEvent `json:"events"`
-	}{filter.OrganizationID, filter.MerchantID, events})
+	all, err := tenantEvents(ctx, orgID, merchantID)
 	if err != nil {
-		return nil, err
+		return nil, "", err
+	}
+	if err := VerifyChain(ctx, all); err != nil {
+		return nil, "", err
+	}
+	events, err := filterEvents(ctx, all, filter)
+	if err != nil {
+		return nil, "", err
+	}
+
+	payload, err := marshalEvents(filter.OrganizationID, filter.MerchantID, events)
+	if err != nil {
+		return nil, "", err
 	}
 
 	tokenBytes := make([]byte, 24)
 	if _, err := rand.Read(tokenBytes); err != nil {
-		return nil, err
+		return nil, "", err
 	}
+	rawToken := hex.EncodeToString(tokenBytes)
 
 	filters, err := json.Marshal(filter)
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
 	var filtersJSON models.JSON
 	if err := json.Unmarshal(filters, &filtersJSON); err != nil {
-		return nil, err
+		return nil, "", err
 	}
 
 	export := models.EvidenceExport{
@@ -85,7 +96,7 @@ func GenerateExport(ctx context.Context, adminID int64, filter ExportFilter, ip 
 		Filters:        filtersJSON,
 		SHA256:         SHA256Text(string(payload)),
 		RowCount:       len(events),
-		DownloadToken:  hex.EncodeToString(tokenBytes),
+		DownloadToken:  SHA256Text(rawToken),
 		ExpiresAt:      date.Now(ctx).Add(15 * time.Minute),
 	}
 	payloadSHA := export.SHA256
@@ -105,13 +116,13 @@ func GenerateExport(ctx context.Context, adminID int64, filter ExportFilter, ip 
 			}, TruncateIPValue(ip))
 	})
 	if err != nil {
-		return nil, err
+		return nil, "", err
 	}
-	return created, nil
+	return created, rawToken, nil
 }
 
 // DownloadPayload valida autorización, token y vigencia, consume el token de
-// un solo uso y devuelve el archivo junto con su SHA-256.
+// un solo uso de forma atómica y devuelve el archivo junto con su SHA-256.
 func DownloadPayload(ctx context.Context, exportID, adminID int64, token string) ([]byte, string, error) {
 	if adminID <= 0 || token == "" {
 		return nil, "", ErrExportUnauthorized
@@ -123,25 +134,46 @@ func DownloadPayload(ctx context.Context, exportID, adminID int64, token string)
 	if err != nil {
 		return nil, "", err
 	}
-	if export.RequestedBy != adminID || export.DownloadToken != token || export.DownloadedAt != nil {
+	tokenHash := SHA256Text(token)
+	if export.RequestedBy != adminID ||
+		subtle.ConstantTimeCompare([]byte(export.DownloadToken), []byte(tokenHash)) != 1 ||
+		export.DownloadedAt != nil {
 		return nil, "", ErrExportUnauthorized
 	}
 	if date.Now(ctx).After(export.ExpiresAt) {
 		return nil, "", ErrExportUnavailable
 	}
 
-	events, err := queryEvents(ctx, ExportFilter{
-		OrganizationID: export.OrganizationID,
-		MerchantID:     export.MerchantID,
-	})
+	var filter ExportFilter
+	if len(export.Filters) > 0 {
+		rawFilters, err := json.Marshal(export.Filters)
+		if err != nil {
+			return nil, "", err
+		}
+		if err := json.Unmarshal(rawFilters, &filter); err != nil {
+			return nil, "", err
+		}
+	}
+	filter.OrganizationID = export.OrganizationID
+	filter.MerchantID = export.MerchantID
+	orgID := int64Value(export.OrganizationID)
+	merchantID := int64Value(export.MerchantID)
+	if orgID == 0 && merchantID == 0 {
+		return nil, "", ErrExportUnauthorized
+	}
+
+	all, err := tenantEvents(ctx, orgID, merchantID)
 	if err != nil {
 		return nil, "", err
 	}
-	payload, err := json.Marshal(struct {
-		OrganizationID *int64                        `json:"organization_id,omitempty"`
-		MerchantID     *int64                        `json:"merchant_id,omitempty"`
-		Events         []models.LegalAcceptanceEvent `json:"events"`
-	}{export.OrganizationID, export.MerchantID, events})
+	if err := VerifyChain(ctx, all); err != nil {
+		return nil, "", err
+	}
+	events, err := filterEvents(ctx, all, filter)
+	if err != nil {
+		return nil, "", err
+	}
+	payload, err := marshalEvents(export.OrganizationID, export.MerchantID, events)
 	if err != nil {
 		return nil, "", err
 	}
@@ -150,14 +182,23 @@ func DownloadPayload(ctx context.Context, exportID, adminID int64, token string)
 	}
 
 	now := date.Now(ctx)
-	if err := model.Update(ctx, &export, db.Values{"downloaded_at": now}); err != nil {
+	res, err := db.Exec(ctx,
+		"UPDATE evidence_exports SET downloaded_at = ?, updated_at = ? WHERE id = ? AND downloaded_at IS NULL",
+		now, now, export.ID)
+	if err != nil {
 		return nil, "", err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return nil, "", err
+	}
+	if affected != 1 {
+		return nil, "", ErrExportUnauthorized
 	}
 	return payload, export.SHA256, nil
 }
 
-// VerifyChain comprueba el snapshot presentado y el encadenamiento por actor
-// y tenant. Cada actor mantiene su propia cadena iniciada en "genesis".
+// VerifyChain comprueba el snapshot presentado y el encadenamiento por tenant.
 func VerifyChain(ctx context.Context, events []models.LegalAcceptanceEvent) error {
 	versions, err := model.Query[models.LegalDocumentVersion]().Get(ctx)
 	if err != nil {
@@ -173,7 +214,9 @@ func VerifyChain(ctx context.Context, events []models.LegalAcceptanceEvent) erro
 		if !ok || SHA256Text(version.PresentedText) != version.SHA256 || version.SHA256 != event.PresentedTextSHA256 {
 			return ErrChainBroken
 		}
-		chainKey := fmt.Sprintf("%d|%d|%d", int64Value(event.ActorUserID), int64Value(event.OrganizationID), int64Value(event.MerchantID))
+		orgID := int64Value(event.OrganizationID)
+		merchantID := int64Value(event.MerchantID)
+		chainKey := fmt.Sprintf("%d|%d", orgID, merchantID)
 		prev := previous[chainKey]
 		if prev == "" {
 			prev = "genesis"
@@ -187,8 +230,8 @@ func VerifyChain(ctx context.Context, events []models.LegalAcceptanceEvent) erro
 			scope = *event.ConsentScope
 		}
 		expected := ChainHash(prev, event.EventType, event.DocumentVersionID,
-			int64Value(event.ActorUserID), int64Value(event.OrganizationID), int64Value(event.MerchantID),
-			event.PresentedTextSHA256, scope, key, event.OccurredAt.UTC().Format(time.RFC3339Nano))
+			orgID, merchantID, event.PresentedTextSHA256, scope, key,
+			event.OccurredAt.UTC().Format(time.RFC3339Nano))
 		if expected != event.IntegrityHash {
 			return ErrChainBroken
 		}
@@ -197,43 +240,51 @@ func VerifyChain(ctx context.Context, events []models.LegalAcceptanceEvent) erro
 	return nil
 }
 
-func queryEvents(ctx context.Context, filter ExportFilter) ([]models.LegalAcceptanceEvent, error) {
+func tenantEvents(ctx context.Context, orgID, merchantID int64) ([]models.LegalAcceptanceEvent, error) {
 	query := model.Query[models.LegalAcceptanceEvent]().OrderBy("id")
-	if filter.OrganizationID != nil {
-		query = query.WhereEq("organization_id", *filter.OrganizationID)
+	if orgID > 0 {
+		query = query.WhereEq("organization_id", orgID)
+	} else {
+		query = query.WhereEq("merchant_id", merchantID)
 	}
-	if filter.MerchantID != nil {
-		query = query.WhereEq("merchant_id", *filter.MerchantID)
-	}
-	if filter.From != nil {
-		query = query.WhereGe("occurred_at", *filter.From)
-	}
-	if filter.To != nil {
-		query = query.WhereLe("occurred_at", *filter.To)
-	}
-	if filter.EventType != nil {
-		query = query.WhereEq("event_type", *filter.EventType)
-	}
-	all, err := query.Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if filter.DocumentID == nil {
-		return all, nil
-	}
-	version, err := model.Query[models.LegalDocumentVersion]().WhereEq("document_id", *filter.DocumentID).Get(ctx)
-	if err != nil {
-		return nil, err
-	}
-	allowed := make(map[int64]bool, len(version))
-	for _, v := range version {
-		allowed[v.ID] = true
+	return query.Get(ctx)
+}
+
+func filterEvents(ctx context.Context, all []models.LegalAcceptanceEvent, filter ExportFilter) ([]models.LegalAcceptanceEvent, error) {
+	var allowed map[int64]bool
+	if filter.DocumentID != nil {
+		versions, err := model.Query[models.LegalDocumentVersion]().WhereEq("document_id", *filter.DocumentID).Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+		allowed = make(map[int64]bool, len(versions))
+		for _, v := range versions {
+			allowed[v.ID] = true
+		}
 	}
 	out := make([]models.LegalAcceptanceEvent, 0, len(all))
 	for _, e := range all {
-		if allowed[e.DocumentVersionID] {
-			out = append(out, e)
+		if filter.From != nil && e.OccurredAt.Before(*filter.From) {
+			continue
 		}
+		if filter.To != nil && e.OccurredAt.After(*filter.To) {
+			continue
+		}
+		if filter.EventType != nil && e.EventType != *filter.EventType {
+			continue
+		}
+		if allowed != nil && !allowed[e.DocumentVersionID] {
+			continue
+		}
+		out = append(out, e)
 	}
 	return out, nil
+}
+
+func marshalEvents(orgID, merchantID *int64, events []models.LegalAcceptanceEvent) ([]byte, error) {
+	return json.Marshal(struct {
+		OrganizationID *int64                        `json:"organization_id,omitempty"`
+		MerchantID     *int64                        `json:"merchant_id,omitempty"`
+		Events         []models.LegalAcceptanceEvent `json:"events"`
+	}{orgID, merchantID, events})
 }

@@ -38,7 +38,7 @@ func ExportCreate(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	export, err := legalacceptance.GenerateExport(r.Context(), user.ID, legalacceptance.ExportFilter{
+	export, token, err := legalacceptance.GenerateExport(r.Context(), user.ID, legalacceptance.ExportFilter{
 		OrganizationID: form.OrganizationID,
 		MerchantID:     form.MerchantID,
 		DocumentID:     form.DocumentID,
@@ -55,7 +55,7 @@ func ExportCreate(r *web.Request) *web.Response {
 		"sha256":          export.SHA256,
 		"row_count":       export.RowCount,
 		"expires_at":      export.ExpiresAt,
-		"download_token":  export.DownloadToken,
+		"download_token":  token,
 	}).WithStatus(http.StatusCreated)
 }
 

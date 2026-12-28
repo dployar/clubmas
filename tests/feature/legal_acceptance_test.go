@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -178,6 +179,45 @@ func TestLegalVersioningMaterialVsEditorial(t *testing.T) {
 	if err != nil || stored.SupersedesID == nil || reacceptance["supersedes_id"] == nil {
 		t.Fatalf("la reaceptación debe vincularse al evento anterior: %v", err)
 	}
+}
+
+func TestLegalExportAppliesFiltersAndHashesTokenAtRest(t *testing.T) {
+	client := tests.New(t)
+	org, _ := createOrganizationBase(t, client)
+	adminUser := createOrganizationAdmin(t, client, org)
+	superadmin := client.Create(factories.User.State(factories.Superadmin))
+	version := createLegalFixtureVersion(t, client, "DOC-TEST-TERMS", "0.1-fixture", "Texto para exportación filtrada", models.ChangeMaterial, true)
+	client.ActingAs(&adminUser).PostJSON("/legal/acceptances", acceptPayload(version, models.EventContractualTerms, "filter-terms")).
+		AssertStatus(http.StatusCreated)
+	client.ActingAs(&adminUser).PostJSON("/legal/acceptances", acceptPayload(version, models.EventPrivacyNotice, "filter-notice")).
+		AssertStatus(http.StatusCreated)
+
+	res := client.ActingAs(&superadmin).PostJSON("/legal/acceptances/export", map[string]any{
+		"organization_id": org.ID,
+		"event_type":      models.EventContractualTerms,
+	}).AssertStatus(http.StatusCreated)
+	export := jsonBody(t, res)
+	if export["row_count"] != float64(1) {
+		t.Fatalf("la exportación filtrada debe tener 1 fila: %v", export["row_count"])
+	}
+	token, _ := export["download_token"].(string)
+	if len(token) != 48 {
+		t.Fatalf("token inesperado: %q", token)
+	}
+	stored, err := model.Query[models.EvidenceExport]().Find(client.Context(), int64(export["id"].(float64)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stored.DownloadToken == token || len(stored.DownloadToken) != 64 {
+		t.Fatal("en base solo debe persistirse el hash SHA-256 del token")
+	}
+
+	url := fmt.Sprintf("/legal/acceptances/exports/%d/download?token=%s", stored.ID, token)
+	download := client.ActingAs(&superadmin).Get(url).AssertOK()
+	if !strings.Contains(download.Body, `"event_type":"contractual_terms"`) || strings.Contains(download.Body, `"event_type":"privacy_notice_acknowledgement"`) {
+		t.Fatalf("la descarga debe respetar el filtro: %s", download.Body)
+	}
+	client.ActingAs(&superadmin).Get(url).AssertStatus(http.StatusForbidden)
 }
 
 func TestLegalExportUsesPostAndSingleUseDownload(t *testing.T) {

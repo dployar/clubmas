@@ -111,28 +111,53 @@ func createLegalAcceptanceTables(ctx context.Context) error {
 		`CREATE UNIQUE INDEX IF NOT EXISTS legal_acceptance_idempotency_unique
 			ON legal_acceptance_events (idempotency_key)
 			WHERE idempotency_key IS NOT NULL`,
-		// Unicidad parcial solo para aceptaciones contractuales activas de la misma versión.
+		// Unicidad parcial para aceptaciones contractuales de la misma versión,
+		// incluyendo reaceptaciones, sin bloquear ciclos de consentimiento.
 		`CREATE UNIQUE INDEX IF NOT EXISTS legal_acceptance_contractual_unique
 			ON legal_acceptance_events (
 				event_type, document_version_id,
 				COALESCE(actor_user_id, 0), COALESCE(organization_id, 0), COALESCE(merchant_id, 0))
 			WHERE event_type IN (
 				'contractual_terms', 'subscription_contract_acceptance',
-				'merchant_agreement_acceptance', 'contractual_reacceptance')
-				AND supersedes_id IS NULL`,
-		// Protección contra alteraciones: bloquea UPDATE/DELETE salvo proceso de
-		// retención autorizado con current_setting('legal.acceptance.maintenance')='on'.
+				'merchant_agreement_acceptance', 'contractual_reacceptance')`,
+		// Un solo retiro por consentimiento original, incluso bajo concurrencia.
+		`CREATE UNIQUE INDEX IF NOT EXISTS legal_acceptance_withdrawal_unique
+			ON legal_acceptance_events (supersedes_id)
+			WHERE event_type = 'consent_withdrawal' AND supersedes_id IS NOT NULL`,
+		// Protección contra alteraciones: los eventos no se eliminan desde la
+		// aplicación. El mantenimiento de retención solo puede anonimizar campos
+		// personales, preservando integridad, tipo, tenant, versión y timestamp.
 		`CREATE OR REPLACE FUNCTION legal_acceptance_event_protect() RETURNS trigger AS $$
 		BEGIN
-			IF current_setting('legal.acceptance.maintenance', true) = 'on' THEN
-				RETURN NEW;
-			END IF;
 			IF TG_OP = 'DELETE' THEN
 				RAISE EXCEPTION 'eventos de aceptación no son eliminables desde la aplicación';
 			END IF;
-			RAISE EXCEPTION 'eventos de aceptación no son editables desde la aplicación';
+			IF current_setting('legal.acceptance.maintenance', true) IS DISTINCT FROM 'on' THEN
+				RAISE EXCEPTION 'eventos de aceptación no son editables desde la aplicación';
+			END IF;
+			IF NEW.event_type IS DISTINCT FROM OLD.event_type
+				OR NEW.document_version_id IS DISTINCT FROM OLD.document_version_id
+				OR NEW.organization_id IS DISTINCT FROM OLD.organization_id
+				OR NEW.merchant_id IS DISTINCT FROM OLD.merchant_id
+				OR NEW.role_at_event IS DISTINCT FROM OLD.role_at_event
+				OR NEW.representation_capacity IS DISTINCT FROM OLD.representation_capacity
+				OR NEW.occurred_at IS DISTINCT FROM OLD.occurred_at
+				OR NEW.presented_text_sha256 IS DISTINCT FROM OLD.presented_text_sha256
+				OR NEW.idempotency_key IS DISTINCT FROM OLD.idempotency_key
+				OR NEW.consent_scope IS DISTINCT FROM OLD.consent_scope
+				OR NEW.acceptance_method IS DISTINCT FROM OLD.acceptance_method
+				OR NEW.evidence_ref IS DISTINCT FROM OLD.evidence_ref
+				OR NEW.supersedes_id IS DISTINCT FROM OLD.supersedes_id
+				OR NEW.integrity_hash IS DISTINCT FROM OLD.integrity_hash THEN
+				RAISE EXCEPTION 'mantenimiento solo permite anonimizar campos personales';
+			END IF;
+			IF NEW.anonymized_at IS NULL THEN
+				RAISE EXCEPTION 'mantenimiento requiere marcar anonymized_at';
+			END IF;
+			RETURN NEW;
 		END;
 		$$ LANGUAGE plpgsql`,
+		`DROP TRIGGER IF EXISTS legal_acceptance_event_protect_trigger ON legal_acceptance_events`,
 		`CREATE TRIGGER legal_acceptance_event_protect_trigger
 			BEFORE UPDATE OR DELETE ON legal_acceptance_events
 			FOR EACH ROW EXECUTE FUNCTION legal_acceptance_event_protect()`,

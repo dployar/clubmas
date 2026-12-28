@@ -15,16 +15,17 @@ import (
 )
 
 var (
-	ErrDocumentNotFound    = errors.New("documento legal no disponible")
-	ErrDocumentIntegrity   = errors.New("integridad del documento legal verificada con fallo")
-	ErrHashMismatch        = errors.New("el hash presentado no coincide con la versión vigente")
-	ErrInvalidEvent        = errors.New("tipo de evento no válido")
-	ErrRepresentation      = errors.New("capacidad de representación no verificada")
-	ErrTenantMismatch      = errors.New("el contexto institucional no coincide")
-	ErrConsentNotRequired  = errors.New("esta finalidad no requiere consentimiento según la base jurídica aplicable")
-	ErrConsentNotFound     = errors.New("consentimiento activo no encontrado")
-	ErrIdempotencyConflict = errors.New("la clave de idempotencia ya fue usada con otros datos")
-	ErrConsentNotActive    = errors.New("el consentimiento ya fue retirado")
+	ErrDocumentNotFound     = errors.New("documento legal no disponible")
+	ErrDocumentIntegrity    = errors.New("integridad del documento legal verificada con fallo")
+	ErrHashMismatch         = errors.New("el hash presentado no coincide con la versión vigente")
+	ErrInvalidEvent         = errors.New("tipo de evento no válido")
+	ErrRepresentation       = errors.New("capacidad de representación no verificada")
+	ErrTenantMismatch       = errors.New("el contexto institucional no coincide")
+	ErrConsentNotRequired   = errors.New("esta finalidad no requiere consentimiento según la base jurídica aplicable")
+	ErrConsentNotFound      = errors.New("consentimiento activo no encontrado")
+	ErrIdempotencyConflict  = errors.New("la clave de idempotencia ya fue usada con otros datos")
+	ErrConsentNotActive     = errors.New("el consentimiento ya fue retirado")
+	ErrContractualDuplicate = errors.New("esta versión ya fue aceptada contractualmente para este actor y tenant")
 )
 
 // SHA256Text devuelve el hash hexadecimal del contenido exacto presentado.
@@ -78,8 +79,7 @@ func HasContractualAcceptance(ctx context.Context, eventType string, versionID, 
 	query := model.Query[models.LegalAcceptanceEvent]().
 		WhereEq("event_type", eventType).
 		WhereEq("document_version_id", versionID).
-		WhereEq("actor_user_id", actorID).
-		WhereNull("supersedes_id")
+		WhereEq("actor_user_id", actorID)
 	if orgID > 0 {
 		query = query.WhereEq("organization_id", orgID)
 	} else {

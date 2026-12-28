@@ -34,8 +34,8 @@ func Withdraw(ctx context.Context, in WithdrawInput) (*models.LegalAcceptanceEve
 		if err != nil {
 			return nil, false, err
 		}
-		if existing != nil && existing.EventType == models.EventConsentWithdrawal && existing.SupersedesID != nil && *existing.SupersedesID == in.ConsentEventID {
-			return existing, true, nil
+		if existing != nil {
+			return replayWithdraw(existing, in)
 		}
 	}
 
@@ -69,10 +69,9 @@ func Withdraw(ctx context.Context, in WithdrawInput) (*models.LegalAcceptanceEve
 	}
 
 	nowMicro := date.Now(ctx).UTC().Truncate(time.Microsecond)
-	actorID := int64Value(in.ActorUserID)
 	orgID := int64Value(in.OrganizationID)
 	merchantID := int64Value(in.MerchantID)
-	previous, err := LastChainHash(ctx, actorID, orgID, merchantID)
+	previous, err := LastChainHash(ctx, orgID, merchantID)
 	if err != nil {
 		return nil, false, err
 	}
@@ -82,7 +81,7 @@ func Withdraw(ctx context.Context, in WithdrawInput) (*models.LegalAcceptanceEve
 		key = *in.IdempotencyKey
 	}
 	hash := ChainHash(previous, models.EventConsentWithdrawal, consent.DocumentVersionID,
-		actorID, orgID, merchantID, consent.PresentedTextSHA256, valueOf(consent.ConsentScope), key, occurred)
+		orgID, merchantID, consent.PresentedTextSHA256, valueOf(consent.ConsentScope), key, occurred)
 
 	event := models.LegalAcceptanceEvent{
 		EventType:           models.EventConsentWithdrawal,
@@ -115,15 +114,36 @@ func Withdraw(ctx context.Context, in WithdrawInput) (*models.LegalAcceptanceEve
 			map[string]any{"supersedes_id": consent.ID, "scope": valueOf(consent.ConsentScope)}, TruncateIPValue(in.IP))
 	})
 	if err != nil {
-		if db.IsUniqueViolation(err) && in.IdempotencyKey != nil {
-			existing, findErr := findByIdempotencyKey(ctx, *in.IdempotencyKey)
-			if findErr == nil && existing != nil {
-				return existing, true, nil
+		if db.IsUniqueViolation(err) {
+			if in.IdempotencyKey != nil {
+				existing, findErr := findByIdempotencyKey(ctx, *in.IdempotencyKey)
+				if findErr == nil && existing != nil {
+					return replayWithdraw(existing, in)
+				}
+			}
+			existing, findErr := model.Query[models.LegalAcceptanceEvent]().
+				WhereEq("event_type", models.EventConsentWithdrawal).
+				WhereEq("supersedes_id", consent.ID).
+				OrderByDesc("id").
+				First(ctx)
+			if findErr == nil && sameInt64(existing.ActorUserID, in.ActorUserID) {
+				return &existing, true, nil
 			}
 		}
 		return nil, false, err
 	}
 	return created, false, nil
+}
+
+func replayWithdraw(existing *models.LegalAcceptanceEvent, in WithdrawInput) (*models.LegalAcceptanceEvent, bool, error) {
+	if existing.EventType != models.EventConsentWithdrawal ||
+		existing.SupersedesID == nil || *existing.SupersedesID != in.ConsentEventID ||
+		!sameInt64(existing.ActorUserID, in.ActorUserID) ||
+		!sameInt64(existing.OrganizationID, in.OrganizationID) ||
+		!sameInt64(existing.MerchantID, in.MerchantID) {
+		return nil, false, ErrIdempotencyConflict
+	}
+	return existing, true, nil
 }
 
 func valueOf(p *string) string {

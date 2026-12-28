@@ -126,7 +126,8 @@ func errorStatus(err error) int {
 		errors.Is(err, legalacceptance.ErrTenantMismatch),
 		errors.Is(err, legalacceptance.ErrExportUnauthorized):
 		return http.StatusForbidden
-	case errors.Is(err, legalacceptance.ErrConsentNotActive):
+	case errors.Is(err, legalacceptance.ErrConsentNotActive),
+		errors.Is(err, legalacceptance.ErrContractualDuplicate):
 		return http.StatusConflict
 	case errors.Is(err, legalacceptance.ErrHashMismatch),
 		errors.Is(err, legalacceptance.ErrInvalidEvent),
@@ -232,11 +233,32 @@ func History(r *web.Request) *web.Response {
 	} else {
 		query = query.WhereEq("merchant_id", *actor.MerchantID)
 	}
+	if actor.Role == nil {
+		// Sin rol administrativo, solo el propio historial; nunca evidencia de
+		// otros miembros del tenant.
+		query = query.WhereEq("actor_user_id", actor.User.ID)
+	} else {
+		actorID := actor.User.ID
+		if err := tenancy.Write(r.Context(), &actorID, "legal.evidence.history.viewed",
+			"legal_acceptance_event", 0, map[string]any{
+				"organization_id": int64Value(actor.OrgID),
+				"merchant_id":     int64Value(actor.MerchantID),
+			}, legalacceptance.TruncateIPValue(r.IP())); err != nil {
+			return web.Fail(err)
+		}
+	}
 	events, err := query.Get(r.Context())
 	if err != nil {
 		return web.Fail(err)
 	}
 	return web.JSON(events)
+}
+
+func int64Value(v *int64) int64 {
+	if v == nil {
+		return 0
+	}
+	return *v
 }
 
 func idFromRoute(r *web.Request, field string) int64 {

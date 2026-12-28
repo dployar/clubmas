@@ -77,17 +77,16 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 	merchantID := int64Value(in.MerchantID)
 	actorID := int64Value(in.ActorUserID)
 
-	// Idempotencia de solicitud: devuelve el evento previo sin duplicar.
+	// Idempotencia de solicitud: devuelve el evento previo solo si la solicitud
+	// coincide en actor, tenant, documento y prestación; nunca filtra evidencia
+	// de otro actor ante una clave repetida.
 	if in.IdempotencyKey != nil && strings.TrimSpace(*in.IdempotencyKey) != "" {
 		existing, err := findByIdempotencyKey(ctx, *in.IdempotencyKey)
 		if err != nil {
 			return nil, false, err
 		}
 		if existing != nil {
-			if existing.EventType != in.EventType || existing.ActorUserID != nil && actorID > 0 && *existing.ActorUserID != actorID {
-				return nil, false, ErrIdempotencyConflict
-			}
-			return existing, true, nil
+			return replayRecord(ctx, existing, in)
 		}
 	}
 
@@ -115,7 +114,7 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 			return nil, false, err
 		}
 		if exists {
-			return nil, false, errors.New("esta versión ya fue aceptada contractualmente")
+			return nil, false, ErrContractualDuplicate
 		}
 	}
 
@@ -128,7 +127,7 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 		}
 	}
 
-	previous, err := LastChainHash(ctx, actorID, orgID, merchantID)
+	previous, err := LastChainHash(ctx, orgID, merchantID)
 	if err != nil {
 		return nil, false, err
 	}
@@ -147,7 +146,7 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 	if in.IdempotencyKey != nil {
 		key = *in.IdempotencyKey
 	}
-	hash := ChainHash(previous, in.EventType, version.ID, actorID, orgID, merchantID, version.SHA256, scope, key, occurred)
+	hash := ChainHash(previous, in.EventType, version.ID, orgID, merchantID, version.SHA256, scope, key, occurred)
 	supersedesID, err := priorContractualEventID(ctx, in.EventType, actorID, orgID, merchantID)
 	if err != nil {
 		return nil, false, err
@@ -194,15 +193,68 @@ func Record(ctx context.Context, in RecordInput) (*models.LegalAcceptanceEvent, 
 		return AuditWrite(tx, in.ActorUserID, "legal.acceptance.recorded", "legal_acceptance_event", event.ID, details, TruncateIPValue(in.IP))
 	})
 	if err != nil {
-		if db.IsUniqueViolation(err) && in.IdempotencyKey != nil {
-			existing, findErr := findByIdempotencyKey(ctx, *in.IdempotencyKey)
-			if findErr == nil && existing != nil {
-				return existing, true, nil
+		if db.IsUniqueViolation(err) {
+			if in.IdempotencyKey != nil {
+				existing, findErr := findByIdempotencyKey(ctx, *in.IdempotencyKey)
+				if findErr == nil && existing != nil {
+					return replayRecord(ctx, existing, in)
+				}
+			}
+			if isContractual(in.EventType) {
+				exists, findErr := HasContractualAcceptance(ctx, in.EventType, version.ID, actorID, orgID, merchantID)
+				if findErr == nil && exists {
+					return nil, false, ErrContractualDuplicate
+				}
 			}
 		}
 		return nil, false, err
 	}
 	return created, false, nil
+}
+
+// replayRecord valida que la clave de idempotencia corresponda exactamente a
+// la misma solicitud. Cualquier diferencia es conflicto, no un replay válido.
+func replayRecord(ctx context.Context, existing *models.LegalAcceptanceEvent, in RecordInput) (*models.LegalAcceptanceEvent, bool, error) {
+	if existing.EventType != in.EventType ||
+		!sameInt64(existing.ActorUserID, in.ActorUserID) ||
+		!sameInt64(existing.OrganizationID, in.OrganizationID) ||
+		!sameInt64(existing.MerchantID, in.MerchantID) ||
+		existing.PresentedTextSHA256 != in.PresentedTextSHA256 {
+		return nil, false, ErrIdempotencyConflict
+	}
+	if !sameString(existing.AnonymousRef, in.AnonymousRef) {
+		return nil, false, ErrIdempotencyConflict
+	}
+	expectedScope := in.ConsentScope
+	if isConsent(in.EventType) {
+		computed := consentScope(in)
+		expectedScope = &computed
+	}
+	if !sameString(existing.ConsentScope, expectedScope) {
+		return nil, false, ErrIdempotencyConflict
+	}
+	version, err := model.Query[models.LegalDocumentVersion]().Find(ctx, existing.DocumentVersionID)
+	if err != nil {
+		return nil, false, ErrIdempotencyConflict
+	}
+	if version.DocumentID != in.DocumentID || (in.Version != "" && version.Version != in.Version) || version.SHA256 != in.PresentedTextSHA256 {
+		return nil, false, ErrIdempotencyConflict
+	}
+	return existing, true, nil
+}
+
+func sameInt64(a, b *int64) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
+}
+
+func sameString(a, b *string) bool {
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return *a == *b
 }
 
 // EffectiveConsent reconstruye el estado efectivo de un consentimiento desde

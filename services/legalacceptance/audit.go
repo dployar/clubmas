@@ -56,12 +56,13 @@ func UAFamily(raw string) *string {
 	return &family
 }
 
-// ChainHash calcula el hash encadenado del evento con su predecesor.
-func ChainHash(previous, eventType string, versionID, actorID, orgID, merchantID int64, sha, scope, key, occurred string) string {
+// ChainHash calcula el hash encadenado del evento con su predecesor. La cadena
+// se agrupa por tenant (organización/comercio), no por identidad personal, de
+// modo que la anonimización posterior no invalide la verificación.
+func ChainHash(previous, eventType string, versionID, orgID, merchantID int64, sha, scope, key, occurred string) string {
 	canonical := strings.Join([]string{
 		previous, eventType,
 		fmt.Sprintf("%d", versionID),
-		fmt.Sprintf("%d", actorID),
 		fmt.Sprintf("%d", orgID),
 		fmt.Sprintf("%d", merchantID),
 		sha, scope, key, occurred,
@@ -70,15 +71,10 @@ func ChainHash(previous, eventType string, versionID, actorID, orgID, merchantID
 	return hex.EncodeToString(sum[:])
 }
 
-// LastChainHash devuelve el integrity_hash del último evento del mismo actor y tenant.
-func LastChainHash(ctx context.Context, actorID int64, orgID, merchantID int64) (string, error) {
+// LastChainHash devuelve el integrity_hash del último evento del mismo tenant.
+func LastChainHash(ctx context.Context, orgID, merchantID int64) (string, error) {
 	query := model.Query[models.LegalAcceptanceEvent]().
 		OrderByDesc("id")
-	if actorID > 0 {
-		query = query.WhereEq("actor_user_id", actorID)
-	} else {
-		query = query.WhereNull("actor_user_id")
-	}
 	if orgID > 0 {
 		query = query.WhereEq("organization_id", orgID)
 	} else {
