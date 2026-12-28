@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily Nonify encrypted backup timer
+Requires=nonify-backup.service
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 America/Asuncion
+Persistent=true
+RandomizedDelaySec=5m
+AccuracySec=1m
+Unit=nonify-backup.service
+
+[Install]
+WantedBy=timers.target

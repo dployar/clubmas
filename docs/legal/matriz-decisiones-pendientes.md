@@ -1,6 +1,7 @@
 # Matriz de decisiones pendientes
 
-**Fecha**: 2026-12-17 · **Estado**: propuestas, no condiciones definitivas.
+**Fecha**: 2026-12-17 (actualizada 2026-12-27) · **Estado**: propuestas, no condiciones definitivas.
+Seguimiento actualizado de las 18 decisiones y su estado de implementación: `docs/legal/matriz-final-decisiones-legales.md`. Las reglas de diseño técnico no constituyen aprobación jurídica ni fiscal.
 Ninguna propuesta se incorpora como obligatoria sin aprobación del propietario y revisión jurídica.
 
 > Detalle completo por decisión (documento afectado, opciones, impactos y
